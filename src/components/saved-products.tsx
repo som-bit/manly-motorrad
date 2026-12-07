@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useState, type FormEvent } from "react";
 import type { AuthError } from "@/lib/auth-client";
+import { useSession } from "@/components/auth-session";
 import { ActionConfirmation, ApiFeedback, CustomerOnly, fieldError, useCustomerResource } from "@/components/customer-resource";
 import { LoadingRows, StatePanel } from "@/components/storefront-state";
 import { Alert } from "@/components/ui/alert";
@@ -11,13 +12,16 @@ import { Field, FieldLabel, FieldMessage } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProductPhoto } from "@/components/product-photo";
 import { logBrowserEvent } from "@/lib/browser-api";
-import { cartBlockMessage, cartPath, cartWriteError, formatPaise, parseCart, parseWishlist, wishlistPath, type CartItem, type ProductSummary } from "@/lib/customer-api";
+import { cartBlockMessage, cartPath, cartWriteError, formatPaise, guestCartPath, parseCart, parseWishlist, wishlistPath, type CartItem, type ProductSummary } from "@/lib/customer-api";
 
 export function SavedProducts({ kind }: { kind: "wishlist" | "cart" }) {
+  const { session } = useSession();
+  // Signed-out visitors keep a guest cart; the wishlist still needs an account.
+  if (kind === "cart" && session.status === "guest") return <Cart key="guest" base={guestCartPath} />;
   return <CustomerOnly next={"/" + kind} prompt={"Sign in to view your " + kind}
     ownerMessage={"A customer account is required to use the " + kind + "."}
     fallback={<SavedItemsPlaceholder kind={kind} />}>
-    {kind === "wishlist" ? <Wishlist /> : <Cart />}
+    {kind === "wishlist" ? <Wishlist /> : <Cart base={cartPath} />}
   </CustomerOnly>;
 }
 
@@ -73,15 +77,17 @@ function Wishlist() {
   </section>;
 }
 
-function Cart() {
-  const resource = useCustomerResource("cart.list", cartPath, parseCart);
+function Cart({ base }: { base: string }) {
+  const guest = base === guestCartPath;
+  const updateOperation = guest ? "guest_cart.update" : "cart.update";
+  const resource = useCustomerResource(guest ? "guest_cart.list" : "cart.list", base, parseCart);
   const [message, setMessage] = useState("");
   const cart = resource.data;
   const blocked = cart?.items.filter((line) => line.status === "unavailable") ?? [];
 
   async function remove(slug: string) {
     setMessage("");
-    if (await resource.write("cart.update", cartPath + "/" + slug, "DELETE")) {
+    if (await resource.write(updateOperation, base + "/" + slug, "DELETE")) {
       setMessage("Part removed from your cart.");
     }
   }
@@ -100,10 +106,10 @@ function Cart() {
         <ul className="customer-list saved-items-list">
           {cart.items.map((line) => (
             <CartLine key={line.product.slug} line={line} pending={resource.pending}
-              error={resource.writeTarget === cartPath + "/" + line.product.slug ? resource.writeError : undefined}
+              error={resource.writeTarget === base + "/" + line.product.slug ? resource.writeError : undefined}
               update={(quantity) => {
                 setMessage("");
-                return resource.write("cart.update", cartPath + "/" + line.product.slug, "PUT", { quantity });
+                return resource.write(updateOperation, base + "/" + line.product.slug, "PUT", { quantity });
               }}
               remove={() => remove(line.product.slug)}
             />
@@ -114,9 +120,11 @@ function Cart() {
           <div className="cart-summary-action">
             <dl className="cart-subtotal"><dt>Parts subtotal</dt><dd><strong>{formatPaise(cart.subtotalPaise)}</strong></dd></dl>
             {blocked.length === 0 && (resource.pending
-              ? <Button disabled>Review checkout</Button>
+              ? <Button disabled>{guest ? "Sign in to check out" : "Review checkout"}</Button>
+              : guest ? <Button asChild><Link href={"/login?next=" + encodeURIComponent("/checkout")}>Sign in to check out</Link></Button>
               : <Button asChild><Link href="/checkout">Review checkout</Link></Button>)}
           </div>
+          {guest && <p className="field-help">Your cart is kept when you sign in or create an account.</p>}
           {blocked.length > 0 && <Alert variant="warning" role="note" className="cart-line-notice">
             <p><strong>Update your cart before checkout</strong></p>
             <ul className="cart-blocked-items">

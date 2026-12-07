@@ -5,6 +5,8 @@ const savedPincodePattern = new RegExp("^" + pincodePattern + "$");
 
 export const wishlistPath = "/api/users/me/wishlist";
 export const cartPath = "/api/users/me/cart";
+// Signed-out cart, identified by an httpOnly cookie and merged into the account cart at sign-in.
+export const guestCartPath = "/api/cart";
 export const addressesPath = "/api/users/me/addresses";
 export const checkoutAddressManager = "/account?from=checkout#saved-addresses-title";
 

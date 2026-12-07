@@ -37,7 +37,7 @@ export async function requestApi(operation: string, path: string, method: ApiMet
   else signal?.addEventListener("abort", cancel, { once: true });
   try {
     const response = await fetchBrowserApi(operation, path, {
-      method, credentials: path.startsWith("/api/users/") || path.startsWith("/api/owner/") ? "include" : "omit", cache: "no-store",
+      method, credentials: path.startsWith("/api/users/") || path.startsWith("/api/owner/") || path === "/api/cart" || path.startsWith("/api/cart/") ? "include" : "omit", cache: "no-store",
       headers: {
         ...(id && { [REQUEST_ID_HEADER]: id }),
         ...(method === "GET" ? {} : { "X-Requested-With": "manly-storefront" }),
@@ -72,7 +72,7 @@ export async function requestApi(operation: string, path: string, method: ApiMet
   }
 }
 
-type Endpoint = "register" | "login" | "logout" | "me" | "forgot-password" | "reset-password";
+type Endpoint = "register" | "login" | "logout" | "me" | "forgot-password" | "reset-password" | "change-password";
 export async function authRequest(endpoint: Endpoint, method: "GET" | "POST" | "PATCH", body?: Record<string, unknown>, signal?: AbortSignal) {
   let requestId: string | undefined;
   try {

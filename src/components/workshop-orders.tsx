@@ -26,7 +26,7 @@ export function WorkshopOrders() {
   const [fulfillmentStatus, setFulfillmentStatus] = useState("");
   const filters = new URLSearchParams({ limit: "20" });
   if (status) filters.set("status", status);
-  if (fulfillmentStatus) filters.set("fulfillment", fulfillmentStatus);
+  if (fulfillmentStatus) filters.set("fulfillmentStatus", fulfillmentStatus);
   const query = filters.toString();
   return <>
     <div className="owner-filters customer-surface">

@@ -10,7 +10,7 @@ function operationFor(endpoint: string, method: string) {
   if (endpoint === "me" && (method === "GET" || method === "PATCH")) return "auth.me";
   if (endpoint === "me/checkout/quote" && method === "POST") return "checkout.quote";
   if (endpoint === "me/checkout/payment" && method === "POST") return "checkout.payment";
-  if (method === "POST" && ["register", "login", "logout", "forgot-password", "reset-password"].includes(endpoint)) {
+  if (method === "POST" && ["register", "login", "logout", "forgot-password", "reset-password", "change-password"].includes(endpoint)) {
     return "auth." + endpoint;
   }
 

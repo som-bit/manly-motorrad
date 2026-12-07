@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { ActionConfirmation, ApiFeedback, CustomerOnly, useCustomerResource } from "@/components/customer-resource";
+import { ActionConfirmation, ApiFeedback, useCustomerResource } from "@/components/customer-resource";
 import { useSession } from "@/components/auth-session";
-import { cartBlockMessage, cartPath, cartWriteError, parseCart } from "@/lib/customer-api";
+import { cartBlockMessage, cartPath, cartWriteError, guestCartPath, parseCart } from "@/lib/customer-api";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert } from "@/components/ui/alert";
@@ -17,9 +17,11 @@ export function ProductActions({ slug, name, next, canAddToCart }: {
   const { session } = useSession();
   if (session.user?.role === "owner") return null;
   return <section className="product-actions" aria-label="Wishlist and cart">
-    {session.status !== "error" && (canAddToCart ? <CustomerOnly next={next} prompt="Sign in to add to cart" fallback={<CartActionLoading label="Checking your session" />}>
-      <AddToCart key={slug} slug={slug} next={next} />
-    </CustomerOnly> : <p className="field-help">This part is unavailable to add to cart.</p>)}
+    {session.status !== "error" && (!canAddToCart ? <p className="field-help">This part is unavailable to add to cart.</p>
+      : session.status === "loading" ? <CartActionLoading label="Checking your session" />
+      // Signed-out visitors use the guest cart; it merges into the account cart at sign-in.
+      : session.user ? <AddToCart key={session.user.id + slug} slug={slug} next={next} base={cartPath} />
+      : <AddToCart key={"guest" + slug} slug={slug} next={next} base={guestCartPath} />)}
     <WishlistControls next={next}>
       <WishlistToggle slug={slug} name={name} next={next} showDestination />
     </WishlistControls>
@@ -30,8 +32,9 @@ function CartActionLoading({ label }: { label: string }) {
   return <div role="status"><span className="sr-only">{label}</span><Skeleton className="h-12 w-36" /></div>;
 }
 
-function AddToCart({ slug, next }: { slug: string; next: string }) {
-  const resource = useCustomerResource("cart.list", cartPath, parseCart);
+function AddToCart({ slug, next, base }: { slug: string; next: string; base: string }) {
+  const guest = base === guestCartPath;
+  const resource = useCustomerResource(guest ? "guest_cart.list" : "cart.list", base, parseCart);
   const router = useRouter();
   const [refreshing, startRefresh] = useTransition();
   const [added, setAdded] = useState(false);
@@ -40,7 +43,7 @@ function AddToCart({ slug, next }: { slug: string; next: string }) {
 
   async function add() {
     setAdded(false);
-    if (await resource.write("cart.update", cartPath + "/" + slug, "PUT", { quantity: 1 })) setAdded(true);
+    if (await resource.write(guest ? "guest_cart.update" : "cart.update", base + "/" + slug, "PUT", { quantity: 1 })) setAdded(true);
   }
 
   return <div className="product-cart-action">
