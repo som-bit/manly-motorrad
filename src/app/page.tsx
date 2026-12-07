@@ -21,7 +21,7 @@ export default async function Home() {
   const models = catalog?.filters.models.filter(({ count, value }) => count > 0 && (catalog?.mode === "api" || previewModels.has(value))) ?? [];
   const categories = catalog?.filters.categories.filter(({ count, value }) => count > 0 && (catalog?.mode === "api" || previewCategories.has(value))) ?? [];
   const cards = (
-    <div className={`product-grid ${styles.editorialGrid}`}>
+    <div className={`product-grid ${styles.editorialGrid}`} data-reveal="stagger">
       {products.slice(0, 3).map((product, index) => (
         <ProductCard key={product.id} product={product} index={index} next="/" prioritizePhoto={false} editorial />
       ))}
@@ -63,7 +63,7 @@ export default async function Home() {
         </CatalogFilterForm> : <Link href="/catalog" className="brass-link">Browse the catalog</Link>}
       </section>
       <section className={styles.parts} aria-labelledby="home-parts-title">
-        <header className={styles.partsHeader}>
+        <header className={styles.partsHeader} data-reveal>
           <div><p className={styles.kicker}>Collection</p><h2 id="home-parts-title">Browse parts</h2></div>
           {products.length > 0 && <Link href="/catalog" className={`brass-link ${styles.heroLink}`}>View catalog <span aria-hidden="true">→</span></Link>}
         </header>

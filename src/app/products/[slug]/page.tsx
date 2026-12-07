@@ -93,7 +93,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
           {product.description && <p className="detail-note">{product.description}</p>}
         </div>}
       </div>
-      <div className="product-support">
+      <div className="product-support" data-reveal>
         {(product.mode !== "api" || product.installationNotes) && <div className="product-specifications">
           {product.mode !== "api" && fitmentDetails}
           {product.installationNotes && <section className="detail-fitment"><h2>Installation notes</h2><p className="detail-note">{product.installationNotes}</p></section>}

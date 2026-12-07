@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
-import type { CSSProperties } from "react";
+import { ViewTransition, type CSSProperties } from "react";
 import "./globals.css";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { AuthProvider } from "@/components/auth-session";
 import { CarbonSurface } from "@/components/carbon-surface";
 import { Spotlight } from "@/components/spotlight";
+import { Reveal } from "@/components/reveal";
 import { THEME_COLORS } from "@/lib/theme";
 
 const themeStyle = {
@@ -40,10 +41,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <CarbonSurface />
         <Spotlight />
+        <Reveal />
         <AuthProvider>
           <a className="skip-link" href="#main-content">Skip to content</a>
           <SiteHeader />
-          <div className="site-content">{children}</div>
+          <ViewTransition default="page-fade"><div className="site-content">{children}</div></ViewTransition>
           <SiteFooter />
         </AuthProvider>
       </body>
