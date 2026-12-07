@@ -61,7 +61,15 @@ export function AssemblyBikeDefs({ mask }: { mask: React.ReactNode }) {
       </radialGradient>
       <linearGradient id="am-sweep" x1="0" y1="0" x2="1" y2="0">
         <stop offset="0" stopColor="#c9a24d" stopOpacity="0" />
-        <stop offset=".5" stopColor="#ddb963" stopOpacity=".55" />
+        <stop offset=".42" stopColor="#ddb963" stopOpacity=".5" />
+        <stop offset=".5" stopColor="#fff3d2" stopOpacity=".95" />
+        <stop offset=".58" stopColor="#ddb963" stopOpacity=".5" />
+        <stop offset="1" stopColor="#c9a24d" stopOpacity="0" />
+      </linearGradient>
+      {/* A broad, soft wash that trails the sweep's bright core on the final lock. */}
+      <linearGradient id="am-sweep-soft" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stopColor="#c9a24d" stopOpacity="0" />
+        <stop offset=".5" stopColor="#c9a24d" stopOpacity=".38" />
         <stop offset="1" stopColor="#c9a24d" stopOpacity="0" />
       </linearGradient>
       <radialGradient id="am-shadow" cx=".5" cy=".5" r=".5">

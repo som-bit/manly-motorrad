@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { AssemblyBike } from "@/components/assembly-bike";
 import { AssemblyGame } from "@/components/assembly-game";
 import { AssemblyLight } from "@/components/assembly-light";
+import { AssemblyTilt } from "@/components/assembly-tilt";
 import styles from "@/app/rider-home.module.css";
 
 /**
@@ -16,6 +17,7 @@ export function AssemblyHero({ children }: { children: ReactNode }) {
         <AssemblyBike />
       </AssemblyGame>
       <AssemblyLight />
+      <AssemblyTilt />
     </section>
   );
 }

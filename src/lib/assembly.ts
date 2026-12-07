@@ -29,19 +29,18 @@ export const PX_PER_PART = 240;
 export const DRAG_PX_PER_PART = 70;
 /** Idle time after the last gesture before progress settles on a whole part. */
 export const SNAP_DELAY = 160;
-/** Fitted counts at which each of the four staircase steps lights. */
-export const STEP_THRESHOLDS = [2, 4, 5, 7] as const;
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
-const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
+/** Glides in, passes the mount by a few percent, then settles back onto it. */
+const easeOutBack = (t: number, overshoot = 1.25) => 1 + (overshoot + 1) * (t - 1) ** 3 + overshoot * (t - 1) ** 2;
 
 /**
  * One part's state for a game progress (0..PART_COUNT, fractional while scrubbing):
- * e = glide into place (eased), d = outline drawn, f = fill settled.
+ * e = glide into place (eased, with a slight overshoot and settle), d = outline drawn, f = fill settled.
  */
 export function partFrame(progress: number, index: number) {
   const local = clamp01(progress - index);
-  return { e: easeOutCubic(local), d: clamp01(local / 0.6), f: clamp01((local - 0.55) / 0.45) };
+  return { e: easeOutBack(local), d: clamp01(local / 0.6), f: clamp01((local - 0.55) / 0.45) };
 }
 
 /** Normalises a WheelEvent delta to CSS pixels. */

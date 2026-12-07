@@ -17,3 +17,8 @@ Production-grade defaults picked while working autonomously on `feat/launch-read
 - Chassis (frame, engine, wheels) is pre-drawn; 7 game parts fit in order, carbon front fender last. Per-part CSS variables (--e glide, --d outline, --f fill) are written by one rAF loop; transforms and opacity only (median 16.7ms, p95 17.5ms frames while scrubbing at 1440).
 - No GSAP (not installed; rAF + CSS is enough). Lock feedback: brass outline flash, WAAPI scale pulse, counter tick, part callout, 8ms vibrate on coarse pointers; no sound.
 - Reward link "Built. Now fit yours →" goes to /catalog (user decision: no bike filter). Keyboard users get a "Fit next part" button that appears on focus. Reduced motion: assembled bike, 7/7, normal scrolling, no hints.
+
+## 2026-12-08 · Hero game tweak
+- Carbon staircase removed; the cue text stays.
+- The cue line is placed at 80% of the viewport (hero min-height = 80svh − header + cue band), so at least 20% of the first screen is browse zone. The bike sizes to the room left (container query on the assembly zone): 1440 → 752px wide (+11%), 375 → 333px (+17%). On desktop the bike column runs into the right gutter so the copy column keeps its width; on mobile the counter sits on top of the assembly zone.
+- Motion: easeOutBack (5.7% overshoot, then settle) on each part's glide; damped wheel wobble on every lock (the wheels are chassis, so they react rather than arrive); cursor tilt (±3.5° yaw, ±2.5° pitch) with parallax on parts not yet fitted (fine pointers only); final sweep is a brighter core plus a broad trailing wash. Frames at 1440: median 16.7ms, p95 16.8ms.

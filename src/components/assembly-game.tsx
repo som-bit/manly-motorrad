@@ -4,7 +4,6 @@ import Link from "next/link";
 import { RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AssemblyCursorHint } from "@/components/assembly-cursor-hint";
-import { AssemblySteps } from "@/components/assembly-steps";
 import { DRAG_PX_PER_PART, PART_COUNT, PX_PER_PART, SNAP_DELAY, partFrame, wheelPixels } from "@/lib/assembly";
 import styles from "@/app/rider-home.module.css";
 
@@ -32,6 +31,7 @@ export function AssemblyGame({ children }: { children: ReactNode }) {
     const parts = Array.from(root.querySelectorAll<SVGGElement>("[data-game-part]"));
     const labels = new Map(Array.from(root.querySelectorAll<HTMLElement>("[data-callout]")).map((label) => [label.dataset.callout, label]));
     const bike = root.querySelector<HTMLElement>("[data-assembly-bike]");
+    const wheels = Array.from(root.querySelectorAll<SVGGElement>('[data-chassis$="wheel"]'));
     const written = parts.map(() => "");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -60,6 +60,11 @@ export function AssemblyGame({ children }: { children: ReactNode }) {
         requestAnimationFrame(() => element.setAttribute("data-flash", ""));
       }
       bike?.animate([{ scale: "1" }, { scale: "1.015" }, { scale: "1" }], { duration: 250, easing: "cubic-bezier(.2,.7,.2,1)" });
+      // The bike settles on its wheels: a soft, damped wobble.
+      wheels.forEach((wheel, i) => wheel.animate(
+        [{ rotate: "0deg" }, { rotate: `${i ? -5 : 5}deg` }, { rotate: `${i ? 3 : -3}deg` }, { rotate: `${i ? -1.2 : 1.2}deg` }, { rotate: "0deg" }],
+        { duration: 650, easing: "ease-out" },
+      ));
       counter.current?.animate([{ color: "var(--brass)" }, { color: "" }], { duration: 400, easing: "ease-out" });
       if (window.matchMedia("(pointer: coarse)").matches) navigator.vibrate?.(8);
     };
@@ -140,7 +145,7 @@ export function AssemblyGame({ children }: { children: ReactNode }) {
   return (
     <>
       <div className={styles.game}>
-        <div ref={zone} className={styles.bikeFrame} data-fitted={fitted} data-complete={complete || undefined} data-released={released || undefined}>
+        <div ref={zone} className={styles.bikeFrame} data-assembly-zone data-fitted={fitted} data-complete={complete || undefined} data-released={released || undefined}>
           {children}
         </div>
         <div className={styles.gameBar}>
@@ -160,7 +165,6 @@ export function AssemblyGame({ children }: { children: ReactNode }) {
         <p className={styles.scrollCue}>
           <span className={styles.cueText}>{complete ? "Scroll to shop" : "Scroll to assemble"}</span>
           <span className={styles.touchHint}>{complete ? "" : "Drag the bike to build"}</span>
-          <AssemblySteps fitted={fitted} />
         </p>
       </div>
       <AssemblyCursorHint build={zone} shop={browse} complete={complete} />

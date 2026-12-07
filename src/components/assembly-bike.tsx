@@ -67,7 +67,8 @@ export function AssemblyBike() {
           );
         })}
         <g mask="url(#am-bike-mask)" aria-hidden="true">
-          <rect className={styles.sweep} x="-420" y="0" width="360" height="720" fill="url(#am-sweep)" />
+          <rect className={`${styles.sweep} ${styles.sweepSoft}`} x="-760" y="0" width="720" height="720" fill="url(#am-sweep-soft)" />
+          <rect className={styles.sweep} x="-460" y="0" width="420" height="720" fill="url(#am-sweep)" />
         </g>
       </svg>
       {GAME_PARTS.map((id) => {
