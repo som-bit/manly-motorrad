@@ -11,3 +11,9 @@ Production-grade defaults picked while working autonomously on `feat/launch-read
 | 2026-12-07 | Mobile: 175svh track, exhaust/front-end/tail draw in place (no flight), half the spokes and fins, no callouts or per-part shadows. | "Simplified part count and shorter scroll on mobile", 60fps on mid-range phones. |
 | 2026-12-07 | Desktop ≥1024px hero is two columns (copy left, bike right). | Stacked copy left the bike ~360px wide at 1440x900. |
 | 2026-12-07 | `.playwright-mcp/` is excluded via `.git/info/exclude` (local only). | Screenshot artefacts must not be committed. |
+
+## 2026-12-08 · Hero assembly game (replaces the pinned scroll hero)
+- Two zones split by the "Scroll to assemble" line. Over the bike a non-passive wheel listener (and touch drag, via `touch-action: none` until complete) fits parts; each gesture settles on a whole part after 160ms. Scroll is held only while a part is left to move in that direction, so 7/7 + scroll down, 0/7 + scroll up, Ctrl/Meta, horizontal gestures and Esc all pass through to the page. Keyboard scrolling is never handled.
+- Chassis (frame, engine, wheels) is pre-drawn; 7 game parts fit in order, carbon front fender last. Per-part CSS variables (--e glide, --d outline, --f fill) are written by one rAF loop; transforms and opacity only (median 16.7ms, p95 17.5ms frames while scrubbing at 1440).
+- No GSAP (not installed; rAF + CSS is enough). Lock feedback: brass outline flash, WAAPI scale pulse, counter tick, part callout, 8ms vibrate on coarse pointers; no sound.
+- Reward link "Built. Now fit yours →" goes to /catalog (user decision: no bike filter). Keyboard users get a "Fit next part" button that appears on focus. Reduced motion: assembled bike, 7/7, normal scrolling, no hints.

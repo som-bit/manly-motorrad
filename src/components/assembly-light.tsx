@@ -9,7 +9,7 @@ import { useEffect } from "react";
 export function AssemblyLight() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const svg = document.querySelector<SVGSVGElement>("[data-assembly-track] svg");
+    const svg = document.querySelector<SVGSVGElement>("[data-assembly-bike] svg");
     const light = svg?.querySelector<SVGRadialGradientElement>("#am-carbon-light");
     if (!svg || !light) return;
     let frame = 0;

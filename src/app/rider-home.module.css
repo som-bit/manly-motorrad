@@ -6,31 +6,20 @@
   padding-inline: max(var(--editorial-gutter), env(safe-area-inset-left)) max(var(--editorial-gutter), env(safe-area-inset-right));
 }
 
-/* Pinned assembly hero. The track scrolls; the stage sticks under the header and leaves a
-   --peek band free at the bottom, so the next heading has risen into view when the bike locks. */
-.assemblyTrack {
-  --stage-top: var(--site-header-height, var(--header-clearance, 64px));
-  --peek: 18svh;
-  --ease-expo: cubic-bezier(.16, 1, .3, 1);
+/* Hero: copy plus the assembly game. Above the cue line the bike takes scroll gestures
+   (assembly-game.tsx); the cue band and everything below it scroll the page normally. */
+.hero {
   position: relative;
-  height: 250svh;
-  view-timeline: --assembly block;
-  view-timeline-inset: var(--stage-top) var(--peek);
-}
-.assemblyStage {
-  position: sticky;
-  top: var(--stage-top);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(var(--space-3), 2.4vh, var(--space-6));
-  height: calc(100svh - var(--stage-top) - var(--peek));
-  padding-top: clamp(var(--space-4), 4vh, var(--space-12));
-  overflow: clip;
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-height: calc(100svh - var(--header-clearance));
+  padding-top: clamp(var(--space-4), 3vh, var(--space-8));
+  overflow-x: clip;
   text-align: center;
 }
 .heroCopy::before { content: ""; position: absolute; inset: calc(var(--space-6) * -1) calc(var(--space-8) * -1); z-index: -1; background: radial-gradient(closest-side, rgb(3 3 3 / .72), rgb(3 3 3 / .4) 70%, transparent); pointer-events: none; }
-.heroCopy { position: relative; z-index: 1; isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: clamp(var(--space-2), 1.6vh, var(--space-4)); flex: none; }
+.heroCopy { position: relative; z-index: 1; isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: clamp(var(--space-2), 1.6vh, var(--space-4)); }
 .kicker {
   margin: 0;
   color: var(--brass);
@@ -50,17 +39,22 @@
 .heroActions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-3) var(--space-8); }
 .heroLink { font-size: var(--text-xs); }
 
+/* ---- Assembly zone ---- */
+.game { display: grid; justify-items: center; gap: var(--space-2); min-width: 0; }
 .bikeFrame {
-  flex: 1 1 auto;
   width: 100%;
-  min-height: 180px;
-  container-type: size;
   display: grid;
   place-items: center;
+  padding-block: var(--space-8) var(--space-4);
+  cursor: ns-resize;
+  touch-action: none;
+  overscroll-behavior: contain;
+  user-select: none;
   /* A quiet pool of black behind the line-art keeps it legible over the moving carbon light. */
   background: radial-gradient(closest-side, rgb(3 3 3 / .82), rgb(3 3 3 / .5) 60%, transparent);
 }
-.bike { position: relative; width: min(100cqw, 166.6cqh, 1180px); aspect-ratio: 1200 / 720; }
+.bikeFrame[data-complete], .bikeFrame[data-released] { cursor: auto; touch-action: pan-y; }
+.bike { position: relative; width: min(84%, 1000px, (100svh - 360px) * 1.667); min-width: 260px; aspect-ratio: 1200 / 720; }
 .bikeSvg { display: block; width: 100%; height: 100%; overflow: visible; }
 .calloutLabel {
   position: absolute;
@@ -90,88 +84,108 @@
 .detail { stroke: rgb(237 228 208 / .3); stroke-width: 1px; }
 .ghost path { stroke: rgb(237 228 208 / .4); stroke-width: 1px; stroke-dasharray: 4 4; }
 .callout path { stroke: rgb(201 162 77 / .7); stroke-width: 1px; }
-.callout, .partShadow, .sweep { opacity: 0; }
-.flyY { transform-box: fill-box; transform-origin: center; }
-.partShadow { transform-box: fill-box; transform-origin: center; }
-.ground { transform-box: fill-box; transform-origin: center; }
+.callout, .sweep { opacity: 0; }
 
-.scrollCue {
-  position: absolute;
-  bottom: clamp(var(--space-2), 2vh, var(--space-4));
-  left: 50%;
-  translate: -50% 0;
+/* Game parts: --e glides the part in from its exploded offset, --d firms the outline, --f settles
+   the fill. Written per frame by assembly-game.tsx; transform and opacity only. */
+.moving {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform:
+    translate(calc(var(--dx) * (1 - var(--e))), calc(var(--dy) * (1 - var(--e))))
+    rotate(calc(var(--rot) * (1 - var(--e))))
+    scale(calc(1 + (var(--scale) - 1) * (1 - var(--e))));
+  will-change: transform;
+}
+.moving .lines { opacity: calc(.35 + .65 * var(--d)); }
+.moving .fills, .moving .details { opacity: var(--f); }
+.ghost { opacity: calc(.75 * (1 - var(--f))); }
+
+/* Lock: a brief brass flash on the outline, plus the part's dimension callout. */
+.part[data-flash] .line { animation: lock-flash 450ms ease-out; }
+.part[data-flash] .callout, .calloutLabel[data-flash] { animation: callout 1.4s ease both; }
+@keyframes lock-flash { from { stroke: rgb(221 185 99); } }
+@keyframes callout { 0% { opacity: 0; } 15%, 70% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Finale: one brass sweep, then a faint idle shimmer while the hero is on screen. */
+.bikeFrame[data-complete] .sweep { animation: sweep 1.2s cubic-bezier(.45, 0, .25, 1) both; }
+.bikeFrame[data-complete] [data-chassis="engine"],
+.bikeFrame[data-complete] [data-game-part="exhaust"] { animation: idle 140ms ease-in-out infinite alternate; }
+.bikeFrame[data-complete] .fills path[fill="url(#am-carbon-light)"] { animation: shimmer 2.8s ease-in-out infinite; }
+.bikeFrame[data-offscreen] * { animation-play-state: paused; }
+@keyframes sweep { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: 1; transform: translateX(1700px); } }
+@keyframes idle { to { translate: 0 .6px; } }
+@keyframes shimmer { 50% { opacity: .45; } }
+
+/* ---- Counter, reset, reward ---- */
+.gameBar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-2) var(--space-4); min-height: var(--tap); }
+.counter { margin: 0; color: var(--silver); font: 600 var(--text-xs)/1.6 var(--font-body); letter-spacing: .24em; text-transform: uppercase; }
+.counter b { color: var(--brass); font-weight: 600; font-variant-numeric: tabular-nums; }
+.fitNext:focus { position: static; width: auto; height: auto; margin: 0; padding: var(--space-2) var(--space-3); clip: auto; overflow: visible; white-space: nowrap; color: var(--brass); background: transparent; border: 1px solid var(--brass); }
+.reward { animation: reward-in var(--dur-reveal) var(--ease) both; }
+@keyframes reward-in { from { opacity: 0; transform: translateY(4px); } }
+
+/* ---- The cue line: browse zone starts here ---- */
+.cueBand { display: flex; justify-content: center; padding-block: var(--space-4) var(--space-6); border-top: 1px solid var(--hairline); }
+.scrollCue { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); margin: 0; color: var(--silver); font: 500 var(--text-xs)/1.6 var(--font-body); letter-spacing: .3em; text-transform: uppercase; white-space: nowrap; }
+.touchHint { display: none; color: var(--text-muted); letter-spacing: .08em; text-transform: none; }
+@media (pointer: coarse) { .touchHint:not(:empty) { display: block; } }
+.steps { width: 160px; height: 28px; overflow: visible; }
+.step rect { opacity: .55; transition: opacity var(--dur-ui) var(--ease); }
+.stepEdge { fill: none; stroke: rgb(201 162 77 / .35); stroke-width: 1px; vector-effect: non-scaling-stroke; transition: stroke var(--dur-ui) var(--ease); }
+.step[data-lit] rect { opacity: 1; }
+.step[data-lit] .stepEdge { stroke: var(--brass); filter: drop-shadow(0 0 2px rgb(201 162 77 / .8)); }
+
+/* ---- Cursor hint (fine pointers only; positioned by assembly-cursor-hint.tsx) ---- */
+.cursorHint {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: var(--z-toast);
   display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin: 0;
-  color: var(--silver);
-  font: 500 var(--text-xs)/1.6 var(--font-body);
-  letter-spacing: .3em;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border: 1px solid rgb(201 162 77 / .45);
+  background: rgb(3 3 3 / .85);
+  color: var(--brass);
+  font: 600 var(--text-xs)/1.5 var(--font-body);
+  letter-spacing: .14em;
   text-transform: uppercase;
   white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-micro) var(--ease);
 }
-.scrollCue span { width: 7px; height: 7px; background: var(--brass); transform: rotate(45deg); }
+.cursorHint[data-zone] { opacity: 1; }
+.cursorArrow { letter-spacing: 0; }
 
-@keyframes fly-x { from { transform: translateX(var(--dx)); } }
-@keyframes fly-y { from { transform: translateY(var(--dy)) rotate(var(--rot)) scale(var(--scale)); } }
-@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes fill-in { from { opacity: 0; } }
-@keyframes shadow-lift { from { opacity: .75; transform: scale(var(--scale)); } to { opacity: 0; transform: scale(.7); } }
-@keyframes callout { 0% { opacity: 0; } 22%, 70% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes sweep { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: 1; transform: translateX(1700px); } }
-@keyframes ground-in { from { opacity: 0; transform: scaleX(.5); } }
-@keyframes cue-out { to { opacity: 0; transform: translateY(8px); } }
-
-@media (prefers-reduced-motion: no-preference) {
-  .lines { stroke-dasharray: 1 1; }
-  .assemblyTrack [data-assembly-step] { animation-duration: 1s; animation-fill-mode: both; }
-  .fills, .details, .partShadow, .callout, .calloutLabel, .scrollCue { animation-timing-function: linear; }
-  .flyX { animation-name: fly-x; animation-timing-function: var(--ease-expo); }
-  .flyY { animation-name: fly-y; animation-timing-function: cubic-bezier(.45, 0, .15, 1); will-change: transform; }
-  .lines { animation-name: draw; animation-timing-function: cubic-bezier(.33, 0, .2, 1); }
-  .fills, .details { animation-name: fill-in; }
-  .partShadow { animation-name: shadow-lift; }
-  .callout, .calloutLabel { animation-name: callout; }
-  .sweep { animation-name: sweep; animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
-  .ground { animation-name: ground-in; animation-timing-function: var(--ease-expo); }
-  .scrollCue { animation-name: cue-out; }
-  @supports (animation-timeline: view()) {
-    .assemblyTrack [data-assembly-step] { animation-timeline: --assembly; animation-range: contain var(--r0) contain var(--r1); }
-  }
-  /* No scroll timelines: animations stay paused and assembly-scroll-fallback.tsx scrubs their delay. */
-  @supports not (animation-timeline: view()) {
-    .assemblyTrack [data-assembly-step] { animation-play-state: paused; animation-delay: 0s; }
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .assemblyTrack { height: auto; }
-  .assemblyStage { position: relative; top: auto; height: auto; padding-bottom: var(--space-6); }
-  .bikeFrame { flex: none; height: min(56vw, 560px); }
-  .ghost, .scrollCue { display: none; }
+  .moving { transform: none; will-change: auto; }
+  .moving .lines, .moving .fills, .moving .details { opacity: 1; }
+  .ghost, .cursorHint, .touchHint { display: none; }
+  .bikeFrame { cursor: auto; touch-action: auto; }
+  .bikeFrame *, .reward { animation: none !important; }
 }
 @media (min-width: 1024px) {
-  .assemblyStage {
-    display: grid;
+  .hero {
     grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
     align-items: center;
-    gap: var(--space-8);
-    padding-block: var(--space-8);
+    column-gap: var(--space-8);
     text-align: left;
   }
   .heroCopy { align-items: flex-start; }
   .heroActions { justify-content: flex-start; }
-  .bikeFrame { height: 100%; }
+  .cueBand { grid-column: 1 / -1; }
+  .bike { width: min(100%, 1000px, (100svh - 340px) * 1.667); }
 }
-/* Mobile: shorter scroll, minor parts draw in place, half the spokes and fins, no callouts. */
 @media (max-width: 599px) {
-  .assemblyTrack { height: 175svh; --peek: 12svh; }
   .description { font-size: var(--text-md); }
   .kicker { letter-spacing: .2em; }
   .heroActions { flex-wrap: nowrap; gap: var(--space-6); }
   .heroActions :global(.primary-link) { padding-inline: var(--space-4); }
+  .bike { width: 84%; min-width: 0; }
   .callout, .calloutLabel, .minorShape { display: none; }
-  .part[data-minor] .flyX, .part[data-minor] .flyY, .part[data-minor] .partShadow { animation: none; }
-  .partShadow { display: none; }
 }
 
 /* Glass fitment bar */

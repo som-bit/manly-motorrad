@@ -3,6 +3,7 @@
 Resume here after a reset: read this file, then `docs/decisions.md`, then `git log --oneline master..`.
 
 ## Done
+- Hero assembly game (2026-12-08): scroll/drag over the bike fits 7 parts, counter + carbon staircase progress, finale sweep + idle shimmer, reward link, reset, cursor hints; browse zone scrolls normally.
 - 1. Scroll-driven line-art café racer hero (verified 375/1440 at 0/50/92/100%, reduced motion, no horizontal scroll)
 
 ## In progress
