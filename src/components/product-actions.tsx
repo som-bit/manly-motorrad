@@ -17,22 +17,31 @@ export function ProductActions({ slug, name, next, canAddToCart }: {
   const { session } = useSession();
   if (session.user?.role === "owner") return null;
   return <section className="product-actions" aria-label="Wishlist and cart">
-    {session.status !== "error" && (!canAddToCart ? <p className="field-help">This part is unavailable to add to cart.</p>
-      : session.status === "loading" ? <CartActionLoading label="Checking your session" />
-      // Signed-out visitors use the guest cart; it merges into the account cart at sign-in.
-      : session.user ? <AddToCart key={session.user.id + slug} slug={slug} next={next} base={cartPath} />
-      : <AddToCart key={"guest" + slug} slug={slug} next={next} base={guestCartPath} />)}
+    <CartAction slug={slug} next={next} canAddToCart={canAddToCart} />
     <WishlistControls next={next}>
       <WishlistToggle slug={slug} name={name} next={next} showDestination />
     </WishlistControls>
   </section>;
 }
 
+/** Add to cart with the storefront's eligibility, session and cart states (also used by the home anatomy cards). */
+export function CartAction({ slug, next, canAddToCart, compact = false }: { slug: string; next: string; canAddToCart: boolean; compact?: boolean }) {
+  const { session } = useSession();
+  if (session.user?.role === "owner") return null;
+  if (!canAddToCart) return <p className="field-help">This part is unavailable to add to cart.</p>;
+  if (session.status === "error") return null;
+  if (session.status === "loading") return <CartActionLoading label="Checking your session" />;
+  // Signed-out visitors use the guest cart; it merges into the account cart at sign-in.
+  return session.user
+    ? <AddToCart key={session.user.id + slug} slug={slug} next={next} base={cartPath} compact={compact} />
+    : <AddToCart key={"guest" + slug} slug={slug} next={next} base={guestCartPath} compact={compact} />;
+}
+
 function CartActionLoading({ label }: { label: string }) {
   return <div role="status"><span className="sr-only">{label}</span><Skeleton className="h-12 w-36" /></div>;
 }
 
-function AddToCart({ slug, next, base }: { slug: string; next: string; base: string }) {
+function AddToCart({ slug, next, base, compact }: { slug: string; next: string; base: string; compact: boolean }) {
   const guest = base === guestCartPath;
   const resource = useCustomerResource(guest ? "guest_cart.list" : "cart.list", base, parseCart);
   const router = useRouter();
@@ -63,7 +72,7 @@ function AddToCart({ slug, next, base }: { slug: string; next: string; base: str
       <Button asChild variant={line.status === "available" ? "default" : "outline"}><Link href="/cart">View cart</Link></Button>
     </ActionConfirmation>}
     {line?.status === "available" && !added && <Button asChild variant="outline"><Link href="/cart">In your cart · View cart</Link></Button>}
-    {!line && resource.data && !resource.writeError && !refreshing && <Button className="product-cart-primary" size="lg" disabled={resource.pending}
+    {!line && resource.data && !resource.writeError && !refreshing && <Button className="product-cart-primary" size={compact ? "default" : "lg"} disabled={resource.pending}
       onClick={() => { void add(); }}>
       {resource.pending ? "Adding…" : "Add to cart"}
     </Button>}

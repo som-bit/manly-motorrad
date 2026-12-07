@@ -1,36 +1,10 @@
-/* Home: measurements follow the reference mock (~/Projects/manly-prompts/mock.html). */
+/* Home: "Build your café racer". The hero and the anatomy section share one line-art sprite
+   (anatomy-sprite.tsx); every drawing is a set of <use> references painted by state classes. */
 .home {
-  --editorial-gutter: var(--gutter);
   width: min(100%, var(--content-width));
   margin-inline: auto;
-  padding-inline: max(var(--editorial-gutter), env(safe-area-inset-left)) max(var(--editorial-gutter), env(safe-area-inset-right));
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
 }
-
-/* Pinned assembly hero. The track scrolls; the stage sticks under the header and leaves a
-   --peek band free at the bottom, so the next heading has risen into view when the bike locks. */
-.assemblyTrack {
-  --stage-top: var(--site-header-height, var(--header-clearance, 64px));
-  --peek: 18svh;
-  --ease-expo: cubic-bezier(.16, 1, .3, 1);
-  position: relative;
-  height: 250svh;
-  view-timeline: --assembly block;
-  view-timeline-inset: var(--stage-top) var(--peek);
-}
-.assemblyStage {
-  position: sticky;
-  top: var(--stage-top);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(var(--space-3), 2.4vh, var(--space-6));
-  height: calc(100svh - var(--stage-top) - var(--peek));
-  padding-top: clamp(var(--space-4), 4vh, var(--space-12));
-  overflow: clip;
-  text-align: center;
-}
-.heroCopy::before { content: ""; position: absolute; inset: calc(var(--space-6) * -1) calc(var(--space-8) * -1); z-index: -1; background: radial-gradient(closest-side, rgb(3 3 3 / .72), rgb(3 3 3 / .4) 70%, transparent); pointer-events: none; }
-.heroCopy { position: relative; z-index: 1; isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: clamp(var(--space-2), 1.6vh, var(--space-4)); flex: none; }
 .kicker {
   margin: 0;
   color: var(--brass);
@@ -38,189 +12,184 @@
   letter-spacing: .32em;
   text-transform: uppercase;
 }
-.heroCopy h1 {
-  max-width: 100%;
-  font-size: var(--text-display);
-  line-height: 1;
-  letter-spacing: -.01em;
-  color: var(--text);
-}
-.heroCopy h1 em { color: var(--brass); font-style: italic; font-weight: 600; }
-.description { max-width: 520px; margin: 0; color: var(--silver); font-size: var(--text-lg); line-height: var(--leading-body); }
-.heroActions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-3) var(--space-8); }
-.heroLink { font-size: var(--text-xs); }
 
-.bikeFrame {
-  flex: 1 1 auto;
-  width: 100%;
-  min-height: 180px;
-  container-type: size;
+/* ---------- First screen ---------- */
+.hero {
   display: grid;
-  place-items: center;
-  /* A quiet pool of black behind the line-art keeps it legible over the moving carbon light. */
-  background: radial-gradient(closest-side, rgb(3 3 3 / .82), rgb(3 3 3 / .5) 60%, transparent);
+  gap: var(--space-6);
+  padding-block: var(--space-6) var(--space-12);
 }
-.bike { position: relative; width: min(100cqw, 166.6cqh, 1180px); aspect-ratio: 1200 / 720; }
-.bikeSvg { display: block; width: 100%; height: 100%; overflow: visible; }
-.calloutLabel {
-  position: absolute;
-  translate: 0 -100%;
-  padding: var(--space-1) var(--space-2);
-  background: rgb(3 3 3 / .85);
-  color: var(--brass);
-  font: 600 var(--text-xs)/1.4 var(--font-body);
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-}
-.calloutLabel[data-anchor="middle"] { translate: -50% -100%; }
-.calloutLabel[data-anchor="end"] { translate: -100% -100%; }
+.heroCopy { display: flex; flex-direction: column; gap: var(--space-3); }
+.heroCopy h1 { margin: 0; font-size: var(--text-title); line-height: var(--leading-tight); color: var(--text); }
+.description { margin: 0; max-width: 34ch; color: var(--silver); font-size: var(--text-md); line-height: var(--leading-body); }
+.shopForm { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3) var(--space-4); margin-top: var(--space-3); }
+.picker { display: grid; gap: var(--space-2); flex: 1 1 220px; min-width: 0; }
+.picker label, .inlinePicker label { color: var(--text); font-size: var(--text-sm); font-weight: 600; }
+.inlinePicker { display: grid; gap: var(--space-2); min-width: min(100%, 240px); }
+.heroBike { width: 100%; max-width: 760px; justify-self: center; }
 
-/* Line-art: thin, precise strokes that stay 1-1.5px at any size. */
-.lines path, .details path, .ghost path, .callout path {
+@media (min-width: 1024px) {
+  .hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    gap: var(--space-12);
+    min-height: min(calc(100svh - var(--header-clearance)), 760px);
+    padding-block: var(--space-8);
+  }
+  .heroCopy h1 { font-size: var(--text-display); }
+  .description { font-size: var(--text-lg); }
+}
+
+/* ---------- Line art ---------- */
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.bikeArt { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* Registered so state changes interpolate inside the <use> shadow trees. */
+@property --am-draw { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --am-fill-o { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --am-stroke { syntax: "<color>"; inherits: true; initial-value: rgb(237 228 208 / .7); }
+@property --am-accent { syntax: "<color>"; inherits: true; initial-value: rgb(201 162 77 / .85); }
+
+.amFill { fill: var(--am-fill, #0b0b0b); fill-opacity: var(--am-fill-o); }
+.amTube { fill: none; stroke: var(--am-fill, #0b0b0b); stroke-opacity: var(--am-fill-o); stroke-linecap: round; }
+.amLine, .amAccent {
   fill: none;
+  stroke-width: 1.3px;
   stroke-linecap: round;
   stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: var(--am-draw);
   vector-effect: non-scaling-stroke;
 }
-.line { stroke: rgb(237 228 208 / .72); stroke-width: 1.3px; }
-.accent { stroke: rgb(201 162 77 / .95); stroke-width: 1.4px; }
-.detail { stroke: rgb(237 228 208 / .3); stroke-width: 1px; }
-.ghost path { stroke: rgb(237 228 208 / .4); stroke-width: 1px; stroke-dasharray: 4 4; }
-.callout path { stroke: rgb(201 162 77 / .7); stroke-width: 1px; }
-.callout, .partShadow, .sweep { opacity: 0; }
-.flyY { transform-box: fill-box; transform-origin: center; }
-.partShadow { transform-box: fill-box; transform-origin: center; }
-.ground { transform-box: fill-box; transform-origin: center; }
+.amLine { stroke: var(--am-stroke); }
+.amAccent { stroke: var(--am-accent); stroke-width: 1.4px; }
+.amDetail { fill: none; stroke: var(--am-detail, transparent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.amMinor { opacity: var(--am-minor, 1); }
 
-.scrollCue {
-  position: absolute;
-  bottom: clamp(var(--space-2), 2vh, var(--space-4));
-  left: 50%;
-  translate: -50% 0;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin: 0;
-  color: var(--silver);
-  font: 500 var(--text-xs)/1.6 var(--font-body);
-  letter-spacing: .3em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.scrollCue span { width: 7px; height: 7px; background: var(--brass); transform: rotate(45deg); }
+/* Part states: warm-neutral line, muted brass for the current part, near-black carbon fill. */
+.stChassis { --am-stroke: rgb(237 228 208 / .5); --am-accent: rgb(237 228 208 / .5); --am-detail: rgb(237 228 208 / .16); --am-fill: #0c0c0c; --am-fill-o: .9; --am-draw: 0; }
+.stGhost { --am-stroke: rgb(237 228 208 / .2); --am-accent: rgb(237 228 208 / .2); --am-detail: transparent; --am-fill-o: 0; --am-draw: 0; }
+.stOutline { --am-stroke: rgb(201 162 77 / .9); --am-accent: rgb(201 162 77 / .9); --am-detail: transparent; --am-fill: url(#am-weave); --am-fill-o: 0; --am-draw: 1; opacity: 0; transform: translate(var(--ox, 0), var(--oy, 0)); }
+.stActive { --am-stroke: rgb(201 162 77 / .95); --am-accent: rgb(217 192 138); --am-detail: rgb(201 162 77 / .35); --am-fill: url(#am-weave); --am-fill-o: 1; --am-draw: 0; }
+.stSeated { --am-stroke: rgb(237 228 208 / .34); --am-accent: rgb(237 228 208 / .34); --am-detail: rgb(237 228 208 / .1); --am-fill: url(#am-weave); --am-fill-o: .6; --am-draw: 0; }
+.stAssembled { --am-stroke: rgb(237 228 208 / .72); --am-accent: rgb(201 162 77 / .85); --am-detail: rgb(237 228 208 / .22); --am-fill: url(#am-weave); --am-fill-o: 1; --am-draw: 0; }
 
-@keyframes fly-x { from { transform: translateX(var(--dx)); } }
-@keyframes fly-y { from { transform: translateY(var(--dy)) rotate(var(--rot)) scale(var(--scale)); } }
-@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes fill-in { from { opacity: 0; } }
-@keyframes shadow-lift { from { opacity: .75; transform: scale(var(--scale)); } to { opacity: 0; transform: scale(.7); } }
-@keyframes callout { 0% { opacity: 0; } 22%, 70% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes sweep { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: 1; transform: translateX(1700px); } }
-@keyframes ground-in { from { opacity: 0; transform: scaleX(.5); } }
-@keyframes cue-out { to { opacity: 0; transform: translateY(8px); } }
-
-@media (prefers-reduced-motion: no-preference) {
-  .lines { stroke-dasharray: 1 1; }
-  .assemblyTrack [data-assembly-step] { animation-duration: 1s; animation-fill-mode: both; }
-  .fills, .details, .partShadow, .callout, .calloutLabel, .scrollCue { animation-timing-function: linear; }
-  .flyX { animation-name: fly-x; animation-timing-function: var(--ease-expo); }
-  .flyY { animation-name: fly-y; animation-timing-function: cubic-bezier(.45, 0, .15, 1); will-change: transform; }
-  .lines { animation-name: draw; animation-timing-function: cubic-bezier(.33, 0, .2, 1); }
-  .fills, .details { animation-name: fill-in; }
-  .partShadow { animation-name: shadow-lift; }
-  .callout, .calloutLabel { animation-name: callout; }
-  .sweep { animation-name: sweep; animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
-  .ground { animation-name: ground-in; animation-timing-function: var(--ease-expo); }
-  .scrollCue { animation-name: cue-out; }
-  @supports (animation-timeline: view()) {
-    .assemblyTrack [data-assembly-step] { animation-timeline: --assembly; animation-range: contain var(--r0) contain var(--r1); }
-  }
-  /* No scroll timelines: animations stay paused and assembly-scroll-fallback.tsx scrubs their delay. */
-  @supports not (animation-timeline: view()) {
-    .assemblyTrack [data-assembly-step] { animation-play-state: paused; animation-delay: 0s; }
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .assemblyTrack { height: auto; }
-  .assemblyStage { position: relative; top: auto; height: auto; padding-bottom: var(--space-6); }
-  .bikeFrame { flex: none; height: min(56vw, 560px); }
-  .ghost, .scrollCue { display: none; }
-}
-@media (min-width: 1024px) {
-  .assemblyStage {
-    display: grid;
-    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
-    align-items: center;
-    gap: var(--space-8);
-    padding-block: var(--space-8);
-    text-align: left;
-  }
-  .heroCopy { align-items: flex-start; }
-  .heroActions { justify-content: flex-start; }
-  .bikeFrame { height: 100%; }
-}
-/* Mobile: shorter scroll, minor parts draw in place, half the spokes and fins, no callouts. */
-@media (max-width: 599px) {
-  .assemblyTrack { height: 175svh; --peek: 12svh; }
-  .description { font-size: var(--text-md); }
-  .kicker { letter-spacing: .2em; }
-  .heroActions { flex-wrap: nowrap; gap: var(--space-6); }
-  .heroActions :global(.primary-link) { padding-inline: var(--space-4); }
-  .callout, .calloutLabel, .minorShape { display: none; }
-  .part[data-minor] .flyX, .part[data-minor] .flyY, .part[data-minor] .partShadow { animation: none; }
-  .partShadow { display: none; }
+/* One coordinated, decelerating transition: draw and glide in, then the carbon settles.
+   Transitions retarget mid-flight, so a fast scroll lands on the current state without a queue. */
+.livePart {
+  transition:
+    transform 400ms cubic-bezier(.16, 1, .3, 1),
+    opacity 200ms ease-out,
+    --am-draw 400ms cubic-bezier(.16, 1, .3, 1),
+    --am-stroke 250ms ease-out,
+    --am-accent 250ms ease-out,
+    --am-fill-o 260ms ease-out 160ms;
 }
 
-/* Glass fitment bar */
-.fitment { position: relative; max-width: 1040px; margin: 0 auto; padding: var(--space-6) var(--space-8); }
-.fitmentForm { display: flex; align-items: flex-end; gap: var(--space-8); }
-.fitmentForm label {
+.sweep { opacity: 0; pointer-events: none; }
+.sweep[data-run] { animation: sweep 1100ms cubic-bezier(.16, 1, .3, 1) 1 both; }
+@keyframes sweep { from { opacity: 1; transform: translateX(0); } to { opacity: 1; transform: translateX(1700px); } }
+
+/* ---------- Anatomy section ---------- */
+.anatomy { padding-block: var(--space-12) var(--section-gap); }
+.anatomyHeader { display: grid; gap: var(--space-2); margin-bottom: var(--space-8); }
+.anatomyHeader h2 { margin: 0; }
+.anatomyGrid { display: grid; gap: var(--space-6); }
+.diagramColumn { display: none; }
+.cardsColumn { min-width: 0; }
+
+.anatomyCard { display: grid; gap: var(--space-4); height: 100%; scroll-margin-block: var(--header-clearance); }
+.anatomyCard:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+.anatomyItem[data-active] .anatomyCard, .anatomyItem[data-preview] .anatomyCard { border-color: rgb(201 162 77 / .55); }
+.miniBike { padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm, 6px); background: rgb(0 0 0 / .35); --am-minor: 0; }
+.cardBody { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.cardMedia { aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-sm, 6px); background: rgb(255 255 255 / .04); }
+.cardPhoto { width: 100%; height: 100%; object-fit: cover; }
+.cardNoPhoto { display: grid; place-items: center; height: 100%; padding: var(--space-2); color: var(--text-muted); font-size: var(--text-xs); text-align: center; }
+.cardInfo { display: grid; gap: var(--space-1); justify-items: start; min-width: 0; }
+.cardInfo h3 { margin: 0; font-size: var(--text-md); line-height: var(--leading-snug); overflow-wrap: anywhere; }
+.cardInfo :global(.price) { margin: 0; font-size: var(--text-lg); font-weight: 600; color: var(--text); }
+.spotLabel { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--brass); font-size: var(--text-xs); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.spotNumber { font-variant-numeric: tabular-nums; }
+.cardMeta { margin: 0; color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-snug); }
+.cardActions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.cardActions > :first-child { flex: 1 1 auto; min-width: 0; }
+.cardActions :global(.link-caps) { display: inline-flex; align-items: center; min-height: var(--tap); }
+.cardCredit { color: var(--text-muted); font-size: var(--text-xs); }
+
+.finalPanel { display: grid; gap: var(--space-4); justify-items: start; margin-top: var(--space-8); }
+.finalPanel p { margin: 0; color: var(--silver); }
+
+/* Mobile and narrow (also desktop at high zoom): a native carousel, snap scoped to it. */
+.carouselNav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); color: var(--text-muted); font-size: var(--text-sm); }
+.anatomyTrack {
   display: flex;
-  flex-direction: column;
-  flex: 1;
-  gap: 8px;
-  min-width: 0;
-  color: var(--silver);
-  font: 600 var(--text-xs)/1.6 var(--font-body);
-  letter-spacing: .24em;
-  text-transform: uppercase;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0 0 var(--space-3);
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0;
+  scrollbar-width: thin;
 }
-.fitmentForm select {
-  height: auto;
-  min-height: var(--tap);
-  padding: var(--space-2) var(--space-6) var(--space-2) 0;
+.anatomyItem { flex: 0 0 min(86%, 360px); scroll-snap-align: start; }
+
+@media (min-width: 1024px) {
+  .anatomyGrid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-12); }
+  .diagramColumn { display: block; position: relative; }
+  .diagramSticky { position: sticky; top: calc(var(--header-clearance) + var(--space-6)); display: grid; gap: var(--space-3); }
+  .diagram { position: relative; width: min(100%, (100svh - var(--header-clearance) - 140px) * 1.74); }
+  .caption { min-height: 1.6em; margin: 0; color: var(--silver); font-size: var(--text-sm); }
+  .caption span { color: var(--brass); font-variant-numeric: tabular-nums; }
+  .carouselNav { display: none; }
+  .anatomyTrack { display: grid; gap: var(--space-6); overflow: visible; scroll-snap-type: none; padding: 0; }
+  .anatomyItem { min-height: 42svh; }
+  .miniBike { display: none; }
+  .cardBody { grid-template-columns: 120px minmax(0, 1fr); }
+}
+/* Short desktop windows: release the diagram so it can never cover or crowd the cards. */
+@media (min-width: 1024px) and (max-height: 620px) {
+  .diagramSticky { position: static; }
+  .anatomyItem { min-height: 0; }
+}
+
+/* ---------- Hotspots ---------- */
+.hotspots { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.hotspots li { position: absolute; translate: -50% -50%; pointer-events: auto; }
+.hotspot {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
   border: 0;
-  border-bottom: 1px solid rgb(201 162 77 / .6);
-  border-radius: 0;
+  border-radius: 50%;
   background: transparent;
+  cursor: pointer;
+}
+.hotspotDot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgb(237 228 208 / .55);
+  border-radius: 50%;
+  background: rgb(8 8 8 / .85);
   color: var(--text);
-  font: 600 var(--text-md) var(--font-body);
-  letter-spacing: normal;
-  text-transform: none;
-  appearance: none;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: border-color var(--dur-micro) var(--ease), color var(--dur-micro) var(--ease);
 }
-.fitmentForm select:hover { border-bottom-color: var(--brass); }
-.fitmentForm select option { background: #07130E; color: var(--text); }
-.fitment > a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.hotspot:hover .hotspotDot, .hotspot[data-active] .hotspotDot { border-color: var(--brass); color: var(--brass); }
+.hotspot:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.hotspot[data-active] .hotspotDot { animation: pulse 900ms ease-out 1; }
+@keyframes pulse { from { box-shadow: 0 0 0 0 rgb(201 162 77 / .45); } to { box-shadow: 0 0 0 12px rgb(201 162 77 / 0); } }
 
-/* Browse parts */
-.parts { padding-block: var(--space-6) var(--section-gap); }
-.parts .fitment { margin-bottom: var(--space-12); }
-.partsHeader { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-6); margin-bottom: var(--space-12); }
-.partsHeader h2 { margin-top: var(--space-3); font-size: var(--text-display); }
-.home .editorialGrid { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); align-items: start; }
-@media (min-width: 901px) {
-  .home .editorialGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .editorialGrid > :nth-child(2) { margin-top: var(--space-12); }
-  .editorialGrid > :nth-child(3) { margin-top: var(--space-24); }
+@media (prefers-reduced-motion: reduce) {
+  .livePart { transition: none; }
+  .stOutline { transform: none; }
+  .sweep[data-run], .hotspot[data-active] .hotspotDot { animation: none; }
 }
-@media (max-width: 900px) {
-  .fitmentForm { flex-direction: column; align-items: stretch; gap: var(--space-6); }
-  .fitmentForm button { width: 100%; }
-}
-
-/* Soft dark halo so light text stays legible when the carbon light passes behind it. */
-.heroCopy h1, .description, .partsHeader h2 { text-shadow: 0 2px 24px rgb(0 0 0 / .65), 0 1px 3px rgb(0 0 0 / .5); }
