@@ -110,7 +110,7 @@ export function WorkshopStock({ products, refreshProducts, updateProduct }: {
       {products.map((product) => <li key={product.id}>
         <div><Link className="order-link" href={`/products/${product.slug}`}>{product.name}</Link>
           <p className="field-help">{product.stock} available{product.pricePaise !== null && ` · ${formatPaise(product.pricePaise)}`}</p></div>
-        <Button variant="outline" disabled={busy} onClick={() => {
+        <Button variant="outline" size="sm" disabled={busy} onClick={() => {
           setEditing(product);
           setStock(String(product.stock));
           setResume(false);

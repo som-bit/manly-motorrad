@@ -102,7 +102,7 @@ function OwnerOrderResults({ query }: { query: string }) {
           <p className="field-help">{[order.customerName, order.city, orderDate.format(new Date(order.createdAt))].filter(Boolean).join(" · ")}</p></div>
         <div className="owner-order-states">
           <span className="order-status" data-status={order.status}>{orderStatusLabel[order.status]}</span>
-          <span className="order-status">{fulfillmentLabel[order.fulfillment?.status ?? "unfulfilled"]}</span>
+          <span className="order-status" data-fulfillment={order.fulfillment?.status ?? "unfulfilled"}>{fulfillmentLabel[order.fulfillment?.status ?? "unfulfilled"]}</span>
           <strong>{formatPaise(order.totalPaise)}</strong>
         </div>
       </li>)}

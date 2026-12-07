@@ -22,7 +22,8 @@
 }
 
 .header h1 {
-  font-size: clamp(34px, 5vw, 64px);
+  font-size: clamp(32px, 4.2vw, 52px);
+  line-height: 1.05;
 }
 .kicker {
   margin-bottom: 10px;
@@ -62,13 +63,15 @@
 }
 
 .links :global(.auth-secondary) {
-  border-color: var(--workshop-border);
-  padding-inline: 12px;
+  border-color: var(--control-border);
+  padding-inline: 14px;
+  font-size: 12px;
 }
 
 .inventory h2,
 .panel h2 {
-  font-size: clamp(21px, 2.4vw, 27px);
+  font-size: clamp(19px, 2vw, 23px);
+  font-weight: 600;
 }
 
 .metrics {
@@ -87,7 +90,7 @@
   box-shadow: var(--shadow-deep);
 }
 @supports (backdrop-filter: blur(18px)) {
-  .metric, .panel { background: var(--glass); backdrop-filter: blur(18px); }
+  .metric, .panel { background: var(--glass); backdrop-filter: blur(18px) saturate(1.2); }
 }
 
 .metric {
@@ -96,13 +99,13 @@
 }
 .metric[data-highlight="true"] {
   border-color: var(--brass);
-  background: color-mix(in srgb, var(--brass) 7%, var(--panel));
+  box-shadow: var(--shadow-deep), inset 0 0 0 1px color-mix(in srgb, var(--brass) 40%, transparent), inset 0 0 32px color-mix(in srgb, var(--brass) 12%, transparent);
 }
 
 .metric dt {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: .13em;
+  letter-spacing: .18em;
   text-transform: uppercase;
 }
 
@@ -114,7 +117,8 @@
   display: block;
   color: var(--text);
   font-family: var(--font-display);
-  font-size: clamp(23px, 3vw, 36px);
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 600;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -190,7 +194,8 @@
 .chartBar {
   position: relative;
   width: clamp(12px, 4vw, 29px);
-  background: var(--brand-accent);
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(var(--theme-accent-hover), var(--brass));
 }
 
 .chartValue {
@@ -214,6 +219,7 @@
 .tableContainer {
   margin-top: 16px;
   overflow-x: auto;
+  max-height: 28rem;
 }
 
 .products {
@@ -234,8 +240,17 @@
   font-variant-numeric: tabular-nums;
 }
 
-.products thead {
+.products thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--theme-panel-deep);
   color: var(--workshop-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  border-bottom-color: var(--control-border);
 }
 
 .products tbody th {
@@ -267,5 +282,13 @@
 @media (max-width: 740px) {
   .overview {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* Fade the right edge of a scrolling table; the end padding keeps the last column clear once scrolled. */
+  .tableContainer {
+    padding-inline-end: 32px;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+  }
+  .products {
+    min-width: 30rem;
   }
 }

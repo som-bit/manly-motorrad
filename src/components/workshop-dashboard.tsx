@@ -134,7 +134,7 @@ function RecentOrders({ orders, ready }: { orders: OwnerDashboard["recentOrders"
           <p className="field-help">{[order.customerName, order.city, `${order.itemCount} items`, placedDate.format(new Date(order.createdAt))].filter(Boolean).join(" · ")}</p></div>
         <div className="owner-order-states">
           <span className="order-status" data-status={order.status}>{orderStatusLabel[order.status]}</span>
-          <span className="order-status">{fulfillmentLabel[order.fulfillmentStatus]}</span>
+          <span className="order-status" data-fulfillment={order.fulfillmentStatus}>{fulfillmentLabel[order.fulfillmentStatus]}</span>
           <strong>{formatPaise(order.totalPaise)}</strong>
         </div>
       </li>)}
@@ -159,7 +159,7 @@ export function WorkshopDashboard({ data: initialData }: { data: OwnerDashboard 
     });
   }
 
-  return <div className={styles.dashboard}>
+  return <div className={`workshop ${styles.dashboard}`}>
     <div className={styles.header}>
       <div>
         <p className={styles.kicker}>Workshop</p>
