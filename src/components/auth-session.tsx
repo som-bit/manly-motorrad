@@ -117,16 +117,15 @@ export function AccountNavigation() {
         <Link href="/#fitment-title">Fitment</Link>
       </div>
       <div className="header-account-links">
+        {/* Order follows the reference mock: Wishlist, Account, Cart. */}
+        {showShoppingLinks && <Link href="/wishlist" aria-current={pathname === "/wishlist" ? "page" : undefined}>Wishlist</Link>}
         {session.user?.role === "owner" && <Link href="/admin" aria-current={pathname === "/admin" ? "page" : undefined}>Workshop</Link>}
         <Link href={accountHref} aria-current={pathname === accountHref ? "page" : undefined}>
           {session.status === "error" ? "Account unavailable" : "Account"}
         </Link>
         {session.user?.role === "customer" && <Link href="/orders"
           aria-current={pathname === "/orders" || pathname.startsWith("/orders/") ? "page" : undefined}>Orders</Link>}
-        {showShoppingLinks && <>
-          <Link href="/wishlist" aria-current={pathname === "/wishlist" ? "page" : undefined}>Wishlist</Link>
-          <Link href="/cart" aria-current={pathname === "/cart" ? "page" : undefined}>Cart</Link>
-        </>}
+        {showShoppingLinks && <Link href="/cart" aria-current={pathname === "/cart" ? "page" : undefined}>Cart</Link>}
       </div>
     </div>
   </nav>;

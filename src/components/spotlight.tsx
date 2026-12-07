@@ -28,8 +28,9 @@ export function Spotlight() {
       active = target;
       target.style.setProperty("--cx", `${x * 100}%`);
       target.style.setProperty("--cy", `${y * 100}%`);
-      target.style.setProperty("--rx", `${(0.5 - y) * 12}deg`);
-      target.style.setProperty("--ry", `${(x - 0.5) * 16}deg`);
+      // Tilt range matches the mock: at most 3deg on X and 4deg on Y.
+      target.style.setProperty("--rx", `${((0.5 - y) * 6).toFixed(2)}deg`);
+      target.style.setProperty("--ry", `${((x - 0.5) * 8).toFixed(2)}deg`);
     }
 
     function move(event: PointerEvent) {

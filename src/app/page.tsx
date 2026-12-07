@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { CatalogFilterForm } from "@/components/catalog-filters";
 import { CatalogUnavailable } from "@/components/catalog-unavailable";
@@ -34,20 +33,16 @@ export default async function Home() {
         <div className={styles.heroCopy}>
           <p className={styles.kicker}>Carbon fibre · Classic motorcycles</p>
           <h1 id="hero-title">Carbon,<br /><em>cut</em> for the classics.</h1>
-          <p className={styles.description}>Carbon-fibre parts matched to your motorcycle.</p>
+          <p className={styles.description}>Parts matched to your bike, for Interceptor, Continental GT and CB350 owners.</p>
           <div className={styles.heroActions}>
             <Link href="/catalog" className="primary-link">Browse parts</Link>
             <Link href="/catalog" className={`brass-link ${styles.heroLink}`}>Check fitment</Link>
           </div>
           <p className={styles.hint}><span aria-hidden="true" />Move over the carbon · touch it on mobile</p>
         </div>
-        <div className={styles.heroMedia}>
-          <Image src="/images/cafe-racer-hero.webp" alt="" fill sizes="(max-width: 1080px) 100vw, 1040px" preload className={styles.heroImage} />
-          <span className={styles.imageNote}>Illustrative motorcycle</span>
-        </div>
       </section>
       <section className={`glass ${styles.fitment}`} aria-labelledby="fitment-title">
-        <h2 id="fitment-title" className={styles.kicker}>{models.length ? "Shop by motorcycle" : "Find parts"}</h2>
+        <h2 id="fitment-title" className="sr-only">{models.length ? "Shop by motorcycle" : "Find parts"}</h2>
         {models.length || categories.length ? <CatalogFilterForm className={styles.fitmentForm}>
           {models.length > 0 && <label>Motorcycle
             <NativeSelect name="model" defaultValue=""><option value="">All motorcycles</option>

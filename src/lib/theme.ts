@@ -5,7 +5,7 @@ export const THEME_COLORS = {
   canvas: "#030303",
   surfaceElevated: "#101A15",
   textPrimary: "#EDE4D0",
-  textMuted: "#A9B0A8",
+  textMuted: "#C9CED6",
   borderSubtle: "rgba(201,162,77,0.28)",
   accentHover: "#DDB963",
   panelDeep: "#0A1B14",

@@ -118,7 +118,7 @@ function SalesMetrics({ data }: { data: OwnerDashboard }) {
     { label: "Low-stock parts", detail: "0–5 available shelf units",
       value: number.format(sales.status === "ready" ? sales.lowStockCount : inventory.lowStock + inventory.outOfStock) },
   ];
-  return <section aria-label="Workshop totals"><dl className={styles.metrics}>
+  return <section aria-label="Workshop totals"><dl className={`${styles.metrics} ${styles.kpis}`}>
     {items.map(({ label, detail, value, highlight }) => <div className={styles.metric} data-highlight={highlight} key={label}>
       <dt>{label}</dt><dd><strong>{value ?? "—"}</strong><span>{value === null ? "Unavailable" : detail}</span></dd>
     </div>)}
@@ -130,8 +130,8 @@ function RecentOrders({ orders, ready }: { orders: OwnerDashboard["recentOrders"
     <div className={styles.panelHeading}><h2 id="workshop-orders">Recent orders</h2><Link className="shopping-back" href="/admin/orders">All orders</Link></div>
     {orders.length ? <ul className="owner-queue">
       {orders.map((order) => <li key={order.id}>
-        <div><Link className="order-link" href={ownerOrderHref(order.id)}>Order {order.id}</Link>
-          <p className="field-help">{[order.customerName, order.city, `${order.itemCount} items`, placedDate.format(new Date(order.createdAt))].filter(Boolean).join(" · ")}</p></div>
+        <div><Link className="order-link" href={ownerOrderHref(order.id)}>Order <span aria-hidden="true">…{order.id.slice(-6)}</span><span className="sr-only">{order.id}</span></Link>
+          <p className="field-help">{[order.customerName, order.city, `${order.itemCount} ${order.itemCount === 1 ? "item" : "items"}`, placedDate.format(new Date(order.createdAt))].filter(Boolean).join(" · ")}</p></div>
         <div className="owner-order-states">
           <span className="order-status" data-status={order.status}>{orderStatusLabel[order.status]}</span>
           <span className="order-status" data-fulfillment={order.fulfillmentStatus}>{fulfillmentLabel[order.fulfillmentStatus]}</span>
@@ -163,7 +163,7 @@ export function WorkshopDashboard({ data: initialData }: { data: OwnerDashboard 
     <div className={styles.header}>
       <div>
         <p className={styles.kicker}>Workshop</p>
-        <h1>Workshop dashboard</h1>
+        <h1>Dashboard</h1>
         <nav className={styles.links} aria-label="Workshop shortcuts">
           <Link href="/catalog">Public catalogue</Link>
           <Link href="/admin/orders">Orders and fulfillment</Link>
@@ -171,7 +171,7 @@ export function WorkshopDashboard({ data: initialData }: { data: OwnerDashboard 
           <LogoutButton />
         </nav>
       </div>
-      <Link className="primary-link" href="/admin/products/new">Add product <span aria-hidden="true">↗</span></Link>
+      <Link className="primary-link" href="/admin/products/new">Add product</Link>
     </div>
     {data ? <>
       <SalesMetrics data={data} />

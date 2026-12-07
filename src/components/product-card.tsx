@@ -19,7 +19,7 @@ export function ProductCard({ product, index, query = {}, next, prioritizePhoto 
   return (
     <article className="product-card editorial-card" data-layout={editorial ? "editorial" : "grid"} data-spotlight aria-labelledby={titleId}>
       <Link className="product-card-link" href={`/products/${product.slug}${search}`} aria-labelledby={titleId}>
-        <div className="product-visual corner-frame">
+        <div className="product-visual">
           {photo ? (
             <ProductPhoto photo={photo} width={780} height={665} priority={prioritizePhoto && index === 0} className="product-photo" />
           ) : (
@@ -27,20 +27,20 @@ export function ProductCard({ product, index, query = {}, next, prioritizePhoto 
           )}
         </div>
         <div className="product-info">
-          <p className="product-category">{product.category}{isSample && " · Sample"}</p>
           <div className="editorial-card-title">
             <span className="num-label" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
             <h3 id={titleId}>{product.name}</h3>
           </div>
-          {product.models.length > 0 && <p className="card-fitment">{product.models.join(" / ")}{isSample && " · unverified"}</p>}
-          {product.mode === "api" && (
-            <div className="card-product-status">
-              <p className="storefront-price">{productPrice(product)}</p>
-              <p className="card-availability" data-availability={product.availability ?? "unknown"}>{productAvailability(product)}</p>
-              {product.availability === "made_to_order" && product.leadTime && <p className="card-lead-time">Manufacturing lead time: {product.leadTime.minDays}–{product.leadTime.maxDays} days</p>}
-            </div>
-          )}
-          <span className="brass-link editorial-card-action" aria-hidden="true">View part →</span>
+          <div className="editorial-card-row">
+            {product.mode === "api" && <p className="storefront-price">{productPrice(product)}</p>}
+            <span className="brass-link editorial-card-action" aria-hidden="true">View part →</span>
+          </div>
+          <div className="editorial-card-details">
+            <p className="product-category">{product.category}{isSample && " · Sample"}</p>
+            {product.models.length > 0 && <p className="card-fitment">{product.models.join(" / ")}{isSample && " · unverified"}</p>}
+            {product.mode === "api" && <p className="card-availability" data-availability={product.availability ?? "unknown"}>{productAvailability(product)}</p>}
+            {product.mode === "api" && product.availability === "made_to_order" && product.leadTime && <p className="card-lead-time">Manufacturing lead time: {product.leadTime.minDays}–{product.leadTime.maxDays} days</p>}
+          </div>
         </div>
       </Link>
       {photo && <PhotoCredit photo={photo} className="card-credit" />}

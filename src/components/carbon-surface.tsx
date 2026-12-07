@@ -3,62 +3,50 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-const vertexSource = `
-  attribute vec2 position;
-  void main() { gl_Position = vec4(position, 0.0, 1.0); }
-`;
+// Shader and constants match the reference mock (~/Projects/manly-prompts/mock.html) exactly.
+// uGain is the only addition: 1.0 renders the mock unchanged; the calm workshop surface uses 0.55.
+const vertexSource = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
 
 const fragmentSource = `
-  #ifdef GL_FRAGMENT_PRECISION_HIGH
   precision highp float;
-  #else
-  precision mediump float;
-  #endif
-
-  uniform vec2 resolution;
-  uniform vec2 light;
-  uniform float cellSize;
-  uniform float gain;
-
+  uniform vec2 uRes;
+  uniform vec2 uLight;
+  uniform float uBoost;
+  uniform float uCell;
+  uniform float uGain;
+  const float PI = 3.14159265;
   void main() {
-    vec2 pixel = gl_FragCoord.xy;
-    vec2 tow = vec2(pixel.x + pixel.y, pixel.y - pixel.x) * 0.70710678 / cellSize;
-    vec2 cell = floor(tow);
-    vec2 local = fract(tow);
-    // Two over, two under, staggered by one tow on each row.
-    float phase = mod(cell.x - cell.y, 4.0);
-    float warp = 1.0 - step(2.0, phase);
-    float across = mix(local.y, local.x, warp);
-    float along = mix(tow.x, tow.y, warp);
-    float crown = sin(3.14159 * across);
-    float fibers = 0.5 + 0.5 * cos(25.13274 * across + 0.10 * sin(along * 2.0));
-    // Darken the ends where a tow dips beneath the crossing tow, not the middle of each float.
-    float first = 1.0 - step(0.5, abs(phase - mix(2.0, 1.0, warp)));
-    float last = 1.0 - step(0.5, abs(phase - mix(3.0, 0.0, warp)));
-    float overlap = 1.0 - 0.30 * (first * (1.0 - smoothstep(0.0, 0.18, fract(along)))
-      + last * smoothstep(0.82, 1.0, fract(along)));
-    float edge = smoothstep(0.06, 0.36, crown);
-    float graphite = mix(0.011, 0.029 + 0.039 * crown + 0.012 * fibers, edge) * overlap;
-    graphite *= mix(0.79, 1.0, warp);
-
-    vec2 offset = (light * resolution - pixel) / resolution.y;
-    vec3 incident = normalize(vec3(offset, 0.52));
-    vec3 rotated = vec3((incident.x + incident.y) * 0.70710678,
-      (incident.y - incident.x) * 0.70710678, incident.z);
-    float slope = 0.58 * cos(3.14159 * across);
-    vec3 normal = normalize(vec3(mix(vec2(0.0, -slope), vec2(-slope, 0.0), warp), 1.0));
-    vec3 halfVector = normalize(rotated + vec3(0.0, 0.0, 1.0));
-    vec3 direction = mix(vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), warp);
-    float alignment = dot(direction, halfVector);
-    float sheen = pow(max(0.0, 1.0 - alignment * alignment), 11.0)
-      * pow(max(dot(normal, halfVector), 0.0), 6.0);
-    float coat = pow(max(halfVector.z, 0.0), 90.0);
-    float falloff = 1.0 / (1.0 + dot(offset, offset) * 8.0);
-    float reflection = (0.055 * sheen * edge + 0.021 * coat) * falloff * gain;
-    vec2 frame = pixel / resolution - 0.5;
-    float vignette = 1.0 - 0.25 * smoothstep(0.18, 0.73, length(frame));
-    vec3 color = (vec3(graphite) + vec3(1.0, 0.94, 0.83) * reflection) * vignette;
-    gl_FragColor = vec4(min(color, vec3(0.125)), 1.0);
+    vec2 fc = gl_FragCoord.xy;
+    vec2 uv = fc / uRes.y;
+    vec2 lp = vec2(uLight.x * uRes.x / uRes.y, uLight.y);
+    vec2 q = fc / uCell;
+    vec2 r = vec2(q.x + q.y, q.y - q.x) * 0.70710678;
+    vec2 c = floor(r);
+    vec2 f = fract(r);
+    float wt = step(mod(c.x - c.y, 4.0), 1.5);
+    float sx = PI * cos(PI * f.x);
+    float sy = PI * cos(PI * f.y);
+    vec2 g = mix(vec2(0.0, sy), vec2(sx, 0.0), wt);
+    float prof = mix(sin(PI * f.y), sin(PI * f.x), wt);
+    vec3 n = normalize(vec3(-g * 0.5, 1.0));
+    vec3 T = mix(vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), wt);
+    vec3 Lv = normalize(vec3(lp - uv, 0.42));
+    vec3 L = vec3((Lv.x + Lv.y) * 0.70710678, (Lv.y - Lv.x) * 0.70710678, Lv.z);
+    vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+    float tH = dot(T, H);
+    float aniso = pow(sqrt(max(1.0 - tH * tH, 0.0)), 22.0);
+    float nh = max(dot(n, H), 0.0);
+    float spec = aniso * pow(nh, 8.0);
+    float coat = pow(max(H.z, 0.0), 160.0);
+    float d = length(lp - uv);
+    float att = 1.0 / (1.0 + d * d * 6.0);
+    float lit = (spec * 1.5 + coat * 0.9 + max(dot(n, L), 0.0) * 0.05) * att * (1.0 + uBoost * 1.6) * uGain;
+    vec3 col = vec3(0.004) + vec3(0.010) * prof;
+    col *= smoothstep(0.02, 0.28, prof) * 0.8 + 0.2;
+    col += vec3(1.0, 0.93, 0.80) * lit * (0.35 + 0.65 * prof);
+    vec2 v = fc / uRes - 0.5;
+    col *= mix(1.0, 0.45, smoothstep(0.25, 0.85, length(v)));
+    gl_FragColor = vec4(pow(col, vec3(0.92)), 1.0);
   }
 `;
 
@@ -92,13 +80,14 @@ function createRenderer(gl: WebGLRenderingContext) {
   gl.useProgram(program);
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const position = gl.getAttribLocation(program, "position");
+  const position = gl.getAttribLocation(program, "p");
   gl.enableVertexAttribArray(position);
   gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-  const resolution = gl.getUniformLocation(program, "resolution");
-  const light = gl.getUniformLocation(program, "light");
-  const cell = gl.getUniformLocation(program, "cellSize");
-  const gain = gl.getUniformLocation(program, "gain");
+  const resolution = gl.getUniformLocation(program, "uRes");
+  const light = gl.getUniformLocation(program, "uLight");
+  const cell = gl.getUniformLocation(program, "uCell");
+  const boostLocation = gl.getUniformLocation(program, "uBoost");
+  const gain = gl.getUniformLocation(program, "uGain");
 
   return {
     resize(width: number, height: number, cellSize: number) {
@@ -106,8 +95,9 @@ function createRenderer(gl: WebGLRenderingContext) {
       gl.uniform2f(resolution, width, height);
       gl.uniform1f(cell, cellSize);
     },
-    draw(x: number, y: number, intensity: number) {
+    draw(x: number, y: number, boost: number, intensity: number) {
       gl.uniform2f(light, x, y);
+      gl.uniform1f(boostLocation, boost);
       gl.uniform1f(gain, intensity);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
@@ -137,24 +127,23 @@ export function CarbonSurface({ intensity = "full" }: { intensity?: "full" | "ca
     let frame = 0;
     let previous = 0;
     let lastInput = performance.now();
-    let x = 0.5, y = 0.62, targetX = x, targetY = y;
-    let boost = 0, scrollNudge = 0, parity = 0;
-    let touch = coarse.matches;
+    let x = 0.5, y = 0.7, targetX = x, targetY = y;
+    let boost = 0, parity = 0;
     let fallbackX = "", fallbackY = "", fallbackGlow = "";
 
     function draw() {
       const still = motion.matches;
       const calm = surface.dataset.surface === "calm";
       const lightX = still ? 0.5 : x;
-      const lightY = still ? 0.62 : Math.max(0, Math.min(1, y + scrollNudge));
-      // Touch-down pulse brightens the light briefly; the shader's output cap keeps text contrast safe.
-      const gain = 1.10 * (touch ? 0.27 : 0.64) * (calm ? 0.55 : 1) * (1 + (still || calm ? 0 : boost) * 0.9);
-      if (renderer) renderer.draw(lightX, lightY, gain);
+      const lightY = still ? 0.62 : y;
+      const pulse = still || calm ? 0 : boost;
+      const gain = calm ? 0.55 : 1;
+      if (renderer) renderer.draw(lightX, lightY, pulse, gain);
       else {
         // Only write when the rounded value changes: every write to <html> restyles the whole page.
         const nextX = `${(lightX * 100).toFixed(1)}%`;
         const nextY = `${((1 - lightY) * 100).toFixed(1)}%`;
-        const nextGlow = (0.09 * gain).toFixed(3);
+        const nextGlow = (0.1 * gain * (1 + pulse * 0.6)).toFixed(3);
         if (nextX !== fallbackX) root.style.setProperty("--mx", (fallbackX = nextX));
         if (nextY !== fallbackY) root.style.setProperty("--my", (fallbackY = nextY));
         if (nextGlow !== fallbackGlow) surface.style.setProperty("--carbon-glow", (fallbackGlow = nextGlow));
@@ -184,7 +173,6 @@ export function CarbonSurface({ intensity = "full" }: { intensity?: "full" | "ca
       x += (targetX - x) * ease;
       y += (targetY - y) * ease;
       boost *= Math.pow(0.94, elapsed / 16.7);
-      scrollNudge *= Math.pow(0.92, elapsed / 16.7);
       parity = 1 - parity;
       if (!coarse.matches || parity === 0) draw();
       frame = window.requestAnimationFrame(tick);
@@ -199,14 +187,13 @@ export function CarbonSurface({ intensity = "full" }: { intensity?: "full" | "ca
       else frame = window.requestAnimationFrame(tick);
     }
 
-    function input(clientX: number, clientY: number, isTouch: boolean) {
+    function input(clientX: number, clientY: number) {
       if (motion.matches) return;
-      touch = isTouch || coarse.matches;
       targetX = Math.max(0, Math.min(1, clientX / Math.max(1, window.innerWidth)));
       targetY = 1 - Math.max(0, Math.min(1, clientY / Math.max(1, window.innerHeight)));
       lastInput = performance.now();
     }
-    function move(event: PointerEvent) { input(event.clientX, event.clientY, event.pointerType === "touch"); }
+    function move(event: PointerEvent) { input(event.clientX, event.clientY); }
     function down(event: PointerEvent) {
       if (motion.matches) return;
       move(event);
@@ -214,10 +201,14 @@ export function CarbonSurface({ intensity = "full" }: { intensity?: "full" | "ca
     }
     function touchMove(event: TouchEvent) {
       const point = event.touches[0];
-      if (point) input(point.clientX, point.clientY, true);
+      if (point) input(point.clientX, point.clientY);
     }
+    // As in the mock: scrolling moves the light down the page and counts as input.
     function scroll() {
-      if (!motion.matches) scrollNudge = Math.sin(window.scrollY / 650) * 0.018;
+      if (motion.matches) return;
+      lastInput = performance.now();
+      const height = document.body.scrollHeight || 1;
+      targetY = Math.max(0.15, Math.min(0.9, 0.7 - (window.scrollY / height) * 0.6));
     }
     function initialize() {
       renderer = gl && createRenderer(gl);
@@ -237,7 +228,6 @@ export function CarbonSurface({ intensity = "full" }: { intensity?: "full" | "ca
     const levelObserver = new MutationObserver(() => { if (!document.hidden) draw(); });
     levelObserver.observe(surface, { attributes: true, attributeFilter: ["data-surface"] });
     function changePointer() {
-      touch = coarse.matches;
       resize();
     }
 
