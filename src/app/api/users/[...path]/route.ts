@@ -6,7 +6,37 @@ import { addressIdPattern, isOrderId, productSlugPattern } from "@/lib/storefron
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+// Enquiry and custom-order paths are up to six segments deep, so they are matched separately.
+function customWorkOperation([resource, id, action, childId, childAction, ...extra]: string[], method: string) {
+  if (extra.length) return null;
+  if (id === undefined) {
+    if (method !== "GET") return null;
+    return resource === "enquiries" ? "enquiries.list" : "customOrders.list";
+  }
+  if (!isOrderId(id)) return null;
+  if (action === undefined) {
+    if (method !== "GET") return null;
+    return resource === "enquiries" ? "enquiries.detail" : "customOrders.detail";
+  }
+  if (method !== "POST") return null;
+  if (resource === "enquiries") {
+    if (action === "withdraw" && childId === undefined) return "enquiries.withdraw";
+    if (action === "quotes" && isOrderId(childId) && (childAction === "accept" || childAction === "decline")) {
+      return "enquiries.quote." + childAction;
+    }
+    return null;
+  }
+  if (action === "payments" && (childId === "advance" || childId === "balance") && (childAction === "resume" || childAction === "verify")) {
+    return "customOrders.payment." + childAction;
+  }
+  return null;
+}
+
 function operationFor(endpoint: string, method: string) {
+  const segments = endpoint.split("/");
+  if (segments[0] === "me" && (segments[1] === "enquiries" || segments[1] === "custom-orders")) {
+    return customWorkOperation(segments.slice(1), method);
+  }
   if (endpoint === "me" && (method === "GET" || method === "PATCH")) return "auth.me";
   if (endpoint === "me/checkout/quote" && method === "POST") return "checkout.quote";
   if (endpoint === "me/checkout/payment" && method === "POST") return "checkout.payment";

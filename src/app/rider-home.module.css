@@ -97,3 +97,6 @@
   .fitmentForm { flex-direction: column; align-items: stretch; gap: 22px; }
   .fitmentForm button { width: 100%; }
 }
+
+/* Soft dark halo so light text stays legible when the carbon light passes behind it. */
+.heroCopy h1, .description, .partsHeader h2 { text-shadow: 0 2px 24px rgb(0 0 0 / .65), 0 1px 3px rgb(0 0 0 / .5); }

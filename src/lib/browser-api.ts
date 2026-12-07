@@ -7,7 +7,9 @@ type BrowserEvent = "ui.route_retry" | "ui.catalog_retry" | "ui.catalog_filter_a
   | "ui.checkout_quote_requested" | "ui.checkout_quote_completed" | "ui.checkout_quote_retry"
   | "ui.checkout_payment_started" | "ui.checkout_payment_conflict" | "ui.checkout_payment_error"
   | "ui.razorpay_modal_opened" | "ui.razorpay_payment_verified" | "ui.razorpay_payment_failed"
-  | "ui.razorpay_modal_dismissed" | "ui.order_status_polled" | "ui.order_canceled";
+  | "ui.razorpay_modal_dismissed" | "ui.order_status_polled" | "ui.order_canceled"
+  | "ui.enquiry_submitted" | "ui.enquiry_quote_decided" | "ui.enquiry_withdrawn"
+  | "ui.custom_order_payment_started" | "ui.custom_order_payment_verified" | "ui.custom_order_status_polled";
 
 type CheckoutLogDetails = {
   status: "loading" | "quoted" | "unavailable" | "error";

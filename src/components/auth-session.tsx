@@ -125,6 +125,8 @@ export function AccountNavigation() {
         </Link>
         {session.user?.role === "customer" && <Link href="/orders"
           aria-current={pathname === "/orders" || pathname.startsWith("/orders/") ? "page" : undefined}>Orders</Link>}
+        {session.user?.role === "customer" && <Link href="/enquiries"
+          aria-current={pathname === "/enquiries" || pathname.startsWith("/enquiries/") || pathname.startsWith("/custom-orders/") ? "page" : undefined}>Enquiries</Link>}
         {showShoppingLinks && <Link href="/cart" aria-current={pathname === "/cart" ? "page" : undefined}>Cart</Link>}
       </div>
     </div>

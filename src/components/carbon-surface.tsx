@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 // Shader and constants match the reference mock (~/Projects/manly-prompts/mock.html) exactly.
-// uGain is the only addition: 1.0 renders the mock unchanged; the calm workshop surface uses 0.55.
+// Softened from the mock: uGain (0.85 storefront, 0.5 workshop), a soft shoulder that rolls off
+// the hottest highlights, a warmer highlight tint and a gentler click pulse. Easier on the eyes behind text.
 const vertexSource = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
 
 const fragmentSource = `
@@ -40,10 +41,11 @@ const fragmentSource = `
     float coat = pow(max(H.z, 0.0), 160.0);
     float d = length(lp - uv);
     float att = 1.0 / (1.0 + d * d * 6.0);
-    float lit = (spec * 1.5 + coat * 0.9 + max(dot(n, L), 0.0) * 0.05) * att * (1.0 + uBoost * 1.6) * uGain;
+    float lit = (spec * 1.5 + coat * 0.9 + max(dot(n, L), 0.0) * 0.05) * att * (1.0 + uBoost * 1.2) * uGain;
+    lit = lit / (1.0 + lit * 0.6);
     vec3 col = vec3(0.004) + vec3(0.010) * prof;
     col *= smoothstep(0.02, 0.28, prof) * 0.8 + 0.2;
-    col += vec3(1.0, 0.93, 0.80) * lit * (0.35 + 0.65 * prof);
+    col += vec3(1.0, 0.90, 0.75) * lit * (0.35 + 0.65 * prof);
     vec2 v = fc / uRes - 0.5;
     col *= mix(1.0, 0.45, smoothstep(0.25, 0.85, length(v)));
     gl_FragColor = vec4(pow(col, vec3(0.92)), 1.0);
@@ -137,7 +139,7 @@ export function CarbonSurface({ intensity = "full" }: { intensity?: "full" | "ca
       const lightX = still ? 0.5 : x;
       const lightY = still ? 0.62 : y;
       const pulse = still || calm ? 0 : boost;
-      const gain = calm ? 0.55 : 1;
+      const gain = calm ? 0.5 : 0.85;
       if (renderer) renderer.draw(lightX, lightY, pulse, gain);
       else {
         // Only write when the rounded value changes: every write to <html> restyles the whole page.
