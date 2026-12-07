@@ -3,12 +3,10 @@
 Resume here after a reset: read this file, then `docs/decisions.md`, then `git log --oneline master..`.
 
 ## Done
-- Homepage "Build your café racer" (2026-12-08): hero with bike picker + Shop parts (→ /catalog?model=), static assembled line-art bike; anatomy section with real API products per mounting point (lib/anatomy.ts, lib/home-builder.ts), sticky diagram + hotspots on desktop, snap carousel with mini diagrams on mobile; loading / outage+retry / no-fitment / unavailable states; reduced motion. Old pinned scroll hero removed.
-- Design system foundation: src/styles tokens/base/components/layout/features, Card/Badge/Icon primitives (commit acaa34b)
 - 1. Scroll-driven line-art café racer hero (verified 375/1440 at 0/50/92/100%, reduced motion, no horizontal scroll)
 
 ## In progress
-- PAUSED: owner dashboard redesign. `src/lib/owner-insights-compute.ts` written (pure aggregation, uncommitted). Next: `src/lib/owner-insights.ts` server fetch (paid orders pages, enquiries, custom orders, quoted enquiry details for validUntil, catalog model facets → slug map), Recharts components, /admin/orders URL filters for Needs-attention links.
+- Design system foundation (tokens + primitives)
 
 ## Next
 - HIGH: Design system: src/styles/tokens, primitives (Card variants, Button, Input, Badge, lucide icons 2 sizes), type scale 12/14/16/20/28/48+, spacing 4..96, motion 150/250/500ms, tabular nums; audit every page
