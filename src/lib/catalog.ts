@@ -17,6 +17,10 @@ export type CatalogProduct = {
   description?: string | null;
   fitment?: { status: string; entries: { model: string; modelName: string; years: number[] | null; variant: string | null }[]; notes: string | null };
   installationNotes?: string | null;
+  reference?: string;
+  instagramUrl?: string | null;
+  instagramCredit?: string | null;
+  instagramEmbedEnabled?: boolean;
 };
 
 const slugs: Record<string, string> = {
@@ -42,8 +46,9 @@ export const catalogProducts: CatalogProduct[] = products.map((product) => ({
   slug: slugs[product.id] ?? product.id,
   isSample: product.id.startsWith("sample-"),
   mode: "preview",
+  reference: product.reference,
   photos: product.photo ? [{ src: product.photo.src, alt: product.photo.alt, credit: { name: `@${product.photo.creator} · slide ${product.photo.slide}`, url: `${product.photo.source}?img_index=${product.photo.slide}` } }] : [],
-  models: product.fitment.split(" · ").filter((model) => !/^\d{4}/.test(model)).map((model) =>
+  models: product.fitment.split(" · ").filter((model) => model && !/^\d{4}/.test(model)).map((model) =>
     model === "Continental GT 650" ? "Royal Enfield Continental GT 650" : model
   ),
 }));
@@ -86,6 +91,11 @@ export function productPrice(product: CatalogProduct) {
 }
 
 export function productAvailability(product: CatalogProduct) {
-  if (!product.availability) return "Confirm availability with Manly Motorrad";
-  return product.availability.replace(/_/g, " ").replace(/^./, (letter) => letter.toUpperCase());
+  switch (product.availability) {
+    case "in_stock": return "In stock";
+    case "out_of_stock": return "Out of stock";
+    case "made_to_order": return "Made to order";
+    case "coming_soon": return "Coming soon";
+    default: return "Confirm availability with Manly Motorrad";
+  }
 }

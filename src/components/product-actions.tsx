@@ -1,0 +1,68 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { ActionConfirmation, ApiFeedback, CustomerOnly, useCustomerResource } from "@/components/customer-resource";
+import { useSession } from "@/components/auth-session";
+import { cartBlockMessage, cartPath, cartWriteError, parseCart } from "@/lib/customer-api";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Alert } from "@/components/ui/alert";
+import { WishlistControls, WishlistToggle } from "@/components/wishlist-control";
+
+export function ProductActions({ slug, name, next, canAddToCart }: {
+  slug: string; name: string; next: string; canAddToCart: boolean;
+}) {
+  const { session } = useSession();
+  if (session.user?.role === "owner") return null;
+  return <section className="product-actions" aria-label="Wishlist and cart">
+    {session.status !== "error" && (canAddToCart ? <CustomerOnly next={next} prompt="Sign in to add to cart" fallback={<CartActionLoading label="Checking your session" />}>
+      <AddToCart key={slug} slug={slug} next={next} />
+    </CustomerOnly> : <p className="field-help">This part is unavailable to add to cart.</p>)}
+    <WishlistControls next={next}>
+      <WishlistToggle slug={slug} name={name} next={next} showDestination />
+    </WishlistControls>
+  </section>;
+}
+
+function CartActionLoading({ label }: { label: string }) {
+  return <div role="status"><span className="sr-only">{label}</span><Skeleton className="h-12 w-36" /></div>;
+}
+
+function AddToCart({ slug, next }: { slug: string; next: string }) {
+  const resource = useCustomerResource("cart.list", cartPath, parseCart);
+  const router = useRouter();
+  const [refreshing, startRefresh] = useTransition();
+  const [added, setAdded] = useState(false);
+  const line = resource.data?.items.find((item) => item.product.slug === slug);
+  const rejected = resource.writeError && [400, 403, 404, 409, 422].includes(resource.writeError.status);
+
+  async function add() {
+    setAdded(false);
+    if (await resource.write("cart.update", cartPath + "/" + slug, "PUT", { quantity: 1 })) setAdded(true);
+  }
+
+  return <div className="product-cart-action">
+    {(resource.loading || refreshing) && <CartActionLoading label={refreshing ? "Checking availability" : "Checking your cart"} />}
+    <ApiFeedback error={resource.error} retry={resource.retry} next={next} />
+    <ApiFeedback error={cartWriteError(resource.writeError)} next={next} focus
+      retry={resource.writeError && resource.writeError.status !== 401 && !rejected ? resource.retry : undefined} />
+    {rejected && <Button variant="outline" onClick={() => {
+      startRefresh(() => router.refresh());
+      resource.retry();
+    }}>Recheck availability</Button>}
+    {line?.status === "unavailable" && !added && <Alert variant="warning" role="status">
+      <p>{cartBlockMessage(line.reason)}</p>
+      <div><Button asChild variant="outline"><Link href="/cart">Manage in cart</Link></Button></div>
+    </Alert>}
+    {line && added && <ActionConfirmation message={line.status === "available" ? "Added to your cart." : "Added to your cart. " + cartBlockMessage(line.reason)}>
+      <Button asChild variant={line.status === "available" ? "default" : "outline"}><Link href="/cart">View cart</Link></Button>
+    </ActionConfirmation>}
+    {line?.status === "available" && !added && <Button asChild variant="outline"><Link href="/cart">In your cart · View cart</Link></Button>}
+    {!line && resource.data && !resource.writeError && !refreshing && <Button className="product-cart-primary" size="lg" disabled={resource.pending}
+      onClick={() => { void add(); }}>
+      {resource.pending ? "Adding…" : "Add to cart"}
+    </Button>}
+  </div>;
+}

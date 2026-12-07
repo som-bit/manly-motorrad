@@ -1,0 +1,271 @@
+.dashboard {
+  --workshop-border: var(--divider);
+  --workshop-muted: var(--text-muted);
+  display: grid;
+  gap: 24px;
+  padding: clamp(24px, 5vw, 64px) var(--gutter) 72px;
+}
+
+.header,
+.panelHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.header {
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 0 0 24px;
+  border-bottom: 1px solid var(--workshop-border);
+}
+
+.header h1 {
+  font-size: clamp(34px, 5vw, 64px);
+}
+.kicker {
+  margin-bottom: 10px;
+  color: var(--brass);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 15px;
+  color: var(--workshop-muted);
+  font-size: 14px;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--brass);
+}
+
+.links a:hover,
+.products a:hover {
+  color: var(--brand-accent);
+}
+
+.links :global(.logout-action) {
+  margin: 0;
+}
+
+.links :global(.auth-secondary) {
+  border-color: var(--workshop-border);
+  padding-inline: 12px;
+}
+
+.inventory h2,
+.panel h2 {
+  font-size: clamp(21px, 2.4vw, 27px);
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 12px;
+  margin: 12px 0 0;
+}
+
+.metric,
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--workshop-border);
+  border-radius: var(--radius);
+  min-width: 0;
+  box-shadow: var(--shadow-deep);
+}
+@supports (backdrop-filter: blur(18px)) {
+  .metric, .panel { background: var(--glass); backdrop-filter: blur(18px); }
+}
+
+.metric {
+  min-height: 110px;
+  padding: clamp(16px, 2vw, 24px);
+}
+.metric[data-highlight="true"] {
+  border-color: var(--brass);
+  background: color-mix(in srgb, var(--brass) 7%, var(--panel));
+}
+
+.metric dt {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+.metric dd {
+  margin: 8px 0 0;
+}
+
+.metric strong {
+  display: block;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(23px, 3vw, 36px);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.metric span,
+.panelHeading p,
+.empty,
+.salesEmpty p {
+  color: var(--workshop-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.metric span {
+  display: block;
+  margin-top: 5px;
+}
+
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.panel {
+  padding: clamp(14px, 3vw, 24px);
+}
+
+.panelHeading {
+  flex-wrap: wrap;
+}
+
+.panelHeading p {
+  margin: 6px 0 0;
+}
+
+.activityTotal strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(3px, 1vw, 10px);
+  padding: 0;
+  margin: 28px 0 0;
+  list-style: none;
+}
+
+.chartDay {
+  min-width: 0;
+  color: var(--workshop-muted);
+  text-align: center;
+  font-size: clamp(9px, 1.5vw, 12px);
+}
+
+.chartDay time {
+  display: block;
+  margin-top: 8px;
+  white-space: nowrap;
+}
+
+.chartTrack {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: 100px;
+  border-bottom: 1px solid var(--control-border);
+}
+
+.chartBar {
+  position: relative;
+  width: clamp(12px, 4vw, 29px);
+  background: var(--brand-accent);
+}
+
+.chartValue {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  margin-bottom: 4px;
+  color: var(--brand-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  margin: 8px 0 0;
+}
+
+.retry {
+  margin-top: 16px;
+}
+
+.tableContainer {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+
+.products {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+}
+
+.products :is(th, td) {
+  border-bottom: 1px solid var(--workshop-border);
+  padding: 10px 8px;
+  vertical-align: top;
+}
+
+.products tr > :last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.products thead {
+  color: var(--workshop-muted);
+}
+
+.products tbody th {
+  width: 55%;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.products tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.products a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.products small {
+  display: block;
+  margin-top: 4px;
+  color: var(--workshop-muted);
+  font-size: 11px;
+}
+
+.productState {
+  color: var(--text-muted);
+}
+
+@media (max-width: 740px) {
+  .overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

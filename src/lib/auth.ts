@@ -15,14 +15,15 @@ export function parseUser(value: unknown): PublicUser {
   for (const field of ["id", "username", "fullname", "email"]) {
     if (typeof user[field] !== "string") throw new Error("Invalid user response");
   }
-  for (const field of ["phone", "address", "avatar"]) {
+  if (user.phone != null && typeof user.phone !== "string") throw new Error("Invalid user response");
+  for (const field of ["address", "avatar"]) {
     if (user[field] !== null && typeof user[field] !== "string") throw new Error("Invalid user response");
   }
   if (user.role !== "customer" && user.role !== "owner") throw new Error("Invalid user role");
   return {
     id: user.id as string, username: user.username as string,
     fullname: user.fullname as string, email: user.email as string,
-    phone: user.phone as string | null, address: user.address as string | null,
+    phone: user.phone ?? null, address: user.address as string | null,
     avatar: user.avatar as string | null, role: user.role,
   };
 }

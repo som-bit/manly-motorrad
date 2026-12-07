@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { newPasswordError, signInDestination, type PublicUser } from "@/lib/auth";
+import { newPasswordError, signInDestination } from "@/lib/auth";
 import { AuthError, authRequest } from "@/lib/auth-client";
-import { LogoutButton, useSession } from "@/components/auth-session";
+import { useSession } from "@/components/auth-session";
+import { indianMobileHelp, indianMobilePattern } from "@/lib/storefront-validation";
 
 type FormKind = "login" | "owner" | "signup" | "forgot" | "reset";
 function FormErrors({ error }: { error: AuthError | null }) {
@@ -94,41 +95,5 @@ export function AccountForm({ kind, next, loggedOut = false }: { kind: FormKind;
       {login && <><Link href="/forgot-password">Forgot password?</Link>{kind === "login" ? <><Link href="/signup">Create an account</Link><Link href="/owner/login">Owner sign-in</Link></> : <Link href="/login">Customer sign-in</Link>}</>}
       {(kind === "signup" || kind === "forgot") && <Link href="/login">Back to sign in</Link>}
     </div>
-  </>;
-}
-
-export function ProfileForm({ user: serverUser }: { user: PublicUser }) {
-  const { session, setUser } = useSession();
-  const user = session.user ?? serverUser;
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<AuthError | null>(null);
-  const [message, setMessage] = useState("");
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    setPending(true); setError(null); setMessage("");
-    try {
-      const result = await authRequest("me", "PATCH", {
-        fullname: String(data.get("fullname") ?? ""),
-        phone: String(data.get("phone") ?? "") || null,
-        address: String(data.get("address") ?? "") || null,
-      });
-      setUser(result.user); setMessage(result.message);
-    } catch (error) {
-      const failure = asAuthError(error);
-      if (failure.status === 401) setUser(null);
-      setError(failure);
-    } finally { setPending(false); }
-  }
-  return <>
-    <h2>Your profile</h2><dl className="account-identity"><dt>Username</dt><dd>{user.username}</dd><dt>Email</dt><dd>{user.email}</dd></dl>
-    <form className="account-form" onSubmit={(event) => { void submit(event); }} aria-busy={pending}>
-      <FormErrors error={error} />{message && <p className="form-success" role="status">{message}</p>}
-      <label htmlFor="fullname">Full name<input id="fullname" name="fullname" defaultValue={user.fullname} autoComplete="name" required maxLength={200} /></label>
-      <label htmlFor="phone">Phone <span className="field-optional">Optional</span><input id="phone" name="phone" defaultValue={user.phone ?? ""} type="tel" autoComplete="tel" maxLength={40} /></label>
-      <label htmlFor="address">Address <span className="field-optional">Optional</span><textarea id="address" name="address" defaultValue={user.address ?? ""} autoComplete="street-address" rows={3} maxLength={1000} /></label>
-      <button className="primary-link" type="submit" disabled={pending}>{pending ? "Saving…" : "Save profile"}<span aria-hidden="true">→</span></button>
-    </form>
-    <div className="auth-links">{user.role === "owner" && <Link href="/admin">Open workshop</Link>}<Link href="/forgot-password">Reset your password</Link></div><LogoutButton />
   </>;
 }

@@ -5,8 +5,7 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <Link className="wordmark" href="/" aria-label="Manly Motorrad home">
-        <span className="brand-icon" aria-hidden="true">M<span>M</span></span>
-        <span>MANLY <strong>MOTORRAD</strong></span>
+        Manly <strong>Motorrad</strong>
       </Link>
       <AccountNavigation />
     </header>
@@ -14,9 +13,16 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
-  return <footer><Link href="/">MANLY MOTORRAD</Link><span>{process.env.CATALOG_MODE === "api" ? "Parts catalog" : "Catalog preview"} · Confirm compatibility before ordering</span></footer>;
+  return (
+    <footer className="site-footer">
+      <Link className="footer-brand" href="/">Manly <strong>Motorrad</strong></Link>
+      <nav className="footer-links" aria-label="Footer navigation">
+        <Link href="/catalog">{process.env.CATALOG_MODE === "api" ? "Parts catalog" : "Catalog preview"}</Link>
+      </nav>
+    </footer>
+  );
 }
 
 export function CatalogNotice({ preview = false }: { preview?: boolean }) {
-  return <aside className="collection-notice">Product photos are credited to their creators. Confirm model year and variant fitment with Manly Motorrad before ordering.{preview && <> Cards marked <strong>Sample</strong> are illustrative and have unverified fitment.</>}</aside>;
+  return <p className="collection-notice glass">Confirm model year and variant fitment with Manly Motorrad before ordering.{preview && <> Parts marked <strong>Sample</strong> are illustrative and have unverified fitment.</>}</p>;
 }

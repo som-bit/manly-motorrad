@@ -1,0 +1,79 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type ReactNode } from "react";
+import { useSession } from "@/components/auth-session";
+import { ApiFeedback, CustomerOnly, SignInLink, useCustomerResource } from "@/components/customer-resource";
+import { OrderAmounts, OrderPayment, orderStatusLabel } from "@/components/order-payment";
+import { LoadingRows, StatePanel } from "@/components/storefront-state";
+import { Button } from "@/components/ui/button";
+import { parseOrders } from "@/lib/customer-api";
+import { orderHref, orderStatusHref, ordersPath, safeOrderError } from "@/lib/orders-api";
+
+function OrdersCustomer({ next, children }: { next: string; children: ReactNode }) {
+  const { session } = useSession();
+  const [hadCustomerSession, setHadCustomerSession] = useState(false);
+  if (!hadCustomerSession && session.user?.role === "customer") setHadCustomerSession(true);
+  if (hadCustomerSession && session.status === "guest") return <section className="shopping-summary checkout-panel checkout-session">
+    <p role="status">Your session expired. Sign in again to see your orders.</p>
+    <div><SignInLink next={next} /></div>
+  </section>;
+  return <CustomerOnly next={next} prompt="Sign in to see your orders"
+    ownerMessage="Use a customer account to see orders."
+    fallback={<LoadingRows label="Checking your session" variant="cart" count={1} />}>
+    {children}
+  </CustomerOnly>;
+}
+
+function OrdersList() {
+  const orders = useCustomerResource("orders.list", ordersPath, parseOrders);
+  if (orders.loading) return <LoadingRows label="Loading your orders" variant="cart" />;
+  if (orders.error) return <ApiFeedback
+    error={safeOrderError(orders.error, "We couldn’t load your orders.")}
+    next="/orders" retry={orders.error.status === 401 ? undefined : orders.retry} />;
+  if (!orders.data?.length) return <StatePanel title="No orders yet" description="Your orders will appear here once you start payment."
+    actions={<Button asChild><Link href="/catalog">Browse parts</Link></Button>} />;
+  return <ul className="orders-list">
+    {orders.data.map((order) => (
+      <li className="shopping-summary checkout-panel" key={order.id}>
+        <h2>Order {order.id}</h2>
+        <p className="order-status" data-status={order.status}>{orderStatusLabel[order.status]}</p>
+        <OrderAmounts order={order} />
+        <div><Button asChild variant="outline"><Link href={orderHref(order.id)}>
+          {order.status === "pending_payment" ? "Manage payment" : "View order"}<span className="sr-only"> {order.id}</span>
+        </Link></Button></div>
+      </li>
+    ))}
+  </ul>;
+}
+
+export function CustomerOrders() {
+  return <main id="main-content" className="shopping-page" tabIndex={-1}>
+    <header className="shopping-heading"><p className="eyebrow"><span className="accent-line" />Your account</p><h1>My Orders</h1></header>
+    <OrdersCustomer next="/orders"><OrdersList /></OrdersCustomer>
+  </main>;
+}
+
+export function CustomerOrder({ id, checkPayment }: { id?: string; checkPayment: boolean }) {
+  const next = id ? (checkPayment ? orderStatusHref(id) : orderHref(id)) : "/orders";
+  return <main id="main-content" className="shopping-page" tabIndex={-1}>
+    <Link className="shopping-back" href="/orders">← Back to My Orders</Link>
+    <header className="shopping-heading"><p className="eyebrow"><span className="accent-line" />Your account</p><h1>Order details</h1></header>
+    <OrdersCustomer next={next}>
+      {!id ? <StatePanel title="Order not found" description="This order isn’t available in your account." />
+        : <OrderPayment key={next} id={id} next={next} checkPayment={checkPayment} render={(payment, summary) => (
+          <div className="checkout-grid">
+            <section className="shopping-summary checkout-panel" aria-labelledby="order-status-heading">
+              <h2 id="order-status-heading">Payment status</h2>
+              {payment}
+            </section>
+            <section className="shopping-summary checkout-panel" aria-labelledby="order-summary-heading">
+              <h2 id="order-summary-heading">Order summary</h2>
+              <p className="field-help">Order {id}</p>
+              {summary}
+            </section>
+          </div>
+        )} />}
+    </OrdersCustomer>
+  </main>;
+}

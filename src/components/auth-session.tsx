@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { Fragment, createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import type { PublicUser } from "@/lib/auth";
 import { AuthError, authRequest } from "@/lib/auth-client";
+import { logBrowserEvent } from "@/lib/browser-api";
+import { Button } from "@/components/ui/button";
 
-type Session = { status: "loading" | "authenticated" | "guest" | "error"; user: PublicUser | null };
+type Session = { status: "loading" | "authenticated" | "guest" | "error"; user: PublicUser | null; requestId?: string };
 const SessionContext = createContext<{
   session: Session; reload: () => Promise<void>; setUser: (user: PublicUser | null) => void;
 } | null>(null);
@@ -15,19 +17,42 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session>({ status: "loading", user: null });
   const pathname = usePathname();
   const requestId = useRef(0);
+  const channel = useRef<BroadcastChannel | null>(null);
   const setUser = useCallback((user: PublicUser | null) => {
     requestId.current++;
     setSession({ status: user ? "authenticated" : "guest", user });
+    channel.current?.postMessage("session-changed");
   }, []);
   const reload = useCallback(async () => {
     const id = ++requestId.current;
     try {
       const result = await authRequest("me", "GET");
-      if (id === requestId.current) setUser(result.user);
+      if (id === requestId.current) {
+        setSession({ status: result.user ? "authenticated" : "guest", user: result.user });
+      }
     } catch (error) {
-      if (id === requestId.current) setSession({ status: error instanceof AuthError && error.status === 401 ? "guest" : "error", user: null });
+      if (id === requestId.current) setSession({
+        status: error instanceof AuthError && error.status === 401 ? "guest" : "error",
+        user: null,
+        requestId: error instanceof AuthError ? error.requestId : undefined,
+      });
     }
-  }, [setUser]);
+  }, []);
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const sessionChannel = new BroadcastChannel("manly-storefront-session");
+    channel.current = sessionChannel;
+    sessionChannel.onmessage = (event) => {
+      if (event.data !== "session-changed") return;
+      setSession({ status: "loading", user: null });
+      void reload();
+    };
+    return () => {
+      channel.current = null;
+      sessionChannel.close();
+    };
+  }, [reload]);
+
   useEffect(() => {
     const check = () => { void reload(); };
     const initialCheck = window.setTimeout(check, 0);
@@ -50,12 +75,60 @@ export function useSession() {
 
 export function AccountNavigation() {
   const { session } = useSession();
-  return <nav className="header-links" aria-label="Main navigation">
-    <Link className="catalog-link" href="/catalog">Explore parts <span aria-hidden="true">↗</span></Link>
-    {session.user?.role === "owner" && <Link href="/admin">Workshop</Link>}
-    <Link href={session.status === "guest" ? "/login" : "/account"}>
-      {session.status === "guest" ? "Sign in" : session.status === "error" ? "Account unavailable" : "My account"}
-    </Link>
+  const pathname = usePathname();
+  const navigation = useRef<HTMLElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
+  const [openMenuPath, setOpenMenuPath] = useState<string>();
+  const menuOpen = openMenuPath === pathname;
+  useEffect(() => {
+    const header = navigation.current?.closest("header");
+    if (!header || typeof ResizeObserver === "undefined") return;
+    const root = document.documentElement;
+    const updateOffset = () => root.style.setProperty("--site-header-height", `${Math.ceil(header.getBoundingClientRect().height)}px`);
+    const observer = new ResizeObserver(updateOffset);
+    updateOffset();
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--site-header-height");
+    };
+  }, []);
+  const accountHref = session.status === "guest" ? "/login" : "/account";
+  const showShoppingLinks = session.status === "guest" || session.user?.role === "customer";
+  return <nav ref={navigation} className="header-links" aria-label="Main navigation"
+    onBlur={(event) => {
+      if (menuOpen && event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) setOpenMenuPath(undefined);
+    }}
+    onKeyDown={(event) => {
+      if (event.key === "Escape" && menuOpen && menuButton.current?.getClientRects().length) {
+        setOpenMenuPath(undefined);
+        menuButton.current.focus();
+      }
+    }}>
+    <Button ref={menuButton} className="header-menu-toggle" variant="outline" aria-expanded={menuOpen} aria-controls={menuId}
+      onClick={() => setOpenMenuPath(menuOpen ? undefined : pathname)}>{menuOpen ? "Close" : "Menu"}</Button>
+    <div className="header-nav-content" id={menuId} data-open={menuOpen}
+      onClick={(event) => {
+        if (event.target instanceof Element && event.target.closest("a")) setOpenMenuPath(undefined);
+      }}>
+      <div className="header-shop-links">
+        <Link href="/catalog" aria-current={pathname === "/catalog" ? "page" : undefined}>Shop</Link>
+        <Link href="/#fitment-title">Fitment</Link>
+      </div>
+      <div className="header-account-links">
+        {session.user?.role === "owner" && <Link href="/admin" aria-current={pathname === "/admin" ? "page" : undefined}>Workshop</Link>}
+        <Link href={accountHref} aria-current={pathname === accountHref ? "page" : undefined}>
+          {session.status === "error" ? "Account unavailable" : "Account"}
+        </Link>
+        {session.user?.role === "customer" && <Link href="/orders"
+          aria-current={pathname === "/orders" || pathname.startsWith("/orders/") ? "page" : undefined}>Orders</Link>}
+        {showShoppingLinks && <>
+          <Link href="/wishlist" aria-current={pathname === "/wishlist" ? "page" : undefined}>Wishlist</Link>
+          <Link href="/cart" aria-current={pathname === "/cart" ? "page" : undefined}>Cart</Link>
+        </>}
+      </div>
+    </div>
   </nav>;
 }
 
@@ -65,22 +138,24 @@ export function SessionServiceError() {
   return <section className="auth-feedback" aria-labelledby="session-error-title">
     <h2 id="session-error-title">We couldn’t check your session.</h2>
     <p>The account service is unavailable. Please try again.</p>
-    <button className="primary-link" disabled={session.status === "loading"} onClick={() => { void reload(); router.refresh(); }}>Retry session check</button>
+    <Button disabled={session.status === "loading"} onClick={() => { logBrowserEvent("ui.retry", session.requestId); void reload(); router.refresh(); }}>Retry session check</Button>
     <Link className="auth-text-link" href="/catalog">Continue browsing parts</Link>
   </section>;
 }
 
 // Also hides stale client navigation content after expiry, logout, or a role change.
-export function SessionBoundary({ owner = false, children }: { owner?: boolean; children: React.ReactNode }) {
+export function SessionBoundary({ owner = false, children, fallback, next }: {
+  owner?: boolean; children: React.ReactNode; fallback?: React.ReactNode; next?: string;
+}) {
   const { session } = useSession();
   const pathname = usePathname();
   useEffect(() => {
-    if (session.status === "guest") window.location.replace(`/login?next=${encodeURIComponent(pathname)}`);
-  }, [session.status, pathname]);
+    if (session.status === "guest") window.location.replace(`/login?next=${encodeURIComponent(next ?? pathname)}`);
+  }, [session.status, pathname, next]);
   if (session.status === "error") return <SessionServiceError />;
-  if (session.status !== "authenticated") return <p role="status">Checking your session…</p>;
+  if (session.status !== "authenticated") return fallback ?? <p role="status">Checking your session…</p>;
   if (owner && session.user?.role !== "owner") return <AccessDenied />;
-  return <>{children}</>;
+  return <Fragment key={session.user?.id}>{children}</Fragment>;
 }
 
 export function AccessDenied() {
@@ -88,12 +163,14 @@ export function AccessDenied() {
 }
 
 export function LogoutButton() {
+  const { setUser } = useSession();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   async function logout() {
     setPending(true); setError("");
     try {
       await authRequest("logout", "POST");
+      setUser(null);
       // A full navigation discards prefetched protected pages and client session state.
       window.location.replace("/login?loggedOut=1");
     } catch (error) {
@@ -101,5 +178,5 @@ export function LogoutButton() {
       setPending(false);
     }
   }
-  return <div className="logout-action"><button className="auth-secondary" type="button" disabled={pending} onClick={() => { void logout(); }}>{pending ? "Signing out…" : "Sign out"}</button>{error && <p role="alert">{error}</p>}</div>;
+  return <div className="logout-action"><Button variant="outline" disabled={pending} onClick={() => { void logout(); }}>{pending ? "Signing out…" : "Sign out"}</Button>{error && <p role="alert">{error}</p>}</div>;
 }

@@ -6,6 +6,7 @@ export type SampleProduct = {
   category: string;
   fitment: string;
   illustration: "fender" | "guard" | "panel";
+  reference?: string;
   photo?: { src: string; alt: string; source: string; slide: number; creator: string };
 };
 
@@ -80,6 +81,16 @@ export const products: SampleProduct[] = [
       creator: "pradeeep_raj1",
     },
   },
+  { id: "manly-heat-shield", name: "Heat shield", category: "Exhaust", fitment: "", illustration: "guard",
+    reference: "https://www.instagram.com/stories/highlights/17879836488437145/" },
+  { id: "manly-carbon-full-fairing", name: "Carbon-fibre full fairing", category: "Bodywork", fitment: "", illustration: "panel",
+    reference: "https://www.instagram.com/stories/highlights/17929738473171048/" },
+  { id: "manly-oil-cooler-guard", name: "Oil cooler guard", category: "Protection", fitment: "", illustration: "guard",
+    reference: "https://www.instagram.com/stories/highlights/18065769662183735/" },
+  { id: "manly-carbon-tank-project", name: "Carbon-fibre tank project", category: "Tank & trim", fitment: "", illustration: "panel",
+    reference: "https://www.instagram.com/stories/highlights/18112938892591793/" },
+  { id: "manly-tail-light-project", name: "Tail light project", category: "Bodywork", fitment: "", illustration: "guard",
+    reference: "https://www.instagram.com/stories/highlights/18435809797097769/" },
   { id: "sample-01", name: "Carbon front fender", category: "Bodywork", fitment: "BMW S 1000 RR · 2020–2022", illustration: "fender" },
   { id: "sample-02", name: "Carbon tank cover", category: "Tank & trim", fitment: "Ducati Panigale V4 · 2022–2024", illustration: "panel" },
   { id: "sample-03", name: "Carbon heel guards", category: "Protection", fitment: "Kawasaki Ninja ZX-10R · 2021–2024", illustration: "guard" },

@@ -1,5 +1,9 @@
+import "server-only";
 import { cache } from "react";
 import { catalogProducts, filterProducts, type CatalogProduct, type CatalogQuery, type ProductPhoto } from "@/lib/catalog";
+import { REQUEST_ID_HEADER } from "@/lib/request-id";
+import { instagramPostUrl } from "@/lib/storefront-validation";
+import { startRequestTrace } from "@/lib/request-trace";
 
 type Facet = { value: string; name: string; count: number };
 export type CatalogListing = {
@@ -9,7 +13,7 @@ export type CatalogListing = {
   filters: { models: Facet[]; categories: Facet[] };
   mode: "preview" | "api";
 };
-type Result<T> = { status: "ok"; data: T } | { status: "unavailable" };
+type Result<T> = { status: "ok"; data: T } | { status: "unavailable"; requestId?: string };
 type ListingResult = Result<CatalogListing> | { status: "invalid-filter" };
 type DetailResult = Result<CatalogProduct> | { status: "not-found" };
 type JsonObject = Record<string, unknown>;
@@ -70,6 +74,9 @@ function parseProduct(value: unknown, detail = false): CatalogProduct {
     const fitment = object(item.fitment);
     product.description = nullableString(item.description);
     product.installationNotes = nullableString(item.installationNotes);
+    product.instagramUrl = instagramPostUrl(item.instagramUrl);
+    product.instagramCredit = typeof item.instagramCredit === "string" ? item.instagramCredit.trim() || null : null;
+    product.instagramEmbedEnabled = Boolean(product.instagramUrl && item.instagramEmbedEnabled === true);
     product.fitment = {
       status: string(fitment.status), notes: nullableString(fitment.notes),
       entries: array(fitment.entries).map((value) => {
@@ -103,16 +110,30 @@ function mode() {
   if (value !== "preview" && value !== "api") throw new Error("Invalid catalogue mode");
   return value;
 }
-const request = cache(async (path: string): Promise<{ status: number; data?: unknown }> => {
-  const base = process.env.CATALOG_API_BASE_URL;
-  if (!base) throw new Error("Missing catalogue API URL");
-  const url = new URL(base.replace(/\/$/, "") + path);
-  if (!["http:", "https:"].includes(url.protocol)) throw new Error("Invalid catalogue API URL");
-  const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000), headers: { Accept: "application/json" } });
-  if (!response.ok) return { status: response.status };
-  const envelope = object(await response.json());
-  if (envelope.success !== true || envelope.statusCode !== 200) throw new Error("Invalid catalogue response");
-  return { status: response.status, data: envelope.data };
+const request = cache(async (path: string, operation: "catalog.list" | "catalog.detail"): Promise<{ status: number; data?: unknown; requestId: string }> => {
+  const trace = startRequestTrace(operation);
+  try {
+    const base = process.env.CATALOG_API_BASE_URL;
+    if (!base) throw new Error("Missing catalogue API URL");
+    const url = new URL(base.replace(/\/$/, "") + path);
+    if (!["http:", "https:"].includes(url.protocol)) throw new Error("Invalid catalogue API URL");
+    const response = await fetch(url, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+      headers: { Accept: "application/json", [REQUEST_ID_HEADER]: trace.requestId },
+    });
+    if (!response.ok) {
+      trace.complete(response.status);
+      return { status: response.status, requestId: trace.requestId };
+    }
+    const envelope = object(await response.json());
+    if (envelope.success !== true || envelope.statusCode !== 200) throw new Error("Invalid catalogue response");
+    trace.complete(response.status);
+    return { status: response.status, data: envelope.data, requestId: trace.requestId };
+  } catch {
+    trace.complete(502, "unavailable");
+    return { status: 502, requestId: trace.requestId };
+  }
 });
 function listPath(query: CatalogQuery) {
   const params = new URLSearchParams({ page: String(query.page ?? 1), limit: "12" });
@@ -122,6 +143,7 @@ function listPath(query: CatalogQuery) {
 }
 
 export async function getCatalog(query: CatalogQuery = {}): Promise<ListingResult> {
+  let requestId: string | undefined;
   try {
     if (mode() === "preview") {
       const filtered = filterProducts(query);
@@ -136,31 +158,35 @@ export async function getCatalog(query: CatalogQuery = {}): Promise<ListingResul
         },
       } };
     }
-    const [response, baseline] = await Promise.all([request(listPath(query)), request(listPath({}))]);
+    const [response, baseline] = await Promise.all([request(listPath(query), "catalog.list"), request(listPath({}), "catalog.list")]);
+    requestId = baseline.requestId;
     if (baseline.status !== 200) throw new Error("Catalogue unavailable");
     const full = parseListing(baseline.data);
+    requestId = response.requestId;
     if (response.status === 400 && (query.model || query.category)) return { status: "invalid-filter" };
     if (response.status !== 200) throw new Error("Catalogue unavailable");
     const listing = parseListing(response.data);
     return { status: "ok", data: { ...listing, filters: full.filters, total: full.pagination.total, mode: "api" } };
   } catch {
-    return { status: "unavailable" };
+    return { status: "unavailable", requestId };
   }
 }
 
 export const getProduct = cache(async (slug: string): Promise<DetailResult> => {
+  let requestId: string | undefined;
   try {
     if (mode() === "preview") {
       const product = catalogProducts.find((product) => product.slug === slug);
       return product ? { status: "ok", data: product } : { status: "not-found" };
     }
-    const response = await request(`/api/catalog/products/${encodeURIComponent(slug)}`);
+    const response = await request(`/api/catalog/products/${encodeURIComponent(slug)}`, "catalog.detail");
+    requestId = response.requestId;
     if (response.status === 404 || response.status === 403) return { status: "not-found" };
     if (response.status !== 200) throw new Error("Product unavailable");
     const product = parseProduct(response.data, true);
     if (product.slug !== slug) throw new Error("Unexpected product");
     return { status: "ok", data: product };
   } catch {
-    return { status: "unavailable" };
+    return { status: "unavailable", requestId };
   }
 });
