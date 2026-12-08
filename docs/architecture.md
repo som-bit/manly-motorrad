@@ -89,7 +89,7 @@ Two screens still read only in the browser, for good reasons:
 
 ## File size
 
-Split a file past about 250 lines along a seam that already exists: a sub-component, a presentational part, or a non-React renderer (as `lib/carbon-surface-gl.ts` was split from `carbon-surface.tsx`). Four files are still over 250 lines, each with one large component that should be split with tests in place:
+Split a file past about 250 lines along a seam that already exists: a sub-component, a presentational part, or a non-React renderer (as `lib/carbon-surface-gl.ts` was split from `carbon-surface.tsx`). Four files are still over 250 lines. The two checkout files each hold one large stateful component that should be split once it has tests; the other two are data and parsers:
 - `features/checkout/checkout-review.tsx`
 - `features/checkout/order-payment.tsx`
 - `lib/assembly-art.ts`, which is path data only
