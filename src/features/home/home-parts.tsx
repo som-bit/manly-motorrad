@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HomeMedia } from "@/components/home-media";
+import { HomeMedia } from "@/features/home/home-media";
 import { productPrice, type CatalogProduct } from "@/lib/catalog";
 import styles from "@/app/rider-home.module.css";
 

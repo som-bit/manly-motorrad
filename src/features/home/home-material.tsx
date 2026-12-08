@@ -1,4 +1,4 @@
-import { HomeMedia } from "@/components/home-media";
+import { HomeMedia } from "@/features/home/home-media";
 import { PhotoCredit } from "@/components/photo-credit";
 import type { SiteContent } from "@/data/site-content";
 import styles from "@/app/rider-home.module.css";

@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { AssemblyBikeDefs, PAINT } from "@/components/assembly-bike-defs";
+import { AssemblyBikeDefs, PAINT } from "@/features/home/assembly-bike-defs";
 import { CHASSIS, FITTING_ORDER } from "@/lib/assembly";
 import { ASSEMBLY_ART, ASSEMBLY_VIEWBOX, type AssemblyShape } from "@/lib/assembly-art";
 import styles from "@/app/rider-home.module.css";

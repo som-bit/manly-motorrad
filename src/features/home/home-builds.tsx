@@ -1,4 +1,4 @@
-import { HomeMedia } from "@/components/home-media";
+import { HomeMedia } from "@/features/home/home-media";
 import { TextPlaceholder } from "@/components/text-placeholder";
 import type { RecentBuild } from "@/lib/home-content";
 import styles from "@/app/rider-home.module.css";
