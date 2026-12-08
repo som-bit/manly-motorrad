@@ -1,5 +1,5 @@
 import { WorkshopOrdersShell } from "@/features/owner/workshop-orders-shell";
-import { WorkshopOrderDetail } from "@/features/owner/workshop-orders";
+import { WorkshopOrderDetail } from "@/features/owner/workshop-order-detail";
 import { StatePanel } from "@/components/storefront-state";
 import { ownerOrderHref } from "@/lib/api/owner";
 import { isOrderId } from "@/lib/storefront-validation";

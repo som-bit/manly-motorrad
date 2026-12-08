@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { LogoutButton } from "@/components/auth-session";
-import { orderStatusLabel } from "@/features/checkout/order-payment";
+import { orderStatusLabel } from "@/features/checkout/order-summary";
 import { fulfillmentLabel } from "@/features/owner/workshop-orders";
 import { WorkshopSalesChart } from "@/features/owner/workshop-sales-chart";
 import { WorkshopStock } from "@/features/owner/workshop-stock";
