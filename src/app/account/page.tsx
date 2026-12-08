@@ -6,8 +6,8 @@ import { CustomerOnly } from "@/components/customer-resource";
 import { SavedAddresses } from "@/components/saved-addresses";
 import { SessionBoundary, SessionServiceError } from "@/components/auth-session";
 import { Button } from "@/components/ui/button";
-import { readServerSession } from "@/lib/auth-server";
-import { checkoutAddressManager } from "@/lib/customer-api";
+import { readServerSession } from "@/lib/api/session";
+import { checkoutAddressManager } from "@/lib/api/customer";
 
 export const metadata = { title: "My account | Manly Motorrad" };
 export const dynamic = "force-dynamic";

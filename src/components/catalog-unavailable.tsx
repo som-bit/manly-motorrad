@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { StatePanel } from "@/components/storefront-state";
 import { Button } from "@/components/ui/button";
-import { logBrowserEvent } from "@/lib/browser-api";
+import { logBrowserEvent } from "@/lib/api/browser";
 
 export function CatalogUnavailable({ requestId, page = "catalog", headingLevel = 2 }: {
   requestId?: string;

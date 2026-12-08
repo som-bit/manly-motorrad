@@ -9,13 +9,13 @@ import { RazorpayPayment } from "@/components/razorpay-payment";
 import { LoadingRows, StatePanel } from "@/components/storefront-state";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { AuthError } from "@/lib/auth-client";
-import { logBrowserEvent } from "@/lib/browser-api";
-import { formatPaise, type OrderStatus, type OrderSummary } from "@/lib/customer-api";
+import { AuthError } from "@/lib/api/client";
+import { logBrowserEvent } from "@/lib/api/browser";
+import { formatPaise, type OrderStatus, type OrderSummary } from "@/lib/api/customer";
 import {
   cancelOrder, getOrder, isActiveOrder, isTemporaryOrderError, orderConflict, orderStatusHref, resumeOrder,
   fulfillmentStatuses, safeOrderError, verifyOrderPayment, type CustomerOrder, type RazorpayCheckout, type RazorpayVerification,
-} from "@/lib/orders-api";
+} from "@/lib/api/orders";
 
 export const orderStatusLabel: Record<OrderStatus, string> = {
   pending_payment: "Awaiting payment",

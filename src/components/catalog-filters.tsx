@@ -2,7 +2,7 @@
 
 import Form from "next/form";
 import type { ReactNode } from "react";
-import { logBrowserEvent } from "@/lib/browser-api";
+import { logBrowserEvent } from "@/lib/api/browser";
 
 export function CatalogFilterForm({ children, className = "catalog-filters" }: { children: ReactNode; className?: string }) {
   return (

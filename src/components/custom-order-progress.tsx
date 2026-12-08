@@ -1,5 +1,5 @@
 import { customOrderStatusLabel, workDate } from "@/components/enquiry-status";
-import type { CustomOrder, CustomOrderStatus } from "@/lib/custom-order-api";
+import type { CustomOrder, CustomOrderStatus } from "@/lib/api/custom-orders";
 
 const steps: { status: CustomOrderStatus; label: string }[] = [
   { status: "awaiting_advance", label: "Quote accepted" },

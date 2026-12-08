@@ -9,7 +9,7 @@ import { OwnerStepSpecs } from "@/components/owner-step-specs";
 import { Button } from "@/components/ui/button";
 import { Toast, type ToastMessage } from "@/components/ui/toast";
 import { publishChecklist, statusLabel } from "@/lib/owner-product-form";
-import { refreshStorefront, type OwnerProduct } from "@/lib/owner-products";
+import { refreshStorefront, type OwnerProduct } from "@/lib/api/owner-products";
 
 const steps = ["Add product", "Details", "Images", "Fitment & specs", "Review & publish"] as const;
 

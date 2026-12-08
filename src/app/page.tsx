@@ -8,7 +8,7 @@ import { HomeMadeToOrder } from "@/components/home-made-to-order";
 import { HomeMaterial } from "@/components/home-material";
 import { HomeParts } from "@/components/home-parts";
 import { StatePanel } from "@/components/storefront-state";
-import { getCatalog, getHomeProducts } from "@/lib/catalog-client";
+import { getCatalog, getHomeProducts } from "@/lib/api/catalog";
 import { siteContent } from "@/data/site-content";
 import { supportedModels } from "@/lib/home-content";
 import styles from "./rider-home.module.css";

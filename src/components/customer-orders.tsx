@@ -7,8 +7,8 @@ import { ApiFeedback, CustomerOnly, SignInLink, useCustomerResource } from "@/co
 import { OrderAmounts, OrderPayment, orderStatusLabel } from "@/components/order-payment";
 import { LoadingRows, StatePanel } from "@/components/storefront-state";
 import { Button } from "@/components/ui/button";
-import { parseOrders } from "@/lib/customer-api";
-import { orderHref, orderStatusHref, ordersPath, safeOrderError } from "@/lib/orders-api";
+import { parseOrders } from "@/lib/api/customer";
+import { orderHref, orderStatusHref, ordersPath, safeOrderError } from "@/lib/api/orders";
 
 function OrdersCustomer({ next, children }: { next: string; children: ReactNode }) {
   const { session } = useSession();

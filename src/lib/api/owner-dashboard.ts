@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { ownerDashboardPath, parseDashboard, type OwnerDashboard } from "@/lib/owner-api";
+import { ownerDashboardPath, parseDashboard, type OwnerDashboard } from "@/lib/api/owner";
 import { REQUEST_ID_HEADER } from "@/lib/request-id";
 import { startRequestTrace } from "@/lib/request-trace";
 

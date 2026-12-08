@@ -9,7 +9,7 @@ import "@/styles/features.css";
 import "@/styles/utilities.css";
 import { StatePanel } from "@/components/storefront-state";
 import { Button } from "@/components/ui/button";
-import { logBrowserEvent } from "@/lib/browser-api";
+import { logBrowserEvent } from "@/lib/api/browser";
 
 /**
  * Shown only when the root layout itself fails, so it replaces the whole document: it brings its

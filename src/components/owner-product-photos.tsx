@@ -5,9 +5,9 @@ import { ImagePlaceholder } from "@/components/content-placeholder";
 import { ApiFeedback } from "@/components/customer-resource";
 import { OwnerPhotoUpload } from "@/components/owner-photo-upload";
 import { Button } from "@/components/ui/button";
-import { AuthError } from "@/lib/auth-client";
-import { ownerFeedback, ownerRequest } from "@/lib/owner-api";
-import { parseProductEnvelope, type OwnerProduct } from "@/lib/owner-products";
+import { AuthError } from "@/lib/api/client";
+import { ownerFeedback, ownerRequest } from "@/lib/api/owner";
+import { parseProductEnvelope, type OwnerProduct } from "@/lib/api/owner-products";
 
 /**
  * Step 3, photos: upload several at once, drag (or use the arrows) to reorder, make one the cover

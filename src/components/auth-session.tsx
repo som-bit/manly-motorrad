@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Fragment, createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import type { PublicUser } from "@/lib/auth";
-import { AuthError, authRequest } from "@/lib/auth-client";
-import { logBrowserEvent } from "@/lib/browser-api";
+import { AuthError, authRequest } from "@/lib/api/client";
+import { logBrowserEvent } from "@/lib/api/browser";
 import { Button } from "@/components/ui/button";
 
 type Session = { status: "loading" | "authenticated" | "guest" | "error"; user: PublicUser | null; requestId?: string };

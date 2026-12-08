@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ActionConfirmation, ApiFeedback, useCustomerResource } from "@/components/customer-resource";
 import { useSession } from "@/components/auth-session";
-import { cartBlockMessage, cartPath, cartWriteError, guestCartPath, parseCart } from "@/lib/customer-api";
+import { cartBlockMessage, cartPath, cartWriteError, guestCartPath, parseCart } from "@/lib/api/customer";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert } from "@/components/ui/alert";

@@ -5,7 +5,7 @@ import { createContext, useContext, useState } from "react";
 import { SessionServiceError, useSession } from "@/components/auth-session";
 import { ActionConfirmation, ApiFeedback, SignInLink, useCustomerResource } from "@/components/customer-resource";
 import { Button } from "@/components/ui/button";
-import { parseWishlist, wishlistPath, type ProductSummary } from "@/lib/customer-api";
+import { parseWishlist, wishlistPath, type ProductSummary } from "@/lib/api/customer";
 type WishlistResource = ReturnType<typeof useCustomerResource<ProductSummary[]>>;
 const WishlistContext = createContext<WishlistResource | null>(null);
 

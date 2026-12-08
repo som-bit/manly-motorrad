@@ -1,4 +1,4 @@
-import { AuthError } from "@/lib/auth-client";
+import { AuthError } from "@/lib/api/client";
 import { addressIdPattern, isOrderId, pincodePattern, productSlugPattern } from "@/lib/storefront-validation";
 
 const savedPincodePattern = new RegExp("^" + pincodePattern + "$");

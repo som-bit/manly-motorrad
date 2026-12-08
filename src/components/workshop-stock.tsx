@@ -5,9 +5,9 @@ import Link from "next/link";
 import { AccessDenied, useSession } from "@/components/auth-session";
 import { ApiFeedback } from "@/components/customer-resource";
 import { Button } from "@/components/ui/button";
-import type { AuthError } from "@/lib/auth-client";
-import { formatPaise } from "@/lib/customer-api";
-import { hasOwnerConflict, ownerFeedback, ownerRequest, parseStockUpdate, type StockProduct } from "@/lib/owner-api";
+import type { AuthError } from "@/lib/api/client";
+import { formatPaise } from "@/lib/api/customer";
+import { hasOwnerConflict, ownerFeedback, ownerRequest, parseStockUpdate, type StockProduct } from "@/lib/api/owner";
 
 export function WorkshopStock({ products, refreshProducts, updateProduct }: {
   products: StockProduct[];

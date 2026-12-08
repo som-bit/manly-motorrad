@@ -1,9 +1,9 @@
-import { AuthError, requestApi, type ApiMethod } from "@/lib/auth-client";
+import { AuthError, requestApi, type ApiMethod } from "@/lib/api/client";
 import {
   dateTime, finishes, id, integer, list, nullableDateTime, nullableText, object, oneOf, parseBike, parseLeadTime, text,
   type Bike, type Finish, type LeadTime,
-} from "@/lib/enquiry-api";
-import type { RazorpayCheckout, RazorpayVerification } from "@/lib/orders-api";
+} from "@/lib/api/enquiries";
+import type { RazorpayCheckout, RazorpayVerification } from "@/lib/api/orders";
 import { isAcceptedRazorpayKey } from "@/lib/razorpay-mode";
 
 export const customOrdersPath = "/api/users/me/custom-orders";

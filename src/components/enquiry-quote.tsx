@@ -2,8 +2,8 @@ import { useState } from "react";
 import { formatLeadTime, quoteStatusLabel, WorkStatus, workDate, workDateTime } from "@/components/enquiry-status";
 import { QuoteAccept } from "@/components/quote-accept";
 import { Button } from "@/components/ui/button";
-import { formatPaise } from "@/lib/customer-api";
-import type { EnquiryQuote as Quote } from "@/lib/enquiry-api";
+import { formatPaise } from "@/lib/api/customer";
+import type { EnquiryQuote as Quote } from "@/lib/api/enquiries";
 
 export function QuoteAmounts({ pricePaise, advancePaise, balancePaise }: { pricePaise: number; advancePaise: number; balancePaise: number }) {
   return <dl className="cart-summary-details checkout-totals work-details work-amounts">

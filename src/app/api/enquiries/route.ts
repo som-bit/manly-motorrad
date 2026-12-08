@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
-import { forwardedApiHeaders, forwardedApiResponse } from "@/lib/api-proxy";
-import { readServerSession } from "@/lib/auth-server";
+import { forwardedApiHeaders, forwardedApiResponse } from "@/lib/api/proxy";
+import { readServerSession } from "@/lib/api/session";
 import { REQUEST_ID_HEADER } from "@/lib/request-id";
 import { startRequestTrace } from "@/lib/request-trace";
 

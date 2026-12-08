@@ -7,8 +7,8 @@ import { orderStatusLabel } from "@/components/order-payment";
 import { fulfillmentLabel } from "@/components/workshop-orders";
 import { WorkshopSalesChart } from "@/components/workshop-sales-chart";
 import { WorkshopStock } from "@/components/workshop-stock";
-import { formatPaise } from "@/lib/customer-api";
-import { ownerDashboardPath, ownerOrderHref, ownerRequest, parseDashboard, type OwnerDashboard, type StockProduct } from "@/lib/owner-api";
+import { formatPaise } from "@/lib/api/customer";
+import { ownerDashboardPath, ownerOrderHref, ownerRequest, parseDashboard, type OwnerDashboard, type StockProduct } from "@/lib/api/owner";
 import styles from "./workshop-dashboard.module.css";
 
 const number = new Intl.NumberFormat("en-IN");

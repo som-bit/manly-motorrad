@@ -10,7 +10,7 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { NativeSelect } from "@/components/ui/native-select";
 import { WishlistControls } from "@/components/wishlist-control";
 import { catalogSearch, readCatalogQuery, type CatalogQuery, type PageQuery } from "@/lib/catalog";
-import { getCatalog, type CatalogListing } from "@/lib/catalog-client";
+import { getCatalog, type CatalogListing } from "@/lib/api/catalog";
 
 export const metadata: Metadata = { title: "Parts catalog | Manly Motorrad" };
 export const dynamic = "force-dynamic";

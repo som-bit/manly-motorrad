@@ -1,5 +1,5 @@
-import type { CustomOrderStatus, PaymentStageStatus } from "@/lib/custom-order-api";
-import type { EnquiryStatus, LeadTime, QuoteStatus } from "@/lib/enquiry-api";
+import type { CustomOrderStatus, PaymentStageStatus } from "@/lib/api/custom-orders";
+import type { EnquiryStatus, LeadTime, QuoteStatus } from "@/lib/api/enquiries";
 
 export const enquiryStatusLabel: Record<EnquiryStatus, string> = {
   submitted: "Awaiting quote", quoted: "Quote ready", accepted: "Quote accepted", declined: "Quote declined",

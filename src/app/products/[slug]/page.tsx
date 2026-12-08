@@ -5,7 +5,7 @@ import { ProductGallery } from "@/components/product-gallery";
 import { ProductActions } from "@/components/product-actions";
 import { ProductReviews } from "@/components/product-reviews";
 import { catalogSearch, productPhotos, productPrice, productAvailability, readCatalogQuery, type PageQuery } from "@/lib/catalog";
-import { getProduct } from "@/lib/catalog-client";
+import { getProduct } from "@/lib/api/catalog";
 import { CatalogUnavailable } from "@/components/catalog-unavailable";
 import { MobileBuyBar } from "@/components/mobile-buy-bar";
 import { ImagePlaceholder } from "@/components/content-placeholder";

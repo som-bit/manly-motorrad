@@ -10,9 +10,9 @@ import { QuoteAmounts } from "@/components/enquiry-quote";
 import { customOrderStatusLabel, formatLeadTime, WorkStatus } from "@/components/enquiry-status";
 import { LoadingRows, StatePanel } from "@/components/storefront-state";
 import { Button } from "@/components/ui/button";
-import { customOrderHref, customOrdersPath, parseCustomOrder, type CustomOrder } from "@/lib/custom-order-api";
-import { enquiryHref, finishLabel } from "@/lib/enquiry-api";
-import { safeOrderError } from "@/lib/orders-api";
+import { customOrderHref, customOrdersPath, parseCustomOrder, type CustomOrder } from "@/lib/api/custom-orders";
+import { enquiryHref, finishLabel } from "@/lib/api/enquiries";
+import { safeOrderError } from "@/lib/api/orders";
 
 function OrderSpecs({ order }: { order: CustomOrder }) {
   const address = order.deliveryAddress;

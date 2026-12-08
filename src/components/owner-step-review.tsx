@@ -4,11 +4,11 @@ import { useState } from "react";
 import { ApiFeedback } from "@/components/customer-resource";
 import { FieldError, invalidProps } from "@/components/owner-field-error";
 import { Button } from "@/components/ui/button";
-import { AuthError } from "@/lib/auth-client";
+import { AuthError } from "@/lib/api/client";
 import { productSpecRows } from "@/lib/catalog";
-import { ownerFeedback, ownerRequest } from "@/lib/owner-api";
+import { ownerFeedback, ownerRequest } from "@/lib/api/owner";
 import { publishChecklist, type FieldErrors } from "@/lib/owner-product-form";
-import { formatYears, parseProductEnvelope, type OwnerProduct } from "@/lib/owner-products";
+import { formatYears, parseProductEnvelope, type OwnerProduct } from "@/lib/api/owner-products";
 
 const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
 

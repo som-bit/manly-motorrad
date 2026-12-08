@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { AuthError } from "@/lib/auth-client";
-import { maxProductPhotos, photoProblem, uploadOwnerPhoto, type OwnerProduct } from "@/lib/owner-products";
+import { AuthError } from "@/lib/api/client";
+import { maxProductPhotos, photoProblem, uploadOwnerPhoto, type OwnerProduct } from "@/lib/api/owner-products";
 
 type Pending = { key: string; file: File; alt: string; preview: string; problem: string | null; status: "ready" | "uploading" | "failed"; progress: number };
 

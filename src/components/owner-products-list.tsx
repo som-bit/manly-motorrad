@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ImagePlaceholder } from "@/components/content-placeholder";
 import { statusLabel } from "@/lib/owner-product-form";
-import type { OwnerProduct } from "@/lib/owner-products";
+import type { OwnerProduct } from "@/lib/api/owner-products";
 
 /** Every product in any state, newest edit first, each linking to its editor. */
 export function OwnerProductsList({ products }: { products: OwnerProduct[] }) {

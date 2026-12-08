@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { EnquiryPhoto } from "@/lib/enquiry-api";
+import type { EnquiryPhoto } from "@/lib/api/enquiries";
 
 // Customer reference photos, served through the private same-origin photo proxy.
 export function EnquiryPhotos({ photos }: { photos: EnquiryPhoto[] }) {

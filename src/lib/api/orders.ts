@@ -1,5 +1,5 @@
-import { AuthError, requestApi, type ApiMethod } from "@/lib/auth-client";
-import { parseOrder, type OrderStatus, type OrderSummary } from "@/lib/customer-api";
+import { AuthError, requestApi, type ApiMethod } from "@/lib/api/client";
+import { parseOrder, type OrderStatus, type OrderSummary } from "@/lib/api/customer";
 import { isAcceptedRazorpayKey } from "@/lib/razorpay-mode";
 import { isOrderId } from "@/lib/storefront-validation";
 

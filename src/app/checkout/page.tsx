@@ -9,14 +9,14 @@ import { LoadingRows } from "@/components/storefront-state";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AuthError } from "@/lib/auth-client";
-import { logBrowserEvent } from "@/lib/browser-api";
-import { requestCheckoutQuote, type CheckoutQuoteResult, type CheckoutQuoteRetryReason } from "@/lib/checkout-quote";
+import { AuthError } from "@/lib/api/client";
+import { logBrowserEvent } from "@/lib/api/browser";
+import { requestCheckoutQuote, type CheckoutQuoteResult, type CheckoutQuoteRetryReason } from "@/lib/api/checkout";
 import {
   addressesPath, cartBlockMessage, cartPath, checkoutAddressManager, formatPaise, parseAddresses, parseCart, parseOrders,
   type CheckoutQuoteReason, type SavedAddress,
-} from "@/lib/customer-api";
-import { isActiveOrder, orderConflict, orderHref, ordersPath, safeOrderError, startCheckoutPayment, type OrderConflict } from "@/lib/orders-api";
+} from "@/lib/api/customer";
+import { isActiveOrder, orderConflict, orderHref, ordersPath, safeOrderError, startCheckoutPayment, type OrderConflict } from "@/lib/api/orders";
 
 type Cart = ReturnType<typeof parseCart>;
 type QuoteInputs = { address: SavedAddress; cart: Cart; retryReason?: CheckoutQuoteRetryReason };

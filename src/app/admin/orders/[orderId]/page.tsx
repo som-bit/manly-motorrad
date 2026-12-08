@@ -1,7 +1,7 @@
 import { WorkshopOrdersShell } from "@/components/workshop-orders-shell";
 import { WorkshopOrderDetail } from "@/components/workshop-orders";
 import { StatePanel } from "@/components/storefront-state";
-import { ownerOrderHref } from "@/lib/owner-api";
+import { ownerOrderHref } from "@/lib/api/owner";
 import { isOrderId } from "@/lib/storefront-validation";
 
 export const metadata = { title: "Workshop order | Manly Motorrad" };

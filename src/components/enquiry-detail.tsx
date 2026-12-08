@@ -9,14 +9,14 @@ import { EnquiryQuote } from "@/components/enquiry-quote";
 import { enquiryStatusLabel, WorkStatus, workDate } from "@/components/enquiry-status";
 import { LoadingRows, StatePanel } from "@/components/storefront-state";
 import { Button } from "@/components/ui/button";
-import { AuthError } from "@/lib/auth-client";
-import { logBrowserEvent } from "@/lib/browser-api";
-import { customOrderHref, customOrdersPath, parseCustomOrders } from "@/lib/custom-order-api";
+import { AuthError } from "@/lib/api/client";
+import { logBrowserEvent } from "@/lib/api/browser";
+import { customOrderHref, customOrdersPath, parseCustomOrders } from "@/lib/api/custom-orders";
 import {
   enquiriesPath, enquiryConflictMessage, enquiryHref, finishLabel, openEnquiryStatuses, parseEnquiry, quotePath, withdrawPath,
   type Enquiry,
-} from "@/lib/enquiry-api";
-import { safeOrderError } from "@/lib/orders-api";
+} from "@/lib/api/enquiries";
+import { safeOrderError } from "@/lib/api/orders";
 
 function CustomOrderLink({ enquiryId }: { enquiryId: string }) {
   const orders = useCustomerResource("customOrders.list", customOrdersPath, parseCustomOrders);

@@ -1,4 +1,4 @@
-import { AuthError, requestApi } from "@/lib/auth-client";
+import { AuthError, requestApi } from "@/lib/api/client";
 import { REQUEST_ID_HEADER, validRequestId } from "@/lib/request-id";
 import { isOrderId } from "@/lib/storefront-validation";
 

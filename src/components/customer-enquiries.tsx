@@ -6,10 +6,10 @@ import { ApiFeedback, CustomerOnly, useCustomerResource } from "@/components/cus
 import { customOrderStatusLabel, enquiryStatusLabel, WorkStatus, workDate } from "@/components/enquiry-status";
 import { LoadingRows, StatePanel } from "@/components/storefront-state";
 import { Button } from "@/components/ui/button";
-import { formatPaise } from "@/lib/customer-api";
-import { customOrderHref, customOrdersPath, parseCustomOrders } from "@/lib/custom-order-api";
-import { enquiriesPath, enquiryHref, finishLabel, parseEnquiries } from "@/lib/enquiry-api";
-import { safeOrderError } from "@/lib/orders-api";
+import { formatPaise } from "@/lib/api/customer";
+import { customOrderHref, customOrdersPath, parseCustomOrders } from "@/lib/api/custom-orders";
+import { enquiriesPath, enquiryHref, finishLabel, parseEnquiries } from "@/lib/api/enquiries";
+import { safeOrderError } from "@/lib/api/orders";
 
 export function WorkPage({ title, back, children }: { title: string; back?: { href: string; label: string }; children: ReactNode }) {
   return <main id="main-content" className="shopping-page" tabIndex={-1}>

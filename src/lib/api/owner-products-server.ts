@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { parseOwnerProductPage, parseProductEnvelope } from "@/lib/owner-products";
+import { parseOwnerProductPage, parseProductEnvelope } from "@/lib/api/owner-products";
 import { REQUEST_ID_HEADER } from "@/lib/request-id";
 import { startRequestTrace } from "@/lib/request-trace";
 import { isOrderId } from "@/lib/storefront-validation";

@@ -25,8 +25,8 @@ const loader = `
 `;
 register(`data:text/javascript,${encodeURIComponent(loader)}`, import.meta.url);
 
-const { parseCheckoutQuote } = await import("@/lib/customer-api");
-const { requestCheckoutQuote } = await import("@/lib/checkout-quote");
+const { parseCheckoutQuote } = await import("@/lib/api/customer");
+const { requestCheckoutQuote } = await import("@/lib/api/checkout");
 
 const quoted = { status: "quoted", reason: null, currency: "INR", subtotalPaise: 100000, shippingPaise: 5000, totalPaise: 105000 };
 const unavailable = { ...quoted, status: "unavailable", reason: "destination_not_serviceable", shippingPaise: null, totalPaise: null };

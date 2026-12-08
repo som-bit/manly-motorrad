@@ -1,5 +1,5 @@
-import type { AuthError } from "@/lib/auth-client";
-import { formatYears, parseYears, type OwnerProduct } from "@/lib/owner-products";
+import type { AuthError } from "@/lib/api/client";
+import { formatYears, parseYears, type OwnerProduct } from "@/lib/api/owner-products";
 
 // Owner product editor: form drafts, PATCH bodies, the publish checklist and backend-error mapping.
 // Backend contract: OwnerProductPatch, …/price, …/stock in manly_motorrad_backend docs/openapi.json.

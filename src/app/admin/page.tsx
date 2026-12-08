@@ -2,8 +2,8 @@ import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth-shell";
 import { AccessDenied, SessionBoundary, SessionServiceError } from "@/components/auth-session";
 import { WorkshopDashboard } from "@/components/workshop-dashboard";
-import { readServerSession } from "@/lib/auth-server";
-import { readOwnerDashboard } from "@/lib/owner-dashboard";
+import { readServerSession } from "@/lib/api/session";
+import { readOwnerDashboard } from "@/lib/api/owner-dashboard";
 
 export const metadata = { title: "Workshop dashboard | Manly Motorrad" };
 export const dynamic = "force-dynamic";

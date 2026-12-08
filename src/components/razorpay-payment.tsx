@@ -3,9 +3,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { logBrowserEvent } from "@/lib/browser-api";
-import { formatPaise } from "@/lib/customer-api";
-import type { RazorpayCheckout, RazorpayVerification } from "@/lib/orders-api";
+import { logBrowserEvent } from "@/lib/api/browser";
+import { formatPaise } from "@/lib/api/customer";
+import type { RazorpayCheckout, RazorpayVerification } from "@/lib/api/orders";
 import { BRAND_HEX } from "@/lib/theme";
 
 type CheckoutOptions = {

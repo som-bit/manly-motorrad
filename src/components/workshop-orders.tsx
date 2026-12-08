@@ -8,13 +8,13 @@ import { OrderAmounts, orderStatusLabel } from "@/components/order-payment";
 import { LoadingRows, StatePanel } from "@/components/storefront-state";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
-import { AuthError } from "@/lib/auth-client";
-import { formatPaise, orderStatuses } from "@/lib/customer-api";
-import { fulfillmentStatuses, type FulfillmentStatus } from "@/lib/orders-api";
+import { AuthError } from "@/lib/api/client";
+import { formatPaise, orderStatuses } from "@/lib/api/customer";
+import { fulfillmentStatuses, type FulfillmentStatus } from "@/lib/api/orders";
 import {
   hasOwnerConflict, ownerFeedback, ownerOrderHref, ownerOrdersPath, ownerRequest, parseOwnerOrder, parseOwnerOrders,
   type OwnerOrderDetail,
-} from "@/lib/owner-api";
+} from "@/lib/api/owner";
 
 export const fulfillmentLabel: Record<FulfillmentStatus, string> = {
   unfulfilled: "Unfulfilled", packed: "Packed", shipped: "Shipped", delivered: "Delivered",

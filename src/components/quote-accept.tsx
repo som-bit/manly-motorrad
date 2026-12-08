@@ -5,11 +5,11 @@ import { useSession } from "@/components/auth-session";
 import { ApiFeedback, useCustomerResource } from "@/components/customer-resource";
 import { LoadingRows } from "@/components/storefront-state";
 import { Button } from "@/components/ui/button";
-import { AuthError } from "@/lib/auth-client";
-import { logBrowserEvent } from "@/lib/browser-api";
-import { addressesPath, formatPaise, parseAddresses } from "@/lib/customer-api";
-import { customOrderHref } from "@/lib/custom-order-api";
-import { acceptQuote, enquiryConflictMessage, type EnquiryQuote } from "@/lib/enquiry-api";
+import { AuthError } from "@/lib/api/client";
+import { logBrowserEvent } from "@/lib/api/browser";
+import { addressesPath, formatPaise, parseAddresses } from "@/lib/api/customer";
+import { customOrderHref } from "@/lib/api/custom-orders";
+import { acceptQuote, enquiryConflictMessage, type EnquiryQuote } from "@/lib/api/enquiries";
 
 // Choose where the finished part ships, then accept; the backend snapshots that address on the custom order.
 export function QuoteAccept({ enquiryId, quote, disabled, onBusyChange, onConflict, next }: {

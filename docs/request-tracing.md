@@ -36,9 +36,9 @@ MANLY_DEBUG=1 NEXT_PUBLIC_MANLY_DEBUG=1 CATALOG_MODE=api \
 
 | Flow | Storefront source | API call |
 | --- | --- | --- |
-| Catalog pages | `src/app/catalog/page.tsx`, `src/app/products/[slug]/page.tsx`, `src/lib/catalog-client.ts` | `GET /api/catalog/products`, `GET /api/catalog/products/:slug` |
-| Sign-in and profile | `src/lib/auth-client.ts`, `src/app/api/users/[...path]/route.ts` | `POST /api/users/login`, `GET /api/users/me`, `PATCH /api/users/me` |
-| Server-side session | `src/lib/auth-server.ts` | `GET /api/users/me` |
+| Catalog pages | `src/app/catalog/page.tsx`, `src/app/products/[slug]/page.tsx`, `src/lib/api/catalog.ts` | `GET /api/catalog/products`, `GET /api/catalog/products/:slug` |
+| Sign-in and profile | `src/lib/api/client.ts`, `src/app/api/users/[...path]/route.ts` | `POST /api/users/login`, `GET /api/users/me`, `PATCH /api/users/me` |
+| Server-side session | `src/lib/api/session.ts` | `GET /api/users/me` |
 | Owner publish form | `src/components/add-product-form.tsx`, `src/app/api/products/publish/route.ts` | `POST /api/products/publish` |
 | Public image | `src/app/api/catalog/products/[slug]/image/route.ts` | `GET /api/catalog/products/:slug/image` |
 

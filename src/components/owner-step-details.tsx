@@ -4,10 +4,10 @@ import { useState } from "react";
 import { FieldError, invalidProps } from "@/components/owner-field-error";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
-import { AuthError } from "@/lib/auth-client";
-import { ownerFeedback, ownerRequest, parseSavedProductId } from "@/lib/owner-api";
+import { AuthError } from "@/lib/api/client";
+import { ownerFeedback, ownerRequest, parseSavedProductId } from "@/lib/api/owner";
 import { detailsDraft, detailsPlan, splitErrors, type DetailsDraft, type FieldErrors } from "@/lib/owner-product-form";
-import { availabilityOptions, parseProductEnvelope, type OwnerProduct } from "@/lib/owner-products";
+import { availabilityOptions, parseProductEnvelope, type OwnerProduct } from "@/lib/api/owner-products";
 
 const availabilityLabels: Record<string, string> = { in_stock: "In stock (ships from the shelf)", out_of_stock: "Out of stock", made_to_order: "Made to order", coming_soon: "Coming soon" };
 

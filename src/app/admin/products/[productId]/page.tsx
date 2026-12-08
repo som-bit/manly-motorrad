@@ -4,8 +4,8 @@ import { AuthShell } from "@/components/auth-shell";
 import { AccessDenied, SessionBoundary, SessionServiceError } from "@/components/auth-session";
 import { OwnerProductEditor } from "@/components/owner-product-editor";
 import { StatePanel } from "@/components/storefront-state";
-import { readServerSession } from "@/lib/auth-server";
-import { readOwnerProduct } from "@/lib/owner-products-server";
+import { readServerSession } from "@/lib/api/session";
+import { readOwnerProduct } from "@/lib/api/owner-products-server";
 
 export const metadata = { title: "Edit product | Manly Motorrad" };
 export const dynamic = "force-dynamic";

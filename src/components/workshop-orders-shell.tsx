@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { AccessDenied, SessionBoundary, SessionServiceError } from "@/components/auth-session";
 import { LoadingRows } from "@/components/storefront-state";
-import { readServerSession } from "@/lib/auth-server";
+import { readServerSession } from "@/lib/api/session";
 
 export async function WorkshopOrdersShell({ title, next, children }: { title: string; next: string; children: ReactNode }) {
   const session = await readServerSession();

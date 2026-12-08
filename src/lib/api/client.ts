@@ -1,5 +1,5 @@
 import { parseUser, type PublicUser } from "@/lib/auth";
-import { fetchBrowserApi } from "@/lib/browser-api";
+import { fetchBrowserApi } from "@/lib/api/browser";
 import { REQUEST_ID_HEADER, validRequestId } from "@/lib/request-id";
 import { isOrderId } from "@/lib/storefront-validation";
 

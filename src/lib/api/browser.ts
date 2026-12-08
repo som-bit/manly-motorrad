@@ -1,6 +1,6 @@
 import { REQUEST_ID_HEADER, validRequestId } from "@/lib/request-id";
-import type { CheckoutQuoteReason, OrderStatus } from "@/lib/customer-api";
-import type { OrderConflict } from "@/lib/orders-api";
+import type { CheckoutQuoteReason, OrderStatus } from "@/lib/api/customer";
+import type { OrderConflict } from "@/lib/api/orders";
 
 type BrowserEvent = "ui.route_retry" | "ui.catalog_retry" | "ui.catalog_filter_apply"
   | "address.save_attempt" | "cart.quantity_update" | "ui.retry"

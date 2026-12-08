@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth-shell";
 import { AccessDenied, SessionBoundary, SessionServiceError } from "@/components/auth-session";
 import { OwnerProductCreate } from "@/components/owner-product-create";
-import { readServerSession } from "@/lib/auth-server";
+import { readServerSession } from "@/lib/api/session";
 
 export const metadata = { title: "Add product | Manly Motorrad" };
 export const dynamic = "force-dynamic";

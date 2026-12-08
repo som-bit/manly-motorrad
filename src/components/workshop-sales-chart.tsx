@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
-import { formatPaise } from "@/lib/customer-api";
-import type { OwnerDashboard } from "@/lib/owner-api";
+import { formatPaise } from "@/lib/api/customer";
+import type { OwnerDashboard } from "@/lib/api/owner";
 
 export function WorkshopSalesChart({ series }: { series: OwnerDashboard["salesSeries"] }) {
   const [days, setDays] = useState<7 | 30>(7);

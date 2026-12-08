@@ -1,6 +1,6 @@
-import { AuthError, requestApi } from "@/lib/auth-client";
-import { logBrowserEvent } from "@/lib/browser-api";
-import { parseCheckoutQuote, type CheckoutQuote } from "@/lib/customer-api";
+import { AuthError, requestApi } from "@/lib/api/client";
+import { logBrowserEvent } from "@/lib/api/browser";
+import { parseCheckoutQuote, type CheckoutQuote } from "@/lib/api/customer";
 
 export type CheckoutQuoteRetryReason = "api_error" | "invalid_response" | "address_removed";
 type QuoteFailureReason = CheckoutQuoteRetryReason | "session_expired";

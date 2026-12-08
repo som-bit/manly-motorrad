@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { StatePanel } from "@/components/storefront-state";
 import { Button } from "@/components/ui/button";
-import { logBrowserEvent } from "@/lib/browser-api";
+import { logBrowserEvent } from "@/lib/api/browser";
 
 export default function StorefrontError({ reset }: { reset: () => void }) {
   return <main id="main-content" className="store-page-error" tabIndex={-1}>

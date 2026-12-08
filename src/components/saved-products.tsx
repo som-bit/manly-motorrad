@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId, useState, type FormEvent } from "react";
-import type { AuthError } from "@/lib/auth-client";
+import type { AuthError } from "@/lib/api/client";
 import { useSession } from "@/components/auth-session";
 import { ActionConfirmation, ApiFeedback, CustomerOnly, fieldError, useCustomerResource } from "@/components/customer-resource";
 import { LoadingRows, StatePanel } from "@/components/storefront-state";
@@ -11,8 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldLabel, FieldMessage } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProductPhoto } from "@/components/product-photo";
-import { logBrowserEvent } from "@/lib/browser-api";
-import { cartBlockMessage, cartPath, cartWriteError, formatPaise, guestCartPath, parseCart, parseWishlist, wishlistPath, type CartItem, type ProductSummary } from "@/lib/customer-api";
+import { logBrowserEvent } from "@/lib/api/browser";
+import { cartBlockMessage, cartPath, cartWriteError, formatPaise, guestCartPath, parseCart, parseWishlist, wishlistPath, type CartItem, type ProductSummary } from "@/lib/api/customer";
 
 export function SavedProducts({ kind }: { kind: "wishlist" | "cart" }) {
   const { session } = useSession();

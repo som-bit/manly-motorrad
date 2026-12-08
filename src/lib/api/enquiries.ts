@@ -1,5 +1,5 @@
-import { AuthError, requestApi } from "@/lib/auth-client";
-import { fetchBrowserApi } from "@/lib/browser-api";
+import { AuthError, requestApi } from "@/lib/api/client";
+import { fetchBrowserApi } from "@/lib/api/browser";
 import { REQUEST_ID_HEADER, validRequestId } from "@/lib/request-id";
 import { isOrderId } from "@/lib/storefront-validation";
 
@@ -32,7 +32,7 @@ export type Enquiry = {
   quotes: EnquiryQuote[];
 };
 
-// Small strict readers shared with custom-order-api.ts.
+// Small strict readers shared with api/custom-orders.ts.
 export function object(value: unknown) {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid API object");
   return value as Record<string, unknown>;

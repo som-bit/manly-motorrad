@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { forwardedApiHeaders, forwardedApiResponse, isAllowedWrite } from "@/lib/api-proxy";
+import { forwardedApiHeaders, forwardedApiResponse, isAllowedWrite } from "@/lib/api/proxy";
 import { REQUEST_ID_HEADER } from "@/lib/request-id";
 import { startRequestTrace } from "@/lib/request-trace";
 import { productSlugPattern } from "@/lib/storefront-validation";

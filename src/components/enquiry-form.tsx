@@ -6,9 +6,9 @@ import { useSession } from "@/components/auth-session";
 import { SignInLink } from "@/components/customer-resource";
 import { EnquiryPhotoPicker } from "@/components/enquiry-photo-picker";
 import { Button } from "@/components/ui/button";
-import { AuthError } from "@/lib/auth-client";
-import { logBrowserEvent } from "@/lib/browser-api";
-import { enquiryHref, finishes, finishLabel, submitEnquiry, type Finish } from "@/lib/enquiry-api";
+import { AuthError } from "@/lib/api/client";
+import { logBrowserEvent } from "@/lib/api/browser";
+import { enquiryHref, finishes, finishLabel, submitEnquiry, type Finish } from "@/lib/api/enquiries";
 import { validateEnquiry } from "@/lib/storefront-validation";
 
 type FormFailure = { message: string; fields: { field: string; message: string }[]; status?: number; retryAfter?: string | null };

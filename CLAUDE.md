@@ -24,7 +24,7 @@ app/ (routes, pages, layouts)  ->  components/ (UI)  ->  lib/ (data + logic)  ->
 - **`src/app/**/page.tsx`, `layout.tsx`**: routing and data loading only. Server Components by default; fetch on the server via `lib/` functions; compose components. No business rules, no raw `fetch` calls inline.
 - **`src/components/`**: presentation and interaction. Props in, events out. Add `"use client"` only to the smallest component that needs state, effects or browser APIs. No direct `fetch`; call a `lib/` function or hook.
 - **`src/lib/`**: the "service" layer. Typed API clients (`*-api.ts`, `catalog.ts`, `auth-*.ts`), strict response parsers, validation (`storefront-validation.ts`), pure helpers. No JSX.
-- **`src/app/api/**/route.ts`**: thin same-origin proxy with allowlists (`lib/api-proxy.ts`). No business logic; the backend owns rules, prices and stock.
+- **`src/app/api/**/route.ts`**: thin same-origin proxy with allowlists (`lib/api/proxy.ts`). No business logic; the backend owns rules, prices and stock.
 
 Rule of thumb: if it decides something (price, stock, permission, status), it belongs in the backend; if it shapes or parses data, `lib/`; if it renders, `components/`.
 

@@ -6,9 +6,9 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ActionConfirmation, ApiFeedback, fieldError, useCustomerResource } from "@/components/customer-resource";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel, FieldMessage } from "@/components/ui/field";
-import type { AuthError } from "@/lib/auth-client";
-import { logBrowserEvent } from "@/lib/browser-api";
-import { addressesPath as path, checkoutAddressManager, parseAddresses, type AddressInput, type SavedAddress } from "@/lib/customer-api";
+import type { AuthError } from "@/lib/api/client";
+import { logBrowserEvent } from "@/lib/api/browser";
+import { addressesPath as path, checkoutAddressManager, parseAddresses, type AddressInput, type SavedAddress } from "@/lib/api/customer";
 import { indianMobileHelp, indianMobilePattern, pincodePattern } from "@/lib/storefront-validation";
 
 type AddressField = {

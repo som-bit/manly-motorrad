@@ -6,8 +6,8 @@ import { SessionServiceError, useSession } from "@/components/auth-session";
 import { LoadingRows } from "@/components/storefront-state";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { AuthError, requestApi, type ApiMethod } from "@/lib/auth-client";
-import { logBrowserEvent } from "@/lib/browser-api";
+import { AuthError, requestApi, type ApiMethod } from "@/lib/api/client";
+import { logBrowserEvent } from "@/lib/api/browser";
 
 type Load<T> = { path: string; attempt: number } & ({ data: T; error?: never } | { data?: never; error: AuthError });
 

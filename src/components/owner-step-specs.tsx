@@ -5,11 +5,11 @@ import { FieldError, invalidProps } from "@/components/owner-field-error";
 import { OwnerFitmentFields } from "@/components/owner-fitment-fields";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { AuthError } from "@/lib/auth-client";
+import { AuthError } from "@/lib/api/client";
 import { finishLabels, weaveLabels } from "@/lib/catalog";
-import { ownerFeedback, ownerRequest } from "@/lib/owner-api";
+import { ownerFeedback, ownerRequest } from "@/lib/api/owner";
 import { specsDraft, specsPatch, splitErrors, type FieldErrors, type SpecsDraft } from "@/lib/owner-product-form";
-import { finishOptions, parseProductEnvelope, weaveOptions, type OwnerProduct } from "@/lib/owner-products";
+import { finishOptions, parseProductEnvelope, weaveOptions, type OwnerProduct } from "@/lib/api/owner-products";
 
 /** Step 4: the bikes it fits, then weave, finish and weight. */
 export function OwnerStepSpecs({ product, onSaved }: { product: OwnerProduct; onSaved: (product: OwnerProduct, message: string) => void }) {

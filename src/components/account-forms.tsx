@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { newPasswordError, signInDestination } from "@/lib/auth";
-import { AuthError, authRequest } from "@/lib/auth-client";
+import { AuthError, authRequest } from "@/lib/api/client";
 import { useSession } from "@/components/auth-session";
 import { indianMobileHelp, indianMobilePattern } from "@/lib/storefront-validation";
 

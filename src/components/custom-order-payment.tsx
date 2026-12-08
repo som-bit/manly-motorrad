@@ -5,14 +5,14 @@ import { paymentStatusLabel, WorkStatus, workDateTime } from "@/components/enqui
 import { RazorpayPayment } from "@/components/razorpay-payment";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { AuthError } from "@/lib/auth-client";
-import { logBrowserEvent } from "@/lib/browser-api";
-import { formatPaise } from "@/lib/customer-api";
+import { AuthError } from "@/lib/api/client";
+import { logBrowserEvent } from "@/lib/api/browser";
+import { formatPaise } from "@/lib/api/customer";
 import {
   customOrderConflictMessages, getCustomOrder, resumeCustomOrderPayment, verifyCustomOrderPayment,
   type CustomOrder, type PaymentStage,
-} from "@/lib/custom-order-api";
-import { isTemporaryOrderError, safeOrderError, type RazorpayCheckout, type RazorpayVerification } from "@/lib/orders-api";
+} from "@/lib/api/custom-orders";
+import { isTemporaryOrderError, safeOrderError, type RazorpayCheckout, type RazorpayVerification } from "@/lib/api/orders";
 
 type Checkout = { stage: PaymentStage; razorpay: RazorpayCheckout; requestId?: string };
 type Activity = "resume" | "verify" | "poll";

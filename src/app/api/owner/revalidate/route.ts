@@ -1,7 +1,7 @@
 import { revalidateTag } from "next/cache";
 import type { NextRequest } from "next/server";
-import { readServerSession } from "@/lib/auth-server";
-import { CATALOG_TAG } from "@/lib/catalog-client";
+import { readServerSession } from "@/lib/api/session";
+import { CATALOG_TAG } from "@/lib/api/catalog";
 import { REQUEST_ID_HEADER } from "@/lib/request-id";
 import { startRequestTrace } from "@/lib/request-trace";
 

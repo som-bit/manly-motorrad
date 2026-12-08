@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AccountNavigation } from "@/components/auth-session";
 import { siteContent } from "@/data/site-content";
-import { readStoreContact } from "@/lib/store-settings";
+import { readStoreContact } from "@/lib/api/store-settings";
 
 // The only image from public/ the storefront uses (CLAUDE.md "Content"). 524×410, trimmed from manly-logo.png.
 const logo = { src: "/brand/manly-logo-mark.png", width: 524, height: 410 };

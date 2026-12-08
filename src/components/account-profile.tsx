@@ -7,7 +7,7 @@ import { ActionConfirmation, ApiFeedback, fieldError } from "@/components/custom
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel, FieldMessage } from "@/components/ui/field";
 import { newPasswordError, type PublicUser } from "@/lib/auth";
-import { AuthError, authRequest } from "@/lib/auth-client";
+import { AuthError, authRequest } from "@/lib/api/client";
 import { indianMobileHelp, indianMobilePattern } from "@/lib/storefront-validation";
 
 const fieldLabels = { fullname: "Full name", phone: "Mobile number" };

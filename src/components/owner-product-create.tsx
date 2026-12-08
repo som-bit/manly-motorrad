@@ -5,9 +5,9 @@ import { useRef, useState, type FormEvent } from "react";
 import { ApiFeedback, fieldError } from "@/components/customer-resource";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel, FieldMessage } from "@/components/ui/field";
-import { AuthError } from "@/lib/auth-client";
-import { ownerFeedback, ownerRequest } from "@/lib/owner-api";
-import { parseProductEnvelope } from "@/lib/owner-products";
+import { AuthError } from "@/lib/api/client";
+import { ownerFeedback, ownerRequest } from "@/lib/api/owner";
+import { parseProductEnvelope } from "@/lib/api/owner-products";
 
 const labels = { name: "Product name", category: "Category", price: "Price" };
 

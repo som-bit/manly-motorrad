@@ -1,6 +1,6 @@
-import { AuthError, requestApi, type ApiMethod } from "@/lib/auth-client";
-import { orderStatuses } from "@/lib/customer-api";
-import { fulfillmentStatuses, parseCustomerOrder } from "@/lib/orders-api";
+import { AuthError, requestApi, type ApiMethod } from "@/lib/api/client";
+import { orderStatuses } from "@/lib/api/customer";
+import { fulfillmentStatuses, parseCustomerOrder } from "@/lib/api/orders";
 import { isOrderId, productSlugPattern } from "@/lib/storefront-validation";
 
 export const ownerDashboardPath = "/api/owner/dashboard";
