@@ -1,17 +1,17 @@
 import Link from "next/link";
 import { HomeMedia } from "@/components/home-media";
-import { buildSteps } from "@/lib/home-content";
+import type { SiteContent } from "@/data/site-content";
 import styles from "@/app/rider-home.module.css";
 
 /** "Made to order": workshop photo left, three numbered steps right, then the custom enquiry link. */
-export function HomeMadeToOrder() {
+export function HomeMadeToOrder({ content }: { content: SiteContent["madeToOrder"] }) {
   return (
     <section className={`${styles.section} ${styles.madeToOrder}`} aria-labelledby="made-title">
-      <HomeMedia source={{ shot: "SHOT 06: workshop bench" }} sizes="(min-width: 900px) 700px, 100vw" className={styles.workshopMedia} />
+      <HomeMedia image={content.image} sizes="(min-width: 900px) 700px, 100vw" className={styles.workshopMedia} />
       <div className={styles.madeCopy}>
-        <h2 id="made-title" className={styles.sectionTitle}>Made to order</h2>
+        <h2 id="made-title" className={styles.sectionTitle}>{content.title}</h2>
         <ol className={styles.steps}>
-          {buildSteps.map((step, index) => (
+          {content.steps.map((step, index) => (
             <li key={step.title}>
               <span className={styles.stepNumber} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
               <h3>{step.title}</h3>
@@ -19,7 +19,7 @@ export function HomeMadeToOrder() {
             </li>
           ))}
         </ol>
-        <Link href="/enquiries/new" className="brass-link">Start a custom enquiry <span aria-hidden="true">→</span></Link>
+        <Link href={content.cta.href} className="brass-link">{content.cta.label} <span aria-hidden="true">→</span></Link>
       </div>
     </section>
   );

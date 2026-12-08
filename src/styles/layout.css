@@ -35,8 +35,9 @@
   .site-header { background-color: var(--glass); backdrop-filter: var(--blur); }
 }
 .wordmark, .footer-brand {
-  display: inline-block;
-  align-content: center;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
   min-height: var(--tap);
   color: var(--text);
   font: 700 var(--text-h3)/var(--leading-heading) var(--font-sans);
@@ -44,6 +45,8 @@
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
+@media (max-width: 599px) { .wordmark > span { display: none; } }
+.logo-mark { display: block; width: auto; height: var(--logo-h); border-radius: var(--radius); }
 .wordmark strong, .footer-brand strong { color: var(--brass); font-weight: inherit; }
 .header-links, .header-nav-content { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-8); min-width: 0; }
 .header-shop-links, .header-account-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-6); min-width: 0; }

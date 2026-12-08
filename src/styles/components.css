@@ -166,13 +166,13 @@
 
 /* ---------- Fields ---------- */
 .field, [data-slot="field"] { display: grid; gap: var(--space-2); min-width: 0; align-content: start; }
-.field-label, [data-slot="field-label"], .account-form label, .owner-filters label, .owner-edit-form label, .enquiry-form legend, .enquiry-photo-picker > label {
+.field-label, [data-slot="field-label"], .account-form label, .owner-filters label, .owner-edit-form label, .owner-panel label, .owner-panel legend, .enquiry-form legend, .enquiry-photo-picker > label {
   color: var(--text);
   font-size: var(--text-small);
   font-weight: 500;
 }
-.account-form label, .owner-filters label, .owner-edit-form label { display: grid; gap: var(--space-2); }
-.input, .account-form :is(input, textarea, select), .customer-form :is(input, textarea), .product-form select { width: 100%; }
+.account-form label, .owner-filters label, .owner-edit-form label, .owner-panel label { display: grid; gap: var(--space-2); }
+.input, .account-form :is(input, textarea, select), .owner-panel :is(input, textarea, select), .customer-form :is(input, textarea), .product-form select { width: 100%; }
 .field-help, .field-optional { color: var(--text-muted); font-size: var(--text-small); font-weight: 400; line-height: var(--leading-body); }
 .field-error, [data-slot="field-message"] { color: var(--error-text); font-size: var(--text-small); }
 .check-row, .owner-check, .instagram-owner-option { display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap); }
@@ -330,15 +330,24 @@
   content: "";
 }
 
-/* Grey stand-in for a photo not yet taken (shot-placeholder.tsx). Never replace with stock or AI images. */
-.shot-placeholder {
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;
+/* Placeholders for content the owner has not added yet (content-placeholder.tsx, text-placeholder.tsx).
+   Same size as the real content; never fill them with stock or AI images. */
+.image-placeholder {
+  display: grid;
+  place-items: center;
   width: 100%;
   height: 100%;
-  padding: var(--space-4);
-  background: var(--placeholder);
+  min-height: 0;
+  border: var(--rule) solid var(--hairline-strong);
+  border-radius: inherit;
+  background: var(--carbon);
+  color: var(--bone);
+  font: 500 var(--text-label)/var(--leading-body) var(--font-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.text-placeholder {
+  min-height: calc(var(--placeholder-lines, 1) * var(--text-body) * var(--leading-body));
   color: var(--text-muted);
   font: 500 var(--text-label)/var(--leading-body) var(--font-mono);
   letter-spacing: var(--tracking-label);

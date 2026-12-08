@@ -109,9 +109,6 @@
   .media[data-clip-reveal="pending"] { clip-path: inset(var(--clip-reveal-inset)); }
   .media[data-clip-reveal="open"] { clip-path: inset(0); transition: clip-path var(--dur-clip-reveal) var(--ease-clip-reveal); }
 }
-.credit { color: var(--text-muted); font: 400 var(--text-label)/var(--leading-body) var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; }
-a.credit { display: inline-flex; align-items: center; min-height: var(--tap); }
-a.credit:hover { color: var(--brass); }
 
 .section { padding-block: var(--section-gap) 0; }
 .sectionTitle { margin-bottom: var(--space-8); font-size: var(--text-display-sm); line-height: var(--leading-display); }
@@ -190,7 +187,6 @@ a.credit:hover { color: var(--brass); }
 .build figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); }
 .buildBike { font-weight: 600; }
 .buildPart { color: var(--text-muted); font: 400 var(--text-label)/var(--leading-body) var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; }
-.build figcaption .credit { flex-basis: 100%; }
 .lastSection { padding-bottom: var(--section-gap); }
 @media (min-width: 900px) {
   .builds { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }

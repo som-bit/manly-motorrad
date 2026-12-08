@@ -1,41 +1,20 @@
-import type { ProductPhoto } from "@/lib/catalog";
+import type { PartTileContent } from "@/data/site-content";
 
-// Home page content below the hero. A tile or build with a `photo` uses a credited workshop or
-// customer photo; one with only a `shot` renders a labelled grey placeholder until that photo is taken.
-// Never fill these with stock or AI images.
+// Shapes home-page content for rendering. Copy and images live in src/data/site-content.ts.
 
 type Facet = { value: string; name: string; count: number };
-export type HomeMediaSource = { photo: ProductPhoto; shot?: never } | { photo?: never; shot: string };
-export type PartTile = { label: string; note: string; href: string } & HomeMediaSource;
-export type Build = { bike: string; part: string } & HomeMediaSource;
+export type PartTile = PartTileContent & { href: string };
 
-// Links a tile to its catalog category when the catalog has a matching one with stock.
-function categoryHref(categories: Facet[], pattern: RegExp): string {
-  const match = categories.find(({ name, count }) => count > 0 && pattern.test(name));
-  return match ? `/catalog?category=${encodeURIComponent(match.value)}` : "/catalog";
-}
-
-export function partTiles(categories: Facet[]): PartTile[] {
-  return [
-    { label: "Front fenders", note: "Cut to your fork.", href: categoryHref(categories, /front|fender|mud ?guard/i), shot: "SHOT 02: front fender" },
-    { label: "Rear huggers", note: "Tucked tight over the tyre.", href: categoryHref(categories, /hugger|rear/i), shot: "SHOT 03: rear hugger" },
-    { label: "Side panels", note: "Twill or forged, gloss or matte.", href: categoryHref(categories, /side ?panel/i), shot: "SHOT 04: side panels" },
-    { label: "Custom", note: "Your part, drawn from scratch.", href: "/enquiries/new", shot: "SHOT 05: custom part" },
-  ];
+// Links a tile to its catalog category when the catalog has a matching one with parts in it.
+export function partTiles(tiles: PartTileContent[], categories: Facet[]): PartTile[] {
+  return tiles.map((tile) => {
+    if (!tile.categoryMatch) return tile;
+    const pattern = new RegExp(tile.categoryMatch, "i");
+    const match = categories.find(({ name, count }) => count > 0 && pattern.test(name));
+    return { ...tile, href: match ? `/catalog?category=${encodeURIComponent(match.value)}` : tile.href };
+  });
 }
 
 export const supportedModels = (models: Facet[]) => models
   .filter(({ count }) => count > 0)
   .map(({ value, name, count }) => ({ name, count, href: `/catalog?model=${encodeURIComponent(value)}` }));
-
-export const buildSteps = [
-  { title: "Enquire", body: "Tell us the bike, the year and the part you have in mind. Photos help." },
-  { title: "Quote", body: "A written quote: spec, finish, price, lead time and payment terms." },
-  { title: "Build", body: "Laid up and finished by hand on our bench, to the quote you accepted." },
-];
-
-export const recentBuilds: Build[] = [
-  { bike: "[BIKE]", part: "[PART]", shot: "SHOT 07: install" },
-  { bike: "[BIKE]", part: "[PART]", shot: "SHOT 08: install" },
-  { bike: "[BIKE]", part: "[PART]", shot: "SHOT 09: install" },
-];

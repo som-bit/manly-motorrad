@@ -86,7 +86,7 @@ function CatalogResults({ catalog, query }: { catalog: CatalogListing; query: Ca
         {filtered && !noMatches && <Button asChild variant="ghost" size="sm"><Link href="/catalog">Clear filters</Link></Button>}
       </div>
       {products.length > 0 && (
-        catalog.mode === "api" ? <WishlistControls next={"/catalog" + catalogSearch(query)}>{cards}</WishlistControls> : cards
+        <WishlistControls next={"/catalog" + catalogSearch(query)}>{cards}</WishlistControls>
       )}
       {!products.length && catalog.total === 0 && <StatePanel title="Nothing listed yet." description="The workshop is between batches. Check back soon, or ask us to make the part you need." />}
       {!products.length && outOfRange && <StatePanel title="Nothing on this page." description="The list is shorter than the link expects. Start from page one." actions={
@@ -107,7 +107,7 @@ function CatalogResults({ catalog, query }: { catalog: CatalogListing; query: Ca
           </Button>}
         </nav>
       )}
-      {products.length > 0 && <CatalogNotice preview={catalog.mode === "preview"} />}
+      {products.length > 0 && <CatalogNotice />}
     </>
   );
 }

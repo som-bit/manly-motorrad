@@ -1,4 +1,4 @@
-import { AuthError, requestApi } from "@/lib/auth-client";
+import { AuthError, requestApi, type ApiMethod } from "@/lib/auth-client";
 import { orderStatuses } from "@/lib/customer-api";
 import { fulfillmentStatuses, parseCustomerOrder } from "@/lib/orders-api";
 import { isOrderId, productSlugPattern } from "@/lib/storefront-validation";
@@ -136,9 +136,9 @@ export function parseStockUpdate(value: unknown) {
 }
 
 export async function ownerRequest<T>(
-  operation: string, path: string, parse: (value: unknown) => T, signal: AbortSignal, body?: object,
+  operation: string, path: string, parse: (value: unknown) => T, signal: AbortSignal, body?: object, method?: ApiMethod,
 ) {
-  const result = await requestApi(operation, path, body === undefined ? "GET" : "PATCH", body, signal, globalThis.crypto?.randomUUID?.());
+  const result = await requestApi(operation, path, method ?? (body === undefined ? "GET" : "PATCH"), body, signal, globalThis.crypto?.randomUUID?.());
   try {
     return parse(result.data);
   } catch {

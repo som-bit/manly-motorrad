@@ -165,6 +165,7 @@ export function WorkshopDashboard({ data: initialData }: { data: OwnerDashboard 
         <p className={styles.kicker}>Workshop</p>
         <h1>Dashboard</h1>
         <nav className={styles.links} aria-label="Workshop shortcuts">
+          <Link href="/admin/products">Products and photos</Link>
           <Link href="/catalog">Public catalogue</Link>
           <Link href="/admin/orders">Orders and fulfillment</Link>
           <Link href="/account">My profile</Link>

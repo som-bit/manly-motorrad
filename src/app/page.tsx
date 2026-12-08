@@ -9,6 +9,7 @@ import { HomeMaterial } from "@/components/home-material";
 import { HomeParts } from "@/components/home-parts";
 import { StatePanel } from "@/components/storefront-state";
 import { getCatalog } from "@/lib/catalog-client";
+import { siteContent } from "@/data/site-content";
 import { partTiles, supportedModels } from "@/lib/home-content";
 import styles from "./rider-home.module.css";
 
@@ -18,28 +19,29 @@ export default async function Home() {
   const result = await getCatalog();
   const catalog = result.status === "ok" ? result.data : undefined;
   const models = catalog ? supportedModels(catalog.filters.models) : [];
+  const { hero } = siteContent;
 
   return (
     <main id="main-content" className={styles.home} tabIndex={-1}>
       <AssemblyHero>
-        <p className={styles.kicker}>Carbon fibre parts · Made in India</p>
-        <h1 id="hero-title">Carbon,<br /><em>cut</em> for the classics.</h1>
-        <p className={styles.description}>Made in [WORKSHOP CITY] for the Interceptor 650, Continental GT 650 and CB350. Each part is cut for one bike, not most bikes.</p>
+        <p className={styles.kicker}>{hero.kicker}</p>
+        <h1 id="hero-title">{hero.headline.lead}<br /><em>{hero.headline.accent}</em> {hero.headline.rest}</h1>
+        <p className={styles.description}>{hero.intro}</p>
         <div className={styles.heroActions}>
           <Link href="/catalog" className="primary-link">See all parts</Link>
           <Link href="#fitment-title" className={`brass-link ${styles.heroLink}`}>Check fitment</Link>
         </div>
       </AssemblyHero>
-      <HomeMaterial />
-      <HomeParts tiles={partTiles(catalog?.filters.categories ?? [])} />
+      <HomeMaterial content={siteContent.material} />
+      <HomeParts title={siteContent.parts.title} tiles={partTiles(siteContent.parts.tiles, catalog?.filters.categories ?? [])} />
       <section className={styles.section} aria-labelledby="fitment-title">
-        <h2 id="fitment-title" className={styles.sectionTitle}>Fits your bike</h2>
+        <h2 id="fitment-title" className={styles.sectionTitle}>{siteContent.fitment.title}</h2>
         {models.length > 0 && <HomeFitment models={models} />}
         {catalog && !models.length && <StatePanel headingLevel={3} title="No bikes listed yet." description="The workshop is between batches. Tell us your bike and we’ll say whether we can make for it." actions={<Link href="/enquiries/new" className="brass-link">Ask about your bike</Link>} />}
         {!catalog && <CatalogUnavailable requestId={result.status === "unavailable" ? result.requestId : undefined} headingLevel={3} />}
       </section>
-      <HomeMadeToOrder />
-      <HomeBuilds />
+      <HomeMadeToOrder content={siteContent.madeToOrder} />
+      <HomeBuilds content={siteContent.builds} />
       <ClipReveal />
     </main>
   );

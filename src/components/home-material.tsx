@@ -1,14 +1,15 @@
 import { HomeMedia } from "@/components/home-media";
+import type { SiteContent } from "@/data/site-content";
 import styles from "@/app/rider-home.module.css";
 
-/** "The material": a full-bleed weave macro with one line of copy, bottom-left. */
-export function HomeMaterial() {
+/** "The material": a full-bleed weave photo with one line of copy, bottom-left. */
+export function HomeMaterial({ content }: { content: SiteContent["material"] }) {
   return (
     <section className={styles.material} aria-labelledby="material-title">
-      <HomeMedia source={{ shot: "SHOT 01: weave macro" }} sizes="100vw" className={styles.materialMedia} />
+      <HomeMedia image={content.image} sizes="100vw" className={styles.materialMedia} />
       <div className={styles.materialCopy}>
-        <h2 id="material-title" className={styles.kicker}>The material</h2>
-        <p className={styles.materialLine}>Twill laid by hand, one sheet at a time.</p>
+        <h2 id="material-title" className={styles.kicker}>{content.title}</h2>
+        <p className={styles.materialLine}>{content.line}</p>
       </div>
     </section>
   );

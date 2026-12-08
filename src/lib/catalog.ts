@@ -1,60 +1,26 @@
-import { products, type SampleProduct } from "@/data/products";
+// Catalog types and pure helpers. Every product, photo and detail comes from the owner's uploads via the API.
 
 export type ProductPhoto = { src: string; alt: string; credit: { name: string; url?: string } };
+export type ProductSpecs = { weave: string | null; finish: string | null; weightGrams: number | null };
 export type CatalogProduct = {
   id: string;
   name: string;
   category: string;
-  illustration: SampleProduct["illustration"];
   slug: string;
   models: string[];
   photos: ProductPhoto[];
-  isSample: boolean;
-  mode: "preview" | "api";
   price?: { amount: number; currency: string } | null;
   availability?: string | null;
   leadTime?: { minDays: number; maxDays: number; note: string | null } | null;
   description?: string | null;
   fitment?: { status: string; entries: { model: string; modelName: string; years: number[] | null; variant: string | null }[]; notes: string | null };
+  specs?: ProductSpecs | null;
   installationNotes?: string | null;
-  reference?: string;
   instagramUrl?: string | null;
   instagramCredit?: string | null;
   instagramEmbedEnabled?: boolean;
 };
 
-const slugs: Record<string, string> = {
-  "re-cafe-side-panels": "carbon-cafe-racer-side-panels",
-  "re-scram-exhaust": "scram-exhaust-assembly",
-  "re-custom-upper-tree": "custom-upper-tree",
-  "re-carbon-heel-guard": "carbon-fibre-heel-guard",
-  "re-interceptor-vented-side-panels": "interceptor-vented-carbon-side-panels",
-  "sample-01": "sample-carbon-front-fender",
-  "sample-02": "sample-carbon-tank-cover",
-  "sample-03": "sample-carbon-heel-guards",
-  "sample-04": "sample-carbon-rear-hugger",
-  "sample-05": "sample-carbon-side-panels",
-  "sample-06": "sample-carbon-chain-guard",
-};
-
-// Local storefront metadata; sample fitment never becomes verified fitment.
-export const catalogProducts: CatalogProduct[] = products.map((product) => ({
-  id: product.id,
-  name: product.name,
-  category: product.category,
-  illustration: product.illustration,
-  slug: slugs[product.id] ?? product.id,
-  isSample: product.id.startsWith("sample-"),
-  mode: "preview",
-  reference: product.reference,
-  photos: [],
-  models: product.fitment.split(" · ").filter((model) => model && !/^\d{4}/.test(model)).map((model) =>
-    model === "Continental GT 650" ? "Royal Enfield Continental GT 650" : model
-  ),
-}));
-
-export const motorcycleModels = Array.from(new Set(catalogProducts.flatMap((p) => p.models)));
-export const partCategories = Array.from(new Set(catalogProducts.map((p) => p.category)));
 export type CatalogQuery = { model?: string; category?: string; page?: number };
 export type PageQuery = Record<string, string | string[] | undefined>;
 
@@ -74,13 +40,6 @@ export function catalogSearch(query: CatalogQuery) {
   return params.size ? `?${params.toString()}` : "";
 }
 
-export function filterProducts(query: CatalogQuery) {
-  return catalogProducts.filter((product) =>
-    (!query.model || product.models.includes(query.model)) &&
-    (!query.category || product.category === query.category)
-  );
-}
-
 export function productPhotos(product: CatalogProduct): ProductPhoto[] {
   const photos = product.photos;
   return photos.filter((photo, index) => photos.findIndex((p) => p.src === photo.src) === index);
@@ -98,4 +57,17 @@ export function productAvailability(product: CatalogProduct) {
     case "coming_soon": return "Coming soon";
     default: return "Ask us about availability";
   }
+}
+
+export const weaveLabels: Record<string, string> = { twill_2x2: "2×2 twill", plain_1x1: "1×1 plain", forged: "Forged", unidirectional: "Unidirectional", other: "Other" };
+export const finishLabels: Record<string, string> = { gloss: "Gloss", matte: "Matte", satin: "Satin", other: "Other" };
+
+/** Spec rows the owner has filled in; empty when none are set. */
+export function productSpecRows(specs: ProductSpecs | null | undefined) {
+  if (!specs) return [];
+  const rows: { label: string; value: string }[] = [];
+  if (specs.weave) rows.push({ label: "Weave", value: weaveLabels[specs.weave] ?? specs.weave });
+  if (specs.finish) rows.push({ label: "Finish", value: finishLabels[specs.finish] ?? specs.finish });
+  if (specs.weightGrams != null) rows.push({ label: "Weight", value: `${new Intl.NumberFormat("en-IN").format(specs.weightGrams)} g` });
+  return rows;
 }

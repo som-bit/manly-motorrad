@@ -1,22 +1,22 @@
 import { HomeMedia } from "@/components/home-media";
-import { PhotoCredit } from "@/components/photo-credit";
-import { recentBuilds } from "@/lib/home-content";
+import { TextPlaceholder } from "@/components/text-placeholder";
+import type { SiteContent } from "@/data/site-content";
 import styles from "@/app/rider-home.module.css";
 
 /** "Recent builds": three install photos, each captioned with the bike and the part. */
-export function HomeBuilds() {
+export function HomeBuilds({ content }: { content: SiteContent["builds"] }) {
   return (
     <section className={`${styles.section} ${styles.lastSection}`} aria-labelledby="builds-title">
-      <h2 id="builds-title" className={styles.sectionTitle}>Recent builds</h2>
+      <h2 id="builds-title" className={styles.sectionTitle}>{content.title}</h2>
       <ul className={styles.builds}>
-        {recentBuilds.map((build, index) => (
-          <li key={build.photo?.src ?? build.shot ?? index}>
+        {content.items.map((build, index) => (
+          <li key={build.image?.src ?? index}>
             <figure className={styles.build}>
-              <HomeMedia source={build} sizes="(min-width: 900px) 400px, 100vw" className={styles.buildMedia} />
+              <HomeMedia image={build.image} sizes="(min-width: 900px) 400px, 100vw" className={styles.buildMedia} />
               <figcaption>
-                <span className={styles.buildBike}>{build.bike}</span>
-                <span className={styles.buildPart}>{build.part}</span>
-                {build.photo && <PhotoCredit photo={build.photo} className={styles.credit} />}
+                {build.bike && build.part
+                  ? <><span className={styles.buildBike}>{build.bike}</span><span className={styles.buildPart}>{build.part}</span></>
+                  : <TextPlaceholder label="Build details coming soon" />}
               </figcaption>
             </figure>
           </li>

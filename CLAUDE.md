@@ -61,6 +61,12 @@ Every value lives in `src/styles/tokens.css`; stylesheets and `tailwind.config.t
 - **Radius:** one radius, `--radius` 4px, everywhere; `--radius-none` (0) only for full-bleed images.
 - **No emoji in UI.** Text arrows (← → ↗) are fine with `aria-hidden`.
 - **Motion:** at most 3 signature animations site-wide: the carbon surface, the hero carbon reveal, scroll reveal. Everything else gets at most a colour or border transition. Current overage is listed in `docs/design-audit.md`; cut it, do not add to it.
+- **Content: owner-sourced only.**
+  - Product images and details come only from what the owner uploads with each product in the dashboard (API). No local product data; no images from `public/` (no Instagram screenshots, stock or AI images). The only file used from `public/` is the logo in `public/brand/`.
+  - Missing data shows a placeholder the same size as the real content, so nothing shifts when the owner fills it in: `ImagePlaceholder` ("Image here", carbon tile, bone text) and `TextPlaceholder` ("Product details", "Specs coming soon").
+  - Non-product content (home hero, home section photos and copy, recent builds, footer details) lives in `src/data/site-content.ts` until the backend site-content endpoint exists (`docs/launch-progress.md`). Contact details come from `GET /api/store-settings`.
+  - Every placeholder has a matching owner field: photos (multi-upload, reorder, first is the cover), description, fitment, lead time, weave, finish, weight.
+  - Logo: `public/brand/manly-logo-mark.png` at `--logo-h` (40px) in the header and footer, colours unchanged.
 - **Left-align by default.** Centre only with a stated reason (a short label under its own chart bar, a lone centred icon).
 
 ## Security

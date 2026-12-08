@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { catalogProducts, filterProducts, type CatalogProduct, type CatalogQuery, type ProductPhoto } from "@/lib/catalog";
+import type { CatalogProduct, CatalogQuery, ProductPhoto, ProductSpecs } from "@/lib/catalog";
 import { REQUEST_ID_HEADER } from "@/lib/request-id";
 import { instagramPostUrl } from "@/lib/storefront-validation";
 import { startRequestTrace } from "@/lib/request-trace";
@@ -11,7 +11,6 @@ export type CatalogListing = {
   pagination: { page: number; limit: number; total: number; totalPages: number };
   total: number;
   filters: { models: Facet[]; categories: Facet[] };
-  mode: "preview" | "api";
 };
 type Result<T> = { status: "ok"; data: T } | { status: "unavailable"; requestId?: string };
 type ListingResult = Result<CatalogListing> | { status: "invalid-filter" };
@@ -44,7 +43,7 @@ function integer(value: unknown): number {
 }
 function mediaUrl(value: unknown): string {
   const result = string(value);
-  if (/^\/api\/catalog\/products\/[a-z0-9]+(?:-[a-z0-9]+)*\/image$/.test(result)) return result;
+  if (/^\/api\/catalog\/products\/[a-z0-9]+(?:-[a-z0-9]+)*\/(?:image|images\/[0-9a-fA-F]{24})$/.test(result)) return result;
   const url = new URL(result);
   if (!["http:", "https:"].includes(url.protocol)) throw new Error("Invalid media URL");
   return result;
@@ -64,7 +63,7 @@ function parseProduct(value: unknown, detail = false): CatalogProduct {
   const leadTime = item.leadTime === null ? null : object(item.leadTime);
   const product: CatalogProduct = {
     id: string(item.slug), slug: string(item.slug), name: string(item.name), category: category ? string(category.name) : "Uncategorized",
-    illustration: "panel", photos, models: [], isSample: false, mode: "api",
+    photos, models: [],
     price: price ? { amount: number(price.amount), currency: currency! } : null,
     availability: nullableString(item.availability),
     leadTime: leadTime ? { minDays: integer(leadTime.minDays), maxDays: integer(leadTime.maxDays), note: nullableString(leadTime.note) } : null,
@@ -85,10 +84,21 @@ function parseProduct(value: unknown, detail = false): CatalogProduct {
       }),
     };
     product.models = Array.from(new Set(product.fitment.entries.map((entry) => entry.modelName)));
+    product.specs = parseSpecs(item.specs);
   }
   return product;
 }
-function parseListing(value: unknown): Omit<CatalogListing, "total" | "mode"> {
+function parseSpecs(value: unknown): ProductSpecs | null {
+  if (value == null) return null;
+  const specs = object(value);
+  const dimensions = specs.dimensions == null ? null : object(specs.dimensions);
+  return {
+    weave: nullableString(specs.weave),
+    finish: nullableString(specs.finish),
+    weightGrams: dimensions?.weightGrams == null ? null : number(dimensions.weightGrams),
+  };
+}
+function parseListing(value: unknown): Omit<CatalogListing, "total"> {
   const data = object(value);
   const pagination = object(data.pagination);
   const filters = object(data.filters);
@@ -105,11 +115,6 @@ function parseListing(value: unknown): Omit<CatalogListing, "total" | "mode"> {
   return parsed;
 }
 
-function mode() {
-  const value = process.env.CATALOG_MODE ?? "preview";
-  if (value !== "preview" && value !== "api") throw new Error("Invalid catalogue mode");
-  return value;
-}
 const request = cache(async (path: string, operation: "catalog.list" | "catalog.detail"): Promise<{ status: number; data?: unknown; requestId: string }> => {
   const trace = startRequestTrace(operation);
   try {
@@ -145,19 +150,6 @@ function listPath(query: CatalogQuery) {
 export async function getCatalog(query: CatalogQuery = {}): Promise<ListingResult> {
   let requestId: string | undefined;
   try {
-    if (mode() === "preview") {
-      const filtered = filterProducts(query);
-      const page = query.page ?? 1;
-      const facet = (values: string[], match: (product: CatalogProduct, value: string) => boolean) => values.map((value) => ({ value, name: value, count: catalogProducts.filter((product) => match(product, value)).length }));
-      return { status: "ok", data: {
-        mode: "preview", products: filtered.slice((page - 1) * 12, page * 12), total: catalogProducts.length,
-        pagination: { page, limit: 12, total: filtered.length, totalPages: Math.ceil(filtered.length / 12) },
-        filters: {
-          models: facet(Array.from(new Set(catalogProducts.flatMap((p) => p.models))), (p, v) => p.models.includes(v)),
-          categories: facet(Array.from(new Set(catalogProducts.map((p) => p.category))), (p, v) => p.category === v),
-        },
-      } };
-    }
     const [response, baseline] = await Promise.all([request(listPath(query), "catalog.list"), request(listPath({}), "catalog.list")]);
     requestId = baseline.requestId;
     if (baseline.status !== 200) throw new Error("Catalogue unavailable");
@@ -166,7 +158,7 @@ export async function getCatalog(query: CatalogQuery = {}): Promise<ListingResul
     if (response.status === 400 && (query.model || query.category)) return { status: "invalid-filter" };
     if (response.status !== 200) throw new Error("Catalogue unavailable");
     const listing = parseListing(response.data);
-    return { status: "ok", data: { ...listing, filters: full.filters, total: full.pagination.total, mode: "api" } };
+    return { status: "ok", data: { ...listing, filters: full.filters, total: full.pagination.total } };
   } catch {
     return { status: "unavailable", requestId };
   }
@@ -175,10 +167,6 @@ export async function getCatalog(query: CatalogQuery = {}): Promise<ListingResul
 export const getProduct = cache(async (slug: string): Promise<DetailResult> => {
   let requestId: string | undefined;
   try {
-    if (mode() === "preview") {
-      const product = catalogProducts.find((product) => product.slug === slug);
-      return product ? { status: "ok", data: product } : { status: "not-found" };
-    }
     const response = await request(`/api/catalog/products/${encodeURIComponent(slug)}`, "catalog.detail");
     requestId = response.requestId;
     if (response.status === 404 || response.status === 403) return { status: "not-found" };
