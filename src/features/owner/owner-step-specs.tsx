@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { FieldError, invalidProps } from "@/components/owner-field-error";
-import { OwnerFitmentFields } from "@/components/owner-fitment-fields";
+import { FieldError, invalidProps } from "@/features/owner/owner-field-error";
+import { OwnerFitmentFields } from "@/features/owner/owner-fitment-fields";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { AuthError } from "@/lib/api/client";

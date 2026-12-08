@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AuthShell } from "@/features/account/auth-shell";
 import { AccessDenied, SessionBoundary, SessionServiceError } from "@/components/auth-session";
-import { OwnerProductEditor } from "@/components/owner-product-editor";
+import { OwnerProductEditor } from "@/features/owner/owner-product-editor";
 import { StatePanel } from "@/components/storefront-state";
 import { readServerSession } from "@/lib/api/session";
 import { readOwnerProduct } from "@/lib/api/owner-products-server";

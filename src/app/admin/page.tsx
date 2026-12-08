@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { AuthShell } from "@/features/account/auth-shell";
 import { AccessDenied, SessionBoundary, SessionServiceError } from "@/components/auth-session";
-import { WorkshopDashboard } from "@/components/workshop-dashboard";
+import { WorkshopDashboard } from "@/features/owner/workshop-dashboard";
 import { readServerSession } from "@/lib/api/session";
 import { readOwnerDashboard } from "@/lib/api/owner-dashboard";
 

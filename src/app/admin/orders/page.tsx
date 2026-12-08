@@ -1,5 +1,5 @@
-import { WorkshopOrdersShell } from "@/components/workshop-orders-shell";
-import { WorkshopOrders } from "@/components/workshop-orders";
+import { WorkshopOrdersShell } from "@/features/owner/workshop-orders-shell";
+import { WorkshopOrders } from "@/features/owner/workshop-orders";
 
 export const metadata = { title: "Workshop orders | Manly Motorrad" };
 export const dynamic = "force-dynamic";

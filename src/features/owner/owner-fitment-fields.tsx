@@ -1,6 +1,6 @@
 "use client";
 
-import { FieldError, invalidProps } from "@/components/owner-field-error";
+import { FieldError, invalidProps } from "@/features/owner/owner-field-error";
 import { Button } from "@/components/ui/button";
 import type { FieldErrors, SpecsDraft } from "@/lib/owner-product-form";
 

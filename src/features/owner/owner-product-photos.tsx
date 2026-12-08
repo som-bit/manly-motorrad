@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ImagePlaceholder } from "@/components/content-placeholder";
 import { ApiFeedback } from "@/components/customer-resource";
-import { OwnerPhotoUpload } from "@/components/owner-photo-upload";
+import { OwnerPhotoUpload } from "@/features/owner/owner-photo-upload";
 import { Button } from "@/components/ui/button";
 import { AuthError } from "@/lib/api/client";
 import { ownerFeedback, ownerRequest } from "@/lib/api/owner";

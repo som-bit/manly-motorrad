@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useCallback, useState } from "react";
-import { OwnerProductPhotos } from "@/components/owner-product-photos";
-import { OwnerStepDetails } from "@/components/owner-step-details";
-import { OwnerStepReview } from "@/components/owner-step-review";
-import { OwnerStepSpecs } from "@/components/owner-step-specs";
+import { OwnerProductPhotos } from "@/features/owner/owner-product-photos";
+import { OwnerStepDetails } from "@/features/owner/owner-step-details";
+import { OwnerStepReview } from "@/features/owner/owner-step-review";
+import { OwnerStepSpecs } from "@/features/owner/owner-step-specs";
 import { Button } from "@/components/ui/button";
 import { Toast, type ToastMessage } from "@/components/ui/toast";
 import { publishChecklist, statusLabel } from "@/lib/owner-product-form";

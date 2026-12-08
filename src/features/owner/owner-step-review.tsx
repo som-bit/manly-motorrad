@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ApiFeedback } from "@/components/customer-resource";
-import { FieldError, invalidProps } from "@/components/owner-field-error";
+import { FieldError, invalidProps } from "@/features/owner/owner-field-error";
 import { Button } from "@/components/ui/button";
 import { AuthError } from "@/lib/api/client";
 import { productSpecRows } from "@/lib/catalog";

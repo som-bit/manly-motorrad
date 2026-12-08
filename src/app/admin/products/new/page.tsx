@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthShell } from "@/features/account/auth-shell";
 import { AccessDenied, SessionBoundary, SessionServiceError } from "@/components/auth-session";
-import { OwnerProductCreate } from "@/components/owner-product-create";
+import { OwnerProductCreate } from "@/features/owner/owner-product-create";
 import { readServerSession } from "@/lib/api/session";
 
 export const metadata = { title: "Add product | Manly Motorrad" };
