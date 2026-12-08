@@ -1,5 +1,6 @@
 import { AuthError, requestApi, type ApiMethod } from "@/lib/auth-client";
 import { parseOrder, type OrderStatus, type OrderSummary } from "@/lib/customer-api";
+import { isAcceptedRazorpayKey } from "@/lib/razorpay-mode";
 import { isOrderId } from "@/lib/storefront-validation";
 
 export const ordersPath = "/api/users/me/orders";
@@ -42,7 +43,7 @@ export function parseCheckoutPayment(data: unknown): { order: CustomerOrder; raz
   const razorpay = (data as { razorpay?: unknown }).razorpay;
   if (!razorpay || typeof razorpay !== "object" || Array.isArray(razorpay)) throw new Error("Invalid payment details");
   const { keyId, razorpayOrderId, amountPaise, currency } = razorpay as Record<string, unknown>;
-  if (typeof keyId !== "string" || !keyId.startsWith("rzp_test_") || keyId.length === "rzp_test_".length || /\s/.test(keyId)
+  if (!isAcceptedRazorpayKey(keyId)
     || typeof razorpayOrderId !== "string" || !razorpayOrderId.trim() || razorpayOrderId.trim() !== razorpayOrderId
     || typeof amountPaise !== "number" || amountPaise !== order.totalPaise || currency !== "INR") {
     throw new Error("Invalid payment details");

@@ -1,6 +1,16 @@
 import "server-only";
 import { REQUEST_ID_HEADER } from "@/lib/request-id";
 
+/**
+ * CSRF guard for proxied writes: a non-GET request must come from this site's own pages
+ * (same Origin) and carry the header that requestApi adds. Reads always pass.
+ */
+export function isAllowedWrite(request: Request & { nextUrl: URL }) {
+  if (request.method === "GET" || request.method === "HEAD") return true;
+  return request.headers.get("origin") === request.nextUrl.origin
+    && request.headers.get("x-requested-with") === "manly-storefront";
+}
+
 export function forwardedApiHeaders(request: Request, requestId: string) {
   const headers = new Headers({ [REQUEST_ID_HEADER]: requestId });
   for (const name of ["content-type", "cookie", "origin", "x-requested-with"]) {

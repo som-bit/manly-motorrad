@@ -4,6 +4,7 @@ import {
   type Bike, type Finish, type LeadTime,
 } from "@/lib/enquiry-api";
 import type { RazorpayCheckout, RazorpayVerification } from "@/lib/orders-api";
+import { isAcceptedRazorpayKey } from "@/lib/razorpay-mode";
 
 export const customOrdersPath = "/api/users/me/custom-orders";
 export const customOrderHref = (orderId: string) => "/custom-orders/" + orderId;
@@ -77,7 +78,7 @@ export function parseCustomOrders(value: unknown) {
 function parseStageCheckout(value: unknown, order: CustomOrder, stage: PaymentStage): RazorpayCheckout | null {
   if (value === null) return null;
   const { keyId, razorpayOrderId, amountPaise, currency, stage: returnedStage } = object(value);
-  if (typeof keyId !== "string" || !/^rzp_test_\S+$/.test(keyId) || typeof razorpayOrderId !== "string"
+  if (!isAcceptedRazorpayKey(keyId) || typeof razorpayOrderId !== "string"
     || !/^order_[A-Za-z0-9_-]+$/.test(razorpayOrderId) || currency !== "INR" || returnedStage !== stage
     || amountPaise !== order.payments[stage].amountPaise) throw new Error("Invalid payment details");
   return { keyId, razorpayOrderId, amountPaise, currency };

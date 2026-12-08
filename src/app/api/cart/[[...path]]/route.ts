@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { forwardedApiHeaders, forwardedApiResponse } from "@/lib/api-proxy";
+import { forwardedApiHeaders, forwardedApiResponse, isAllowedWrite } from "@/lib/api-proxy";
 import { REQUEST_ID_HEADER } from "@/lib/request-id";
 import { startRequestTrace } from "@/lib/request-trace";
 import { productSlugPattern } from "@/lib/storefront-validation";
@@ -21,6 +21,11 @@ async function forward(request: NextRequest, { params }: { params: Promise<{ pat
   const trace = startRequestTrace(operation ?? "guest_cart.unknown", request.headers.get(REQUEST_ID_HEADER));
   if (!operation) {
     return trace.reply(new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } }));
+  }
+  if (!isAllowedWrite(request)) {
+    return trace.reply(Response.json({ success: false, statusCode: 403, message: "Request is not allowed", errors: [] }, {
+      status: 403, headers: { "Cache-Control": "no-store" },
+    }));
   }
   try {
     const origin = process.env.API_UPSTREAM_ORIGIN;
