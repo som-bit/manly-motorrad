@@ -3,6 +3,8 @@ node_modules/
 .next-api/
 .next-check/
 .next-fixture/
+.next-states/
+.next-*/
 out/
 dist/
 *.tsbuildinfo
@@ -10,3 +12,8 @@ dist/
 .env*
 !.env.example
 npm-debug.log*
+
+# Local tooling output and backups
+.playwright-mcp/
+.serena/
+*.bak
