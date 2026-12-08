@@ -1,6 +1,7 @@
 /**
- * The carbon twill for the page surface (carbon-surface.tsx). `lit` is scaled by `shade`
- * before the soft shoulder.
+ * The carbon twill, shared by the page surface (carbon-surface.tsx) and the hero reveal
+ * (carbon-reveal-gl.ts) so both show the same carbon. Maths unchanged from the reference mock
+ * (~/Projects/manly-prompts/mock.html); `lit` is scaled by `shade` before the soft shoulder.
  *
  * fc: gl_FragCoord.xy. uv: fc / resolution.y. lp: light position in uv units.
  */

@@ -10,8 +10,8 @@ export function HomeFitment({ models }: { models: Model[] }) {
       {models.map((model) => (
         <li key={model.href}>
           <Link href={model.href} className={styles.bikeLink}>
-            <span data-carbon-text>{model.name}</span>
-            <span className={styles.bikeCount} data-carbon-text>{model.count} {model.count === 1 ? "part" : "parts"} <span aria-hidden="true">→</span></span>
+            <span>{model.name}</span>
+            <span className={styles.bikeCount}>{model.count} {model.count === 1 ? "part" : "parts"} <span aria-hidden="true">→</span></span>
           </Link>
         </li>
       ))}

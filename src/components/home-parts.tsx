@@ -18,8 +18,8 @@ export function HomeParts({ title, products }: { title: string; products: Catalo
               <HomeMedia image={cover ? { src: cover.src, alt: cover.alt } : null}
                 sizes={index === 0 ? "(min-width: 900px) 800px, 100vw" : "(min-width: 900px) 400px, 40vw"} className={styles.partMedia} />
               <span className={styles.partText}>
-                <span className={styles.partLabel} data-carbon-text>{product.name} <span aria-hidden="true">→</span></span>
-                <span className={styles.partNote} data-carbon-text>{productPrice(product)}</span>
+                <span className={styles.partLabel}>{product.name} <span aria-hidden="true">→</span></span>
+                <span className={styles.partNote}>{productPrice(product)}</span>
               </span>
             </Link>
           </li>

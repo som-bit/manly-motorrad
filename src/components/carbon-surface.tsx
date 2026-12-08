@@ -5,15 +5,14 @@ import { useEffect, useRef } from "react";
 import { CARBON_WEAVE_GLSL } from "@/lib/carbon-weave-glsl";
 
 // Shader and constants match the reference mock (~/Projects/manly-prompts/mock.html) exactly.
-// Softened from the mock: a lower uGain, a soft shoulder that rolls off
+// Softened from the mock: uGain (0.85 storefront, 0.5 workshop), a soft shoulder that rolls off
 // the hottest highlights, a warmer highlight tint and a gentler click pulse. Easier on the eyes behind text.
-// The weave itself lives in lib/carbon-weave-glsl.ts.
+// The weave itself lives in lib/carbon-weave-glsl.ts, shared with the hero reveal.
 
 /** Headings the light stays off (uShade). Matches the --text-halo selector in components.css. */
 const SHADE_SELECTOR = "[data-carbon-shade], .page-head, .shopping-heading, .collection-heading, .product-detail-heading";
 const SHADE_SLOTS = 4;
 const SHADE_FEATHER = 96;
-const TEXT_LIGHT_FEATHER = 80;
 const vertexSource = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
 
 const fragmentSource = `
@@ -135,19 +134,16 @@ export function CarbonSurface({ intensity = "full" }: { intensity?: "full" | "ca
     let scale = 1;
     const shadeRects = new Float32Array(SHADE_SLOTS * 4);
     let shaded: Element[] = [];
-    let textTargets: Element[] = [];
-    let targetsReadAt = -Infinity;
+    let shadedAt = -Infinity;
 
-    // Re-read the elements after client-side navigation and measure their current positions on draw.
-    function refreshTargets() {
-      const now = performance.now();
-      if (now - targetsReadAt <= 500) return;
-      shaded = Array.from(document.querySelectorAll(SHADE_SELECTOR));
-      textTargets = Array.from(document.querySelectorAll("[data-carbon-text]"));
-      targetsReadAt = now;
-    }
-
+    // Headings on screen, as GL pixel rects. The element list is re-read twice a second so
+    // client-side navigation picks up new pages; the rects themselves are read every frame.
     function measureShade() {
+      const now = performance.now();
+      if (now - shadedAt > 500) {
+        shaded = Array.from(document.querySelectorAll(SHADE_SELECTOR));
+        shadedAt = now;
+      }
       shadeRects.fill(-1e5);
       let slot = 0;
       for (const element of shaded) {
@@ -160,32 +156,13 @@ export function CarbonSurface({ intensity = "full" }: { intensity?: "full" | "ca
       return shadeRects;
     }
 
-    // Fade the light as its centre approaches copy and restore it over the surrounding weave.
-    function lightGainNearText(lightX: number, lightY: number) {
-      if (!textTargets.length) return 1;
-      const viewportHeight = canvas.clientHeight;
-      const px = lightX * canvas.clientWidth;
-      const py = (1 - lightY) * viewportHeight;
-      let nearestDistance = TEXT_LIGHT_FEATHER;
-      for (const target of textTargets) {
-        const { left, top, right, bottom, width } = target.getBoundingClientRect();
-        if (!width || bottom <= 0 || top >= viewportHeight) continue;
-        const distance = Math.hypot(Math.max(left - px, 0, px - right), Math.max(top - py, 0, py - bottom));
-        nearestDistance = Math.min(distance, nearestDistance);
-        if (nearestDistance === 0) break;
-      }
-      const proximity = 1 - nearestDistance / TEXT_LIGHT_FEATHER;
-      return 1 - 0.78 * proximity * proximity * (3 - 2 * proximity);
-    }
-
     function draw() {
-      refreshTargets();
       const still = motion.matches;
       const calm = surface.dataset.surface === "calm";
       const lightX = still ? 0.5 : x;
       const lightY = still ? 0.62 : y;
       const pulse = still || calm ? 0 : boost;
-      const gain = (calm ? 0.5 : 0.85) * 0.9 * lightGainNearText(lightX, lightY);
+      const gain = calm ? 0.5 : 0.85;
       if (renderer) renderer.draw(lightX, lightY, pulse, gain, measureShade());
       else {
         // Only write when the rounded value changes: every write to <html> restyles the whole page.
@@ -255,9 +232,9 @@ export function CarbonSurface({ intensity = "full" }: { intensity?: "full" | "ca
     }
     // As in the mock: scrolling moves the light down the page and counts as input.
     function scroll() {
-      // A still light still needs to dim as text scrolls behind it.
+      // A still frame still has to follow the headings it keeps the light off.
       if (motion.matches) {
-        if (!frame) frame = window.requestAnimationFrame(() => { frame = 0; draw(); });
+        if (renderer && !frame) frame = window.requestAnimationFrame(() => { frame = 0; draw(); });
         return;
       }
       lastInput = performance.now();

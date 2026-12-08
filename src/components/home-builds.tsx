@@ -7,7 +7,7 @@ import styles from "@/app/rider-home.module.css";
 export function HomeBuilds({ content }: { content: SiteContent["builds"] }) {
   return (
     <section className={`${styles.section} ${styles.lastSection}`} aria-labelledby="builds-title">
-      <h2 id="builds-title" className={styles.sectionTitle} data-carbon-text>{content.title}</h2>
+      <h2 id="builds-title" className={styles.sectionTitle}>{content.title}</h2>
       <ul className={styles.builds}>
         {content.items.map((build, index) => (
           <li key={build.image?.src ?? index}>
