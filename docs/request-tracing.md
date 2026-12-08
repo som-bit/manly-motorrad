@@ -39,7 +39,7 @@ MANLY_DEBUG=1 NEXT_PUBLIC_MANLY_DEBUG=1 CATALOG_MODE=api \
 | Catalog pages | `src/app/catalog/page.tsx`, `src/app/products/[slug]/page.tsx`, `src/lib/api/catalog.ts` | `GET /api/catalog/products`, `GET /api/catalog/products/:slug` |
 | Sign-in and profile | `src/lib/api/client.ts`, `src/app/api/users/[...path]/route.ts` | `POST /api/users/login`, `GET /api/users/me`, `PATCH /api/users/me` |
 | Server-side session | `src/lib/api/session.ts` | `GET /api/users/me` |
-| Owner publish form | `src/components/add-product-form.tsx`, `src/app/api/products/publish/route.ts` | `POST /api/products/publish` |
+| Owner product create | `src/features/owner/owner-product-create.tsx`, `src/app/api/owner/[...path]/route.ts` | `POST /api/owner/products` |
 | Public image | `src/app/api/catalog/products/[slug]/image/route.ts` | `GET /api/catalog/products/:slug/image` |
 
 The storefront accepts a UUIDv4 request ID or generates one. Each log record contains only structured request metadata. Cookies, headers other than the request ID, credentials, URLs, search parameters, and request and response bodies stay out of the custom logs. The built-in Next.js terminal output is separate.

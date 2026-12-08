@@ -30,13 +30,13 @@ Full write-up: `docs/architecture.md`. ESLint enforces the import directions (`e
 - **`src/features/<domain>/`**: UI for one domain (home, catalog, product, cart, checkout, account, custom-orders, owner). Props in, events out. Never imports `app/`. A feature may use another feature's exported component (e.g. `checkout/order-summary`).
 - **`src/components/`**: shared app pieces used by several domains: session (`auth-session`), signed-in resources (`customer-resource`), states (`storefront-state`), placeholders, photo credit, site chrome, carbon surface, reveal. Never imports `features/` or `app/`.
 - **`src/components/ui/`**: primitives (button, field, alert, native-select, skeleton, toast). Import only `ui/` and `lib/`.
-- **`src/lib/api/`**: every API call. Typed clients and strict parsers per domain (`catalog`, `customer`, `orders`, `checkout`, `enquiries`, `custom-orders`, `owner`, `owner-products`, `store-settings`), the browser client (`client.ts`, `browser.ts`), server reads with the session cookie (`server-resource.ts`, `*-server.ts`, `session.ts`) and the proxy helpers (`proxy.ts`). No component or feature calls `fetch` (lint error).
+- **`src/lib/api/`**: every API call. Typed clients and strict parsers per domain (`catalog`, `customer`, `orders`, `checkout`, `enquiries`, `custom-orders`, `owner`, `owner-products`, `store-settings`), the browser client (`client.ts`, `browser.ts`), server reads with the session cookie (`server-resource.ts`, `*-server.ts`, `owner-dashboard.ts`, `session.ts`) and the proxy helpers (`proxy.ts`). No component or feature calls `fetch` (lint error).
 - **`src/lib/`** (rest): pure helpers, validation (`storefront-validation.ts`), tracing, theme, WebGL/art data. No JSX, no UI imports.
-- **`src/app/api/**/route.ts`**: thin same-origin proxy with allowlists and the write guard `isAllowedWrite` (Origin + `X-Requested-With: manly-storefront`). No business logic; the backend owns rules, prices and stock.
+- **`src/app/api/**/route.ts`**: thin same-origin proxy with allowlists. Writes need a same-site `Origin`: `users` and `cart` use `isAllowedWrite` (Origin + `X-Requested-With: manly-storefront`); `owner` and `enquiries` check Origin inline. No business logic; the backend owns rules, prices and stock.
 
 Rule of thumb: if it decides something (price, stock, permission, status), it belongs in the backend; if it shapes or parses data, `lib/`; if it renders, `features/` (one domain) or `components/` (shared).
 
-**State:** server first. Pages read signed-in data on the server (`lib/api/customer-server.ts`) and pass it as `initial` to `useCustomerResource`, which then owns retry, refresh and writes in the browser. No global client store; session state is `useSession` (`auth-session.tsx`). Forms are plain controlled components with `ApiFeedback`/`fieldError` for server errors.
+**State:** server first where it fits. `/orders`, `/enquiries`, `/enquiries/[id]` and `/custom-orders/[id]` read on the server (`lib/api/customer-server.ts`) and pass it as `initial` to `useCustomerResource`, which shows it at once, refreshes once in the browser, and owns retry and writes. Other signed-in screens read in the browser. No global client store; session state is `useSession` (`auth-session.tsx`). Forms are plain controlled components with `ApiFeedback`/`fieldError` for server errors.
 
 ## Folder map
 ```

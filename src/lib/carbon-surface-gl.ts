@@ -1,11 +1,10 @@
 import { CARBON_WEAVE_GLSL } from "@/lib/carbon-weave-glsl";
 
-// Shader and constants match the reference mock (~/Projects/manly-prompts/mock.html) exactly.
-// Softened from the mock: a lower uGain, a soft shoulder that rolls off
+// Shader and constants are based on the reference mock (~/Projects/manly-prompts/mock.html), softened: a lower uGain, a soft shoulder that rolls off
 // the hottest highlights, a warmer highlight tint and a gentler click pulse. Easier on the eyes behind text.
 // The weave itself lives in lib/carbon-weave-glsl.ts.
 
-/** Headings the light stays off (uShade). Matches the --text-halo selector in components.css. */
+/** Headings the light stays off (uShade). The --text-halo selector in components.css, plus [data-carbon-shade]. */
 export const SHADE_SELECTOR = "[data-carbon-shade], .page-head, .shopping-heading, .collection-heading, .product-detail-heading";
 export const SHADE_SLOTS = 4;
 export const SHADE_FEATHER = 96;

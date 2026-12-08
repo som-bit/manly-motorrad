@@ -26,7 +26,7 @@ Imports only go down the stack. ESLint (`no-restricted-imports`) fails the lint 
 |---|---|---|
 | `src/lib/**` | `@/app`, `@/features`, `@/components` | lib is data and logic only |
 | `src/components/**` (not `ui/`) | `@/app`, `@/features` | shared code knows no domain |
-| `src/components/ui/**` | anything but `ui/` and `lib/` | primitives stay primitive |
+| `src/components/ui/**` | `@/app`, `@/features`, any `@/components` outside `ui/` | primitives stay primitive |
 | `src/features/**` | `@/app` | features know no routes |
 | `src/components/**`, `src/features/**` | the global `fetch` | all requests go through `lib/api/` |
 
@@ -53,13 +53,13 @@ A feature may import another feature's exported component when two domains show 
 - `lib/api/customer-server.ts`: the customer's orders, enquiries and custom orders.
 - `lib/api/owner-products-server.ts` and `owner-dashboard.ts`: the owner's products and dashboard.
 
-The page passes customer reads into the client component as `initial`. `useCustomerResource(operation, path, parse, initial)` shows that data straight away and skips its first browser read. From then on it owns retry, refresh, writes and 401 handling. With no seed (a guest, an owner, or a failed server read), it loads in the browser as before.
+The page passes customer reads into the client component as `initial`. `useCustomerResource(operation, path, parse, initial)` shows that data straight away instead of a loading state, then still reads once in the browser to refresh it, because on Back the seed can come from a cached page. That read never replaces the result of a write made in the meantime. From then on the hook owns retry, refresh, writes and 401 handling. With no seed (a guest, an owner, or a failed server read), it loads in the browser as before.
 
-Two screens still read only in the browser, for good reasons:
+Only `/orders`, `/enquiries`, `/enquiries/[id]` and `/custom-orders/[id]` are seeded this way. Everything else signed-in reads in the browser: checkout, cart, wishlist, addresses, product actions and reviews, quote acceptance. Two of those stay browser-only on purpose:
 - order detail (`OrderPayment`) is a live payment state machine that polls
 - the workshop order list has client-side filters and cursor paging
 
-**Writes.** Writes go from the browser through `requestApi` (`lib/api/client.ts`) to the same-origin proxy in `src/app/api/`. The proxy forwards only allowlisted paths. It also rejects non-GET requests without a matching `Origin` and `X-Requested-With: manly-storefront` (`isAllowedWrite` in `lib/api/proxy.ts`). The backend decides prices, stock, permissions and status; the storefront formats integer paise and never totals a payment.
+**Writes.** Writes go from the browser through `requestApi` (`lib/api/client.ts`) to the same-origin proxy in `src/app/api/`. The proxy forwards only allowlisted paths. It also rejects non-GET requests without a matching `Origin` and `X-Requested-With: manly-storefront` (`isAllowedWrite` in `lib/api/proxy.ts`, used by the `users` and `cart` proxies; the `owner` and `enquiries` routes check `Origin` inline). The check compares `Origin` with `request.nextUrl.origin`, so a reverse proxy in front of the app must forward the public host and protocol (`X-Forwarded-Host`, `X-Forwarded-Proto`). Test a login on staging before each release. The backend decides prices, stock, permissions and status; the storefront formats integer paise and never totals a payment.
 
 **Client state.** There is no global store:
 - session: `useSession` (`components/auth-session.tsx`)
