@@ -6,18 +6,14 @@
   padding-inline: max(var(--editorial-gutter), env(safe-area-inset-left)) max(var(--editorial-gutter), env(safe-area-inset-right));
 }
 
-/* Hero: copy plus the assembly game. Above the cue line the bike takes scroll gestures
-   (assembly-game.tsx); the cue band and everything below it scroll the page normally. */
+/* Hero: copy, then the line-art café racer that turns to carbon under the pointer
+   (carbon-reveal.tsx). Nothing here holds scroll. Stacked on mobile; from 1024px the copy sits
+   left and the bike fills the right two thirds, running on into the right gutter. */
 .hero {
-  /* The cue line lands at 80% of the viewport, leaving at least 20% of browse zone below it;
-     the bike takes whatever room the copy leaves above the line. */
-  --cue-h: 72px;
   position: relative;
   display: grid;
-  grid-template-rows: auto minmax(200px, 1fr) var(--cue-h);
-  gap: var(--space-2);
-  min-height: calc(80svh - var(--header-clearance) + var(--cue-h));
-  padding-top: clamp(var(--space-3), 2vh, var(--space-6));
+  gap: var(--space-6);
+  padding-block: var(--space-6) var(--space-8);
   overflow-x: clip;
 }
 .heroCopy { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(var(--space-2), 1.6vh, var(--space-4)); }
@@ -39,43 +35,32 @@
 .heroActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-8); }
 .heroLink { font-size: var(--text-label); }
 
-/* ---- Assembly zone ---- */
-.game { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: var(--space-1); min-width: 0; min-height: 0; }
+/* ---- The bike: fills, carbon (CSS fallbacks), reveal canvas, line art; one shared box ---- */
+/* Mobile: full-bleed under the copy, sized by its width. Desktop: fills the column's height too. */
 .bikeFrame {
-  width: 100%;
-  min-height: 0;
-  container-type: size;
+  min-width: 0;
+  margin-inline: calc(var(--gutter) * -1);
+  container-type: inline-size;
   display: grid;
   place-items: center;
-  padding-block: var(--space-4) var(--space-2);
-  cursor: ns-resize;
-  touch-action: none;
-  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
-.bikeFrame[data-complete], .bikeFrame[data-released] { cursor: auto; touch-action: pan-y; }
-.bike { position: relative; width: min(100cqw, 1100px, 100cqh * 1.667); aspect-ratio: 1200 / 720; }
-.bikeSvg { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 60%; }
-/* Wheels wobble about their own hubs when a part locks (assembly-game.tsx). */
-.chassis[data-chassis$="wheel"] { transform-box: fill-box; transform-origin: center; }
-.calloutLabel {
-  position: absolute;
-  translate: 0 -100%;
-  padding: var(--space-1) var(--space-2);
-  background: var(--glass-solid);
-  color: var(--text);
-  font: 500 var(--text-label)/var(--leading-heading) var(--font-mono);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
+.bike { position: relative; width: 100cqw; aspect-ratio: 1200 / 720; }
+.bikeLayer, .revealCanvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.revealCanvas, .weaveLayer { visibility: hidden; }
+.bikeFrame[data-mode="gl"] .revealCanvas { visibility: visible; }
+.bikeFrame[data-mode="gl"] [data-layer="fills"] { visibility: hidden; }
+/* No WebGL: a round window onto the carbon follows the pointer (--rx/--ry from carbon-reveal.tsx).
+   Mask alpha only; nothing visible is a gradient. */
+.bikeFrame[data-mode="css"] .weaveLayer {
+  visibility: visible;
+  mask-image: radial-gradient(circle var(--space-32) at var(--rx, -50%) var(--ry, 50%), var(--carbon) 55%, transparent 100%);
 }
-.calloutLabel[data-anchor="middle"] { translate: -50% -100%; }
-.calloutLabel[data-anchor="end"] { translate: -100% -100%; }
 
 /* Line-art: thin, precise strokes that stay 1-1.5px at any size. */
-.lines path, .details path, .ghost path, .callout path {
+.lines path {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -84,115 +69,33 @@
 .line { stroke: color-mix(in srgb, var(--bone) 72%, transparent); stroke-width: 1.3px; }
 .accent { stroke: color-mix(in srgb, var(--brass) 95%, transparent); stroke-width: 1.4px; }
 .detail { stroke: color-mix(in srgb, var(--bone) 30%, transparent); stroke-width: 1px; }
-.ghost path { stroke: color-mix(in srgb, var(--bone) 40%, transparent); stroke-width: 1px; stroke-dasharray: 4 4; }
-.callout path { stroke: color-mix(in srgb, var(--brass) 70%, transparent); stroke-width: 1px; }
-.callout, .sweep { opacity: 0; }
 
-/* Game parts: --e glides the part in from its exploded offset, --d firms the outline, --f settles
-   the fill. Written per frame by assembly-game.tsx; transform and opacity only. */
-.moving {
-  transform-box: fill-box;
-  transform-origin: center;
-  transform:
-    translate(calc(var(--px, 0) * var(--space-4) * max(0, 1 - var(--e))), calc(var(--py, 0) * var(--space-3) * max(0, 1 - var(--e))))
-    translate(calc(var(--dx) * (1 - var(--e))), calc(var(--dy) * (1 - var(--e))))
-    rotate(calc(var(--rot) * (1 - var(--e))))
-    scale(calc(1 + (var(--scale) - 1) * (1 - var(--e))));
-  will-change: transform;
-}
-.moving .lines { opacity: calc(.35 + .65 * var(--d)); }
-.moving .fills, .moving .details { opacity: var(--f); }
-.ghost { opacity: calc(.75 * (1 - var(--f))); }
-
-/* Lock: a brief brass flash on the outline, plus the part's dimension callout. */
-.part[data-flash] .line { animation: lock-flash 450ms ease-out; }
-.part[data-flash] .callout, .calloutLabel[data-flash] { animation: callout 1.4s ease both; }
-@keyframes lock-flash { from { stroke: var(--brass-hover); } }
-@keyframes callout { 0% { opacity: 0; } 15%, 70% { opacity: 1; } 100% { opacity: 0; } }
-
-/* Finale: one brass sweep, then a faint idle shimmer while the hero is on screen. */
-.bikeFrame[data-complete] .sweep { animation: sweep 1.3s cubic-bezier(.45, 0, .25, 1) both; }
-.bikeFrame[data-complete] .sweepSoft { animation-duration: 1.6s; animation-delay: 80ms; }
-.bikeFrame[data-complete] [data-chassis="engine"],
-.bikeFrame[data-complete] [data-game-part="exhaust"] { animation: idle 140ms ease-in-out infinite alternate; }
-.bikeFrame[data-complete] .fills path[fill="url(#am-carbon-light)"] { animation: shimmer 2.8s ease-in-out infinite; }
-.bikeFrame[data-offscreen] * { animation-play-state: paused; }
-@keyframes sweep { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: 1; transform: translateX(1700px); } }
-@keyframes idle { to { translate: 0 .6px; } }
-@keyframes shimmer { 50% { opacity: .45; } }
-
-/* ---- Counter, reset, reward ---- */
-.gameBar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-2) var(--space-4); min-height: var(--tap); }
-.counter { margin: 0; color: var(--text-muted); font: 500 var(--text-label)/var(--leading-body) var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; }
-.counter b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
-.fitNext:focus { position: static; width: auto; height: auto; margin: 0; padding: var(--space-2) var(--space-3); clip: auto; overflow: visible; white-space: nowrap; color: var(--brass); background: transparent; border: var(--rule) solid var(--brass); }
-.reward { animation: reward-in var(--dur-reveal) var(--ease) both; }
-@keyframes reward-in { from { opacity: 0; transform: translateY(var(--space-1)); } }
-
-/* ---- The cue line: browse zone starts here ---- */
-.cueBand { display: flex; align-items: center; justify-content: center; height: var(--cue-h); border-top: var(--rule) solid var(--hairline); }
-.scrollCue { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); margin: 0; color: var(--text-muted); font: 500 var(--text-label)/var(--leading-body) var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; white-space: nowrap; }
-.touchHint { display: none; color: var(--text-muted); letter-spacing: 0; text-transform: none; }
-@media (pointer: coarse) { .touchHint:not(:empty) { display: block; } }
-
-/* ---- Cursor hint (fine pointers only; positioned by assembly-cursor-hint.tsx) ---- */
-.cursorHint {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: var(--z-toast);
-  display: inline-flex;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
-  border: var(--rule) solid var(--hairline-strong);
-  border-radius: var(--radius);
-  background: var(--glass-solid);
-  color: var(--text);
-  font: 500 var(--text-label)/var(--leading-body) var(--font-mono);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--dur-micro) var(--ease);
-}
-.cursorHint[data-zone] { opacity: 1; }
-.cursorArrow { letter-spacing: 0; }
-
+/* Reduced motion: no reveal loop; a still half-and-half split, line art left, carbon right. */
 @media (prefers-reduced-motion: reduce) {
-  .moving { transform: none; will-change: auto; }
-  .bikeSvg { transform: none !important; }
-  .moving .lines, .moving .fills, .moving .details { opacity: 1; }
-  .ghost, .cursorHint, .touchHint { display: none; }
-  .bikeFrame { cursor: auto; touch-action: auto; }
-  .bikeFrame *, .reward { animation: none !important; }
+  .revealCanvas { display: none; }
+  .weaveLayer { visibility: visible; mask-image: linear-gradient(to right, transparent 50%, var(--carbon) 50%); }
 }
 @media (min-width: 600px) {
   .heroCopy h1 { font-size: var(--text-display-md); }
   .description { font-size: var(--text-h3); }
 }
-@media (max-width: 1023px) {
-  .game { grid-template-rows: minmax(0, 1fr); }
-  .gameBar { position: absolute; top: 0; inset-inline: 0; z-index: 1; width: fit-content; max-width: 100%; margin-inline: auto; min-height: 0; padding: 0 var(--space-3); border-radius: var(--radius); background: var(--glass); }
-  .bikeFrame { padding-top: var(--space-8); }
-}
 @media (min-width: 1024px) {
   .hero {
-    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) var(--cue-h);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-rows: minmax(0, 1fr);
+    min-height: calc(100svh - var(--header-clearance));
     align-items: center;
-    column-gap: var(--space-6);
-    /* The bike's column runs on into the right gutter; the copy column keeps its width. */
+    column-gap: var(--space-8);
     margin-right: calc(var(--gutter) * -1);
   }
   .heroCopy h1 { font-size: var(--text-display-lg); }
-  .game { align-self: stretch; }
-  .cueBand { grid-column: 1 / -1; margin-right: var(--gutter); }
+  .bikeFrame { align-self: stretch; min-height: 0; margin-inline: 0; container-type: size; }
+  .bike { width: min(100cqw, 100cqh * 1.667); }
 }
 @media (max-width: 599px) {
   .heroActions { flex-wrap: nowrap; gap: var(--space-6); }
   .heroActions :global(.primary-link) { padding-inline: var(--space-4); }
-  .callout, .calloutLabel, .minorShape { display: none; }
+  .minorShape { display: none; }
 }
 
 /* Glass fitment bar */
@@ -242,5 +145,3 @@
   .fitmentForm button { width: 100%; }
 }
 
-/* Dark halo so light text stays legible when the carbon light passes behind it. */
-.kicker, .heroCopy h1, .description, .partsHeader h2 { text-shadow: var(--text-halo); }

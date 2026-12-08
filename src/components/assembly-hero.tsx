@@ -1,23 +1,21 @@
 import type { ReactNode } from "react";
 import { AssemblyBike } from "@/components/assembly-bike";
-import { AssemblyGame } from "@/components/assembly-game";
-import { AssemblyLight } from "@/components/assembly-light";
-import { AssemblyTilt } from "@/components/assembly-tilt";
+import { CarbonRevealLoader } from "@/components/carbon-reveal-loader";
 import styles from "@/app/rider-home.module.css";
 
 /**
- * Home hero: copy plus a small assembly game. Above the "Scroll to assemble" line the bike takes
- * scroll gestures to fit parts; below it the page scrolls normally (assembly-game.tsx).
+ * Home hero: copy on the left (stacked above on mobile) and the line-art café racer, which turns
+ * to carbon under the pointer (carbon-reveal.tsx). The page scrolls normally everywhere.
  */
 export function AssemblyHero({ children }: { children: ReactNode }) {
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
-      <div className={styles.heroCopy}>{children}</div>
-      <AssemblyGame>
-        <AssemblyBike />
-      </AssemblyGame>
-      <AssemblyLight />
-      <AssemblyTilt />
+      <div className={styles.heroCopy} data-carbon-shade>{children}</div>
+      <div className={styles.bikeFrame} data-carbon-reveal>
+        <AssemblyBike>
+          <CarbonRevealLoader />
+        </AssemblyBike>
+      </div>
     </section>
   );
 }

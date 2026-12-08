@@ -16,7 +16,7 @@ export const PAINT: Record<AssemblyPaint, string> = {
   "tail-light": "rgb(122 29 24 / .9)",
 };
 
-export function AssemblyBikeDefs({ mask }: { mask: React.ReactNode }) {
+export function AssemblyBikeDefs() {
   return (
     <defs>
       <linearGradient id="am-steel" x1="0" y1="0" x2="0" y2="1">
@@ -53,30 +53,10 @@ export function AssemblyBikeDefs({ mask }: { mask: React.ReactNode }) {
         <rect x="3.5" y="7" width="3.5" height="7" fill="#262626" />
         <rect x="7" y="10.5" width="7" height="3.5" fill="#2b2b2b" />
       </pattern>
-      {/* Moves with the pointer (assembly-light.tsx), so the carbon parts catch the same light as the page surface. */}
-      <radialGradient id="am-carbon-light" gradientUnits="userSpaceOnUse" cx="760" cy="220" r="320">
-        <stop offset="0" stopColor="#fff6e0" stopOpacity=".42" />
-        <stop offset=".45" stopColor="#c9a24d" stopOpacity=".12" />
-        <stop offset="1" stopColor="#fff" stopOpacity="0" />
-      </radialGradient>
-      <linearGradient id="am-sweep" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stopColor="#c9a24d" stopOpacity="0" />
-        <stop offset=".42" stopColor="#ddb963" stopOpacity=".5" />
-        <stop offset=".5" stopColor="#fff3d2" stopOpacity=".95" />
-        <stop offset=".58" stopColor="#ddb963" stopOpacity=".5" />
-        <stop offset="1" stopColor="#c9a24d" stopOpacity="0" />
-      </linearGradient>
-      {/* A broad, soft wash that trails the sweep's bright core on the final lock. */}
-      <linearGradient id="am-sweep-soft" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stopColor="#c9a24d" stopOpacity="0" />
-        <stop offset=".5" stopColor="#c9a24d" stopOpacity=".38" />
-        <stop offset="1" stopColor="#c9a24d" stopOpacity="0" />
-      </linearGradient>
       <radialGradient id="am-shadow" cx=".5" cy=".5" r=".5">
         <stop offset="0" stopColor="#000" stopOpacity=".9" />
         <stop offset="1" stopColor="#000" stopOpacity="0" />
       </radialGradient>
-      <mask id="am-bike-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="720">{mask}</mask>
     </defs>
   );
 }
