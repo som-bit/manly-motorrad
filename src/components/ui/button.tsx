@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 /** The one button set. Styling lives in src/styles/components.css (.btn). */
-export const buttonVariants = cva("btn", {
+const buttonVariants = cva("btn", {
   variants: {
     variant: {
       default: "btn-primary",

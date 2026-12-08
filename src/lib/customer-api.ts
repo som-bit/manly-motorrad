@@ -38,7 +38,7 @@ export type CartItem = {
   reason: string | null;
   lineTotalPaise: number | null;
 };
-export type ReviewInput = { rating: number; comment: string };
+type ReviewInput = { rating: number; comment: string };
 type Review = Omit<ReviewInput, "comment"> & {
   id: string; authorName: string | null; comment: string | null; createdAt: string; updatedAt: string;
 };

@@ -175,7 +175,7 @@
 .input, .account-form :is(input, textarea, select), .owner-panel :is(input, textarea, select), .customer-form :is(input, textarea), .product-form select { width: 100%; }
 .field-help, .field-optional { color: var(--text-muted); font-size: var(--text-small); font-weight: 400; line-height: var(--leading-body); }
 .field-error, [data-slot="field-message"] { color: var(--error-text); font-size: var(--text-small); }
-.check-row, .owner-check, .instagram-owner-option { display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap); }
+.check-row, .owner-check { display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap); }
 
 /* Selectable option card (addresses, finishes). */
 .option-card, .checkout-address {
@@ -288,10 +288,6 @@
 .num-label { flex: none; white-space: nowrap; color: var(--text-muted); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 500; letter-spacing: var(--tracking-label); }
 .price, .storefront-price { color: var(--text); font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
 .muted { color: var(--text-muted); }
-
-/* ---------- Icons (lucide, two sizes) ---------- */
-.icon-sm { width: var(--icon-sm); height: var(--icon-sm); flex: none; }
-.icon-md { width: var(--icon-md); height: var(--icon-md); flex: none; }
 
 /* ---------- Loading ---------- */
 .carbon-skeleton { border-radius: var(--radius); background: var(--field); }

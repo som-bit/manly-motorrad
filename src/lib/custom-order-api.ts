@@ -9,20 +9,20 @@ import { isAcceptedRazorpayKey } from "@/lib/razorpay-mode";
 export const customOrdersPath = "/api/users/me/custom-orders";
 export const customOrderHref = (orderId: string) => "/custom-orders/" + orderId;
 
-export const customOrderStatuses = [
+const customOrderStatuses = [
   "awaiting_advance", "accepted", "in_production", "quality_check", "ready_for_dispatch", "shipped", "delivered", "canceled",
 ] as const;
-export const paymentStageStatuses = ["not_required", "unpaid", "processing", "paid"] as const;
-export const paymentStages = ["advance", "balance"] as const;
+const paymentStageStatuses = ["not_required", "unpaid", "processing", "paid"] as const;
+const paymentStages = ["advance", "balance"] as const;
 export type CustomOrderStatus = typeof customOrderStatuses[number];
 export type PaymentStageStatus = typeof paymentStageStatuses[number];
 export type PaymentStage = typeof paymentStages[number];
 
-export type CustomOrderPayment = { amountPaise: number; status: PaymentStageStatus; paidAt: string | null };
-export type DeliveryAddress = Record<
+type CustomOrderPayment = { amountPaise: number; status: PaymentStageStatus; paidAt: string | null };
+type DeliveryAddress = Record<
   "fullName" | "phone" | "line1" | "line2" | "locality" | "landmark" | "city" | "state" | "pincode" | "country", string | null
 >;
-export type Shipment = { carrier: string | null; trackingNumber: string | null; shippedAt: string | null; deliveredAt: string | null };
+type Shipment = { carrier: string | null; trackingNumber: string | null; shippedAt: string | null; deliveredAt: string | null };
 export type CustomOrder = {
   id: string; enquiryId: string; quoteId: string; status: CustomOrderStatus; bike: Bike; part: string; finish: Finish;
   finishNote: string | null; specs: string; pricePaise: number; leadTime: LeadTime; paymentTerms: string | null;

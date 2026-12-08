@@ -7,28 +7,9 @@ export const indianMobilePattern = "(?:\\+91)?[6-9][0-9]{9}";
 export const indianMobileHelp = "Enter a 10-digit mobile number starting with 6–9, with or without +91.";
 export const pincodePattern = "[1-9][0-9]{5}";
 
-export function instagramPostUrl(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  // Check the original path before URL parsing can normalize unsupported input.
-  const post = /^https:\/\/(?:www\.)?instagram\.com(\/[^?#]*)(?:[?#].*)?$/i.exec(value);
-  if (!post || /[\s\\\p{Cc}]/u.test(value) || !/^\/(?:p|reel)\/[A-Za-z0-9_-]+\/?$/.test(post[1])) return null;
-  try {
-    return new URL(value).href;
-  } catch {
-    return null;
-  }
-}
-
-export function instagramPermalink(value: unknown): string | null {
-  const source = instagramPostUrl(value);
-  if (!source) return null;
-  const pathname = new URL(source).pathname.replace(/\/$/, "");
-  return "https://www.instagram.com" + pathname + "/";
-}
-
-export const enquiryPhotoTypes = ["image/jpeg", "image/png", "image/webp"] as const;
+const enquiryPhotoTypes = ["image/jpeg", "image/png", "image/webp"] as const;
 export const maxEnquiryPhotos = 5;
-export const maxEnquiryPhotoBytes = 4 * 1024 * 1024;
+const maxEnquiryPhotoBytes = 4 * 1024 * 1024;
 // The backend caps each multipart text field at 4096 bytes, which multi-byte notes can reach before 2000 characters.
 const maxFieldBytes = 4096;
 

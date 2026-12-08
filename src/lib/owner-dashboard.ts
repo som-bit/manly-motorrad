@@ -4,7 +4,6 @@ import { ownerDashboardPath, parseDashboard, type OwnerDashboard } from "@/lib/o
 import { REQUEST_ID_HEADER } from "@/lib/request-id";
 import { startRequestTrace } from "@/lib/request-trace";
 
-export type { OwnerDashboard } from "@/lib/owner-api";
 
 type DashboardResult =
   | { status: "ready"; data: OwnerDashboard }

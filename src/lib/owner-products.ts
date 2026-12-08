@@ -8,13 +8,13 @@ import { isOrderId } from "@/lib/storefront-validation";
 export const availabilityOptions = ["in_stock", "out_of_stock", "made_to_order", "coming_soon"] as const;
 export const weaveOptions = ["twill_2x2", "plain_1x1", "forged", "unidirectional", "other"] as const;
 export const finishOptions = ["gloss", "matte", "satin", "other"] as const;
-export const publicationStates = ["draft", "published", "unpublished", "archived"] as const;
+const publicationStates = ["draft", "published", "unpublished", "archived"] as const;
 export const maxProductPhotos = 10;
-export const maxPhotoBytes = 4 * 1024 * 1024;
-export const photoTypes = ["image/jpeg", "image/png", "image/webp"];
+const maxPhotoBytes = 4 * 1024 * 1024;
+const photoTypes = ["image/jpeg", "image/png", "image/webp"];
 
-export type FitmentEntry = { modelName: string; years: number[] | null; variant: string | null };
-export type OwnerPhoto = { id: string; url: string; alt: string };
+type FitmentEntry = { modelName: string; years: number[] | null; variant: string | null };
+type OwnerPhoto = { id: string; url: string; alt: string };
 export type OwnerProduct = {
   id: string;
   slug: string | null;
@@ -75,7 +75,7 @@ function yearList(value: unknown) {
   return value.map(count);
 }
 
-export function parseOwnerProduct(value: unknown): OwnerProduct {
+function parseOwnerProduct(value: unknown): OwnerProduct {
   const item = record(value);
   const id = item.id;
   if (!isOrderId(id)) throw new Error("Invalid product id");

@@ -15,7 +15,7 @@ export function statusLabel(state: OwnerProduct["state"]) {
 }
 
 /** Maps a backend error path to the input it belongs to; null means show it in the step's alert. */
-export function inputFor(field: string): string | null {
+function inputFor(field: string): string | null {
   const direct: Record<string, string> = {
     name: "name", category: "category", description: "description", availability: "availability",
     leadTime: "minDays", "leadTime.minDays": "minDays", "leadTime.maxDays": "maxDays",

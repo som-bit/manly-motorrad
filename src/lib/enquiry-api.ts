@@ -5,10 +5,10 @@ import { isOrderId } from "@/lib/storefront-validation";
 
 export const enquiriesPath = "/api/users/me/enquiries";
 export const enquiryHref = (id: string) => "/enquiries/" + id;
-export const enquiryPhotoSrc = (enquiryId: string, photoId: string) => `/api/enquiries/${enquiryId}/photos/${photoId}`;
+const enquiryPhotoSrc = (enquiryId: string, photoId: string) => `/api/enquiries/${enquiryId}/photos/${photoId}`;
 
-export const enquiryStatuses = ["submitted", "quoted", "accepted", "declined", "expired", "withdrawn", "closed"] as const;
-export const quoteStatuses = ["sent", "superseded", "accepted", "declined", "expired", "canceled"] as const;
+const enquiryStatuses = ["submitted", "quoted", "accepted", "declined", "expired", "withdrawn", "closed"] as const;
+const quoteStatuses = ["sent", "superseded", "accepted", "declined", "expired", "canceled"] as const;
 export const finishes = ["gloss_twill", "matte_twill", "forged_gloss", "forged_matte", "other"] as const;
 export type EnquiryStatus = typeof enquiryStatuses[number];
 export type QuoteStatus = typeof quoteStatuses[number];
@@ -121,7 +121,7 @@ export function parseEnquiries(value: unknown) {
   return list(object(value).enquiries, parseEnquiryValue, 50);
 }
 
-export const quoteConflictMessages: Record<string, string> = {
+const quoteConflictMessages: Record<string, string> = {
   quote_superseded: "A newer quote replaced this one. Review the latest quote.",
   quote_expired: "This quote has expired. The workshop can send a new one.",
   quote_declined: "This quote was already declined.",

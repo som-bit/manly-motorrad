@@ -30,7 +30,7 @@ function paymentError(error: unknown, fallback: string) {
 }
 
 // The stage the customer can pay now: the advance first, then the balance as soon as the advance is paid.
-export function payableStage(order: CustomOrder): PaymentStage | null {
+function payableStage(order: CustomOrder): PaymentStage | null {
   if (order.status === "canceled") return null;
   if (order.payments.advance.status !== "paid") return "advance";
   return order.payments.balance.status === "not_required" || order.payments.balance.status === "paid" ? null : "balance";

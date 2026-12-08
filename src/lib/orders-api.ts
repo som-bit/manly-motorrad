@@ -9,12 +9,12 @@ export const orderStatusHref = (id: string) => orderHref(id) + "?check=payment";
 
 export const fulfillmentStatuses = ["unfulfilled", "packed", "shipped", "delivered"] as const;
 export type FulfillmentStatus = typeof fulfillmentStatuses[number];
-export type Fulfillment = {
+type Fulfillment = {
   status: FulfillmentStatus; carrier: string | null; trackingNumber: string | null; updatedAt: string | null;
 };
 export type CustomerOrder = OrderSummary & { fulfillment?: Fulfillment };
 
-export function parseFulfillment(value: unknown): Fulfillment {
+function parseFulfillment(value: unknown): Fulfillment {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid fulfillment");
   const { status, carrier, trackingNumber, updatedAt } = value as Record<string, unknown>;
   const state = fulfillmentStatuses.find((entry) => entry === status);
@@ -38,7 +38,7 @@ export type RazorpayVerification = {
   razorpayOrderId: string; razorpayPaymentId: string; razorpaySignature: string;
 };
 
-export function parseCheckoutPayment(data: unknown): { order: CustomerOrder; razorpay: RazorpayCheckout } {
+function parseCheckoutPayment(data: unknown): { order: CustomerOrder; razorpay: RazorpayCheckout } {
   const order = parseCustomerOrder(data);
   const razorpay = (data as { razorpay?: unknown }).razorpay;
   if (!razorpay || typeof razorpay !== "object" || Array.isArray(razorpay)) throw new Error("Invalid payment details");

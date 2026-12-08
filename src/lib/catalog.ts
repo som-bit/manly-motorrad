@@ -17,9 +17,6 @@ export type CatalogProduct = {
   fitment?: { status: string; entries: { model: string; modelName: string; years: number[] | null; variant: string | null }[]; notes: string | null };
   specs?: ProductSpecs | null;
   installationNotes?: string | null;
-  instagramUrl?: string | null;
-  instagramCredit?: string | null;
-  instagramEmbedEnabled?: boolean;
 };
 
 export type CatalogQuery = { model?: string; category?: string; page?: number };

@@ -108,7 +108,7 @@ function texture(gl: WebGLRenderingContext) {
 }
 
 /** The bike's painted shapes, white on transparent: the only place carbon may show. */
-export function rasterizeSilhouette(width: number, height: number) {
+function rasterizeSilhouette(width: number, height: number) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;

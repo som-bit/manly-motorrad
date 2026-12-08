@@ -2,7 +2,6 @@ import "server-only";
 import { cache } from "react";
 import type { CatalogProduct, CatalogQuery, ProductPhoto, ProductSpecs } from "@/lib/catalog";
 import { REQUEST_ID_HEADER } from "@/lib/request-id";
-import { instagramPostUrl } from "@/lib/storefront-validation";
 import { startRequestTrace } from "@/lib/request-trace";
 
 type Facet = { value: string; name: string; count: number };
@@ -74,9 +73,6 @@ function parseProduct(value: unknown, detail = false): CatalogProduct {
     const fitment = object(item.fitment);
     product.description = nullableString(item.description);
     product.installationNotes = nullableString(item.installationNotes);
-    product.instagramUrl = instagramPostUrl(item.instagramUrl);
-    product.instagramCredit = typeof item.instagramCredit === "string" ? item.instagramCredit.trim() || null : null;
-    product.instagramEmbedEnabled = Boolean(product.instagramUrl && item.instagramEmbedEnabled === true);
     product.fitment = {
       status: string(fitment.status), notes: nullableString(fitment.notes),
       entries: array(fitment.entries).map((value) => {
