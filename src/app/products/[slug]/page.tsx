@@ -7,7 +7,6 @@ import { ProductReviews } from "@/components/product-reviews";
 import { catalogSearch, productPhotos, productPrice, productAvailability, readCatalogQuery, type PageQuery } from "@/lib/catalog";
 import { getProduct } from "@/lib/catalog-client";
 import { CatalogUnavailable } from "@/components/catalog-unavailable";
-import { InstagramSource } from "@/components/instagram-source";
 import { MobileBuyBar } from "@/components/mobile-buy-bar";
 import { ImagePlaceholder } from "@/components/content-placeholder";
 import { ProductSpecs } from "@/components/product-specs";
@@ -85,7 +84,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
           {canAddToCart && <MobileBuyBar price={productPrice(product)} />}
           <ProductActions key={product.slug} slug={product.slug} name={product.name} next={productHref} canAddToCart={canAddToCart} />
           {fitmentDetails}
-          {product.description ? <p className="detail-note">{product.description}</p> : <TextPlaceholder label="Product details" lines={4} />}
+          {product.description ? <p className="detail-note">{product.description}</p> : <TextPlaceholder label="Product details coming soon" lines={4} />}
         </div>
       </div>
       <div className="product-support" data-reveal>
@@ -93,8 +92,6 @@ export default async function ProductPage({ params, searchParams }: Props) {
           <ProductSpecs specs={product.specs} />
           {product.installationNotes && <section className="detail-fitment"><h2>Fitting notes</h2><p className="detail-note">{product.installationNotes}</p></section>}
         </div>
-        {product.instagramUrl && <InstagramSource key={product.instagramUrl} url={product.instagramUrl}
-          credit={product.instagramCredit} embedEnabled={product.instagramEmbedEnabled} />}
         <ProductReviews key={product.slug} slug={product.slug} next={productHref} />
       </div>
     </main>
