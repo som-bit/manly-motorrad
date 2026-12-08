@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { ProductPhoto } from "@/lib/catalog";
-import { ProductPhoto as Photo } from "@/components/product-photo";
+import { ProductPhoto as Photo } from "@/features/product/product-photo";
 import { PhotoCredit } from "@/components/photo-credit";
 
 export function ProductGallery({ photos }: { photos: ProductPhoto[] }) {

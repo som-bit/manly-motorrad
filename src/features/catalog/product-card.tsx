@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { catalogSearch, productPrice, productAvailability, type CatalogProduct, type CatalogQuery } from "@/lib/catalog";
-import { ProductPhoto } from "@/components/product-photo";
+import { ProductPhoto } from "@/features/product/product-photo";
 import { PhotoCredit } from "@/components/photo-credit";
 import { WishlistToggle } from "@/components/wishlist-control";
 import { ImagePlaceholder } from "@/components/content-placeholder";

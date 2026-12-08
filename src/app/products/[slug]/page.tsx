@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ProductGallery } from "@/components/product-gallery";
-import { ProductActions } from "@/components/product-actions";
-import { ProductReviews } from "@/components/product-reviews";
+import { ProductGallery } from "@/features/product/product-gallery";
+import { ProductActions } from "@/features/product/product-actions";
+import { ProductReviews } from "@/features/product/product-reviews";
 import { catalogSearch, productPhotos, productPrice, productAvailability, readCatalogQuery, type PageQuery } from "@/lib/catalog";
 import { getProduct } from "@/lib/api/catalog";
 import { CatalogUnavailable } from "@/features/catalog/catalog-unavailable";
-import { MobileBuyBar } from "@/components/mobile-buy-bar";
+import { MobileBuyBar } from "@/features/product/mobile-buy-bar";
 import { ImagePlaceholder } from "@/components/content-placeholder";
-import { ProductSpecs } from "@/components/product-specs";
+import { ProductSpecs } from "@/features/product/product-specs";
 import { TextPlaceholder } from "@/components/text-placeholder";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<PageQuery> };

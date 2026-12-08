@@ -10,7 +10,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel, FieldMessage } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ProductPhoto } from "@/components/product-photo";
+import { ProductPhoto } from "@/features/product/product-photo";
 import { logBrowserEvent } from "@/lib/api/browser";
 import { cartBlockMessage, cartPath, cartWriteError, formatPaise, guestCartPath, parseCart, parseWishlist, wishlistPath, type CartItem, type ProductSummary } from "@/lib/api/customer";
 
