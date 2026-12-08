@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { AssemblyBikeDefs, PAINT } from "@/features/home/assembly-bike-defs";
 import { CHASSIS, FITTING_ORDER } from "@/lib/assembly";
 import { ASSEMBLY_ART, ASSEMBLY_VIEWBOX, type AssemblyShape } from "@/lib/assembly-art";
-import styles from "@/app/rider-home.module.css";
+import styles from "@/features/home/rider-home.module.css";
 
 const viewBox = `0 0 ${ASSEMBLY_VIEWBOX.width} ${ASSEMBLY_VIEWBOX.height}`;
 const partsById = new Map(ASSEMBLY_ART.map((part) => [part.id, part.shapes]));

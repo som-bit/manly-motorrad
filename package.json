@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint src scripts"
+    "lint": "eslint src scripts",
+    "knip": "npx --yes knip@6",
+    "arch": "eslint src scripts && tsc --noEmit --noUnusedLocals --noUnusedParameters"
   },
   "dependencies": {
     "@radix-ui/react-slot": "1.5.0",

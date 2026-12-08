@@ -1,5 +1,5 @@
 import Link from "next/link";
-import styles from "@/app/rider-home.module.css";
+import styles from "@/features/home/rider-home.module.css";
 
 type Model = { name: string; count: number; href: string };
 

@@ -2,7 +2,7 @@ import Image from "next/image";
 import { ImagePlaceholder } from "@/components/content-placeholder";
 import type { SiteImage } from "@/data/site-content";
 import { cn } from "@/lib/utils";
-import styles from "@/app/rider-home.module.css";
+import styles from "@/features/home/rider-home.module.css";
 
 /**
  * A home-page image frame: the owner's photo, or an "Image here" placeholder in the same box.

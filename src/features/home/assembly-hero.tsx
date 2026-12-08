@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { AssemblyBike } from "@/features/home/assembly-bike";
 import { AssemblyGame } from "@/features/home/assembly-game";
 import { FITTING_ORDER } from "@/lib/assembly";
-import styles from "@/app/rider-home.module.css";
+import styles from "@/features/home/rider-home.module.css";
 
 export function AssemblyHero({ children }: { children: ReactNode }) {
   return (

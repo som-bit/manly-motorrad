@@ -2,7 +2,7 @@ import Link from "next/link";
 import { HomeMedia } from "@/features/home/home-media";
 import { PhotoCredit } from "@/components/photo-credit";
 import type { SiteContent } from "@/data/site-content";
-import styles from "@/app/rider-home.module.css";
+import styles from "@/features/home/rider-home.module.css";
 
 /** "Made to order": workshop photo left, three numbered steps right, then the custom enquiry link. */
 export function HomeMadeToOrder({ content }: { content: SiteContent["madeToOrder"] }) {

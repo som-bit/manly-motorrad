@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { HomeMedia } from "@/features/home/home-media";
 import { productPrice, type CatalogProduct } from "@/lib/catalog";
-import styles from "@/app/rider-home.module.css";
+import styles from "@/features/home/rider-home.module.css";
 
 /**
  * "Shop by part": published products, featured first. The first is large (two thirds), two stack

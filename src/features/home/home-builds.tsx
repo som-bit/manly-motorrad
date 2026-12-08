@@ -1,7 +1,7 @@
 import { HomeMedia } from "@/features/home/home-media";
 import { TextPlaceholder } from "@/components/text-placeholder";
 import type { RecentBuild } from "@/lib/home-content";
-import styles from "@/app/rider-home.module.css";
+import styles from "@/features/home/rider-home.module.css";
 
 /** "Recent builds": the newest product photos the owner uploaded, each captioned with the bike and the part. */
 export function HomeBuilds({ title, builds }: { title: string; builds: RecentBuild[] }) {

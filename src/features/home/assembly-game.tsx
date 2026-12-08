@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
-import styles from "@/app/rider-home.module.css";
+import styles from "@/features/home/rider-home.module.css";
 
 type AssemblyState = { phase: "ready" | "resetting" | "fitting" | "ignition" | "complete"; fitted: number };
 

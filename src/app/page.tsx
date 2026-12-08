@@ -11,7 +11,7 @@ import { StatePanel } from "@/components/storefront-state";
 import { getCatalog, getHomeProducts, getRecentProducts } from "@/lib/api/catalog";
 import { siteContent } from "@/data/site-content";
 import { recentBuilds, supportedModels } from "@/lib/home-content";
-import styles from "./rider-home.module.css";
+import styles from "@/features/home/rider-home.module.css";
 
 export const dynamic = "force-dynamic";
 

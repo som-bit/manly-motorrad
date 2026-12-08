@@ -14,14 +14,14 @@ Items for those states come from reading the code and are marked *(code)*. Scree
 
 ## Fix first: top 10
 
-1. [ ] **The carbon light washes out text.** The moving WebGL highlight sits behind eyebrows, subtitles and headings on every page. At 390px, the catalog subtitle "Browse by motorcycle model…" and the product eyebrow "TANK & TRIM" are close to unreadable. Only the home page has a fix, a `text-shadow` patch (`src/app/rider-home.module.css:251`). Either keep the highlight out of the content column, or put headers on a surface. `src/components/carbon-surface.tsx:44,171-172`, `src/styles/base.css:113`.
+1. [ ] **The carbon light washes out text.** The moving WebGL highlight sits behind eyebrows, subtitles and headings on every page. At 390px, the catalog subtitle "Browse by motorcycle model…" and the product eyebrow "TANK & TRIM" are close to unreadable. Only the home page has a fix, a `text-shadow` patch (`src/features/home/rider-home.module.css:251`). Either keep the highlight out of the content column, or put headers on a surface. `src/components/carbon-surface.tsx:44,171-172`, `src/styles/base.css:113`.
 2. [ ] **The session error has no styling at all.** `.auth-feedback` has no layout rule; the only rule is a width at `src/styles/components.css:122`. The heading, text, button and link stack with zero gap on the raw carbon. At 1440px the button and the link touch. It also bypasses `StatePanel`. This is the screen every signed-out or offline visitor sees on cart, checkout and enquiry. `src/components/auth-session.tsx:139-144`.
 3. [ ] **The footer wordmark reads "MANLYMOTORRAD".** `.site-footer a { display: inline-flex }` turns `.footer-brand` into a flex box, and the space before `<strong>` collapses. `src/styles/layout.css:107` overrides `layout.css:37-38`.
 4. [ ] **Catalog: 7 of 12 cards are empty boxes.** Each is a 260–320px dark gradient with "WORKSHOP SHOWCASE" or "SAMPLE · NO PHOTO" in small caps, so the grid reads as a wall of identical placeholders. Photo-less items need a compact card or should sort last. `src/components/product-card.tsx:23-27`, `src/styles/features.css:27-34,37`.
 5. [ ] **One hover stacks five effects.** Hovering a product card triggers a border change, a bigger shadow, a 2px lift, a 1.03 image zoom and a pointer spotlight. Pick one (the image zoom or the border). `src/styles/components.css:41-48`, `src/styles/features.css:36,53-62`, `src/components/spotlight.tsx`.
 6. [ ] **Sample data contradicts the brand.** The site is for Interceptor, Continental GT and CB350, but the sample products are BMW S 1000 RR and Ducati Panigale V4, and so is the enquiry placeholder. `src/data/products.ts:94-98`, `src/components/enquiry-form.tsx:82`.
 7. [ ] **Every page opens with the same header.** It's a diamond, then an uppercase eyebrow, then a Playfair H1, then a brass gradient underline. On product pages the eyebrow repeats the breadcrumb ("TANK & TRIM" twice). `src/styles/components.css:258-289`, `src/app/products/[slug]/page.tsx:61,64`, and the eyebrows in `catalog/page.tsx:25`, `cart/page.tsx:10`, `checkout/page.tsx:417`, `customer-enquiries.tsx:17`.
-8. [ ] **Uppercase tracked labels are everywhere.** Nav, buttons, field labels, categories, "View part", counters, kickers, results count and pagination are all small caps. There are 11 different letter-spacing values (.08, .12, .14, .16, .2, .24, .28, .3 and .32em, plus `normal` and `0`). Limit caps to two tracking tokens and use sentence case for links and labels. `src/app/rider-home.module.css:30,73,131,139,156,213`, `src/styles/components.css:214,291`, `src/styles/layout.css:43`.
+8. [ ] **Uppercase tracked labels are everywhere.** Nav, buttons, field labels, categories, "View part", counters, kickers, results count and pagination are all small caps. There are 11 different letter-spacing values (.08, .12, .14, .16, .2, .24, .28, .3 and .32em, plus `normal` and `0`). Limit caps to two tracking tokens and use sentence case for links and labels. `src/features/home/rider-home.module.css:30,73,131,139,156,213`, `src/styles/components.css:214,291`, `src/styles/layout.css:43`.
 9. [ ] **The home page has three CTAs to `/catalog` and two headings that say "Browse parts".** The hero has "Browse parts" and "Check fitment", both going to `/catalog`. The section H2 is also "Browse parts", followed by a "View catalog" link and a "Find parts" button. The nav link "Fitment" points at a visually hidden H2. `src/app/page.tsx:38-39,44-45,48`, `src/components/auth-session.tsx:117`.
 10. [ ] **The primary button is a gradient with a glow.** A vertical brass gradient, an 8–40px brass glow shadow and a hover lift on every primary button. A flat brass fill is enough on this background. `src/styles/components.css:100-108,124`. The same pattern repeats in `src/components/workshop-dashboard.module.css:208`.
 
@@ -31,7 +31,7 @@ Items for those states come from reading the code and are marked *(code)*. Scree
 
 - [ ] **Fonts:** within limits. Two families, Inter and Playfair Display (`src/app/layout.tsx:34-35`). The Geist face in the DOM comes from the Next dev overlay only.
 - [ ] **Radii:** consistent. Computed styles show only `2px` (`--radius`), plus `50%` on the availability dots. Three exceptions:
-  - the mobile game bar uses `border-radius: var(--space-4)`, which is 16px and uses a spacing token as a radius (`src/app/rider-home.module.css:176`)
+  - the mobile game bar uses `border-radius: var(--space-4)`, which is 16px and uses a spacing token as a radius (`src/features/home/rider-home.module.css:176`)
   - the scrollbar thumb uses `var(--space-2)` (`src/styles/base.css:29`)
   - `rounded-[var(--radius)]` is redundant with `.carbon-skeleton` (`src/components/ui/skeleton.tsx:10`)
 - [ ] **Raw colours outside tokens**, which breaks the `tokens.css` rule:
@@ -39,7 +39,7 @@ Items for those states come from reading the code and are marked *(code)*. Scree
   - `#101412` and `#050706` in `src/styles/features.css:33`
   - `#161616` and `#060606` three times in `features.css:81,166,207`
   - `#080808` in `features.css:85`
-  - `#07130E` in `src/app/rider-home.module.css:231`
+  - `#07130E` in `src/features/home/rider-home.module.css:231`
   - 14 `rgb()` literals in `rider-home.module.css`
   - `rgb(201 162 77 / .12)` in `src/styles/layout.css:85`
   - `#DDB963` and `#C9A24D` in `src/components/workshop-sales-chart.tsx:25`

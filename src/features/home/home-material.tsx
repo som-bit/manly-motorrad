@@ -1,7 +1,7 @@
 import { HomeMedia } from "@/features/home/home-media";
 import { PhotoCredit } from "@/components/photo-credit";
 import type { SiteContent } from "@/data/site-content";
-import styles from "@/app/rider-home.module.css";
+import styles from "@/features/home/rider-home.module.css";
 
 /** "The material": a full-bleed weave photo with one line of copy, bottom-left. */
 export function HomeMaterial({ content }: { content: SiteContent["material"] }) {
