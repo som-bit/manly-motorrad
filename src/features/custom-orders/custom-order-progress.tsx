@@ -1,4 +1,4 @@
-import { customOrderStatusLabel, workDate } from "@/components/enquiry-status";
+import { customOrderStatusLabel, workDate } from "@/features/custom-orders/enquiry-status";
 import type { CustomOrder, CustomOrderStatus } from "@/lib/api/custom-orders";
 
 const steps: { status: CustomOrderStatus; label: string }[] = [

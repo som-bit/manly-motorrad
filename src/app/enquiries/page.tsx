@@ -1,4 +1,4 @@
-import { CustomerEnquiries } from "@/components/customer-enquiries";
+import { CustomerEnquiries } from "@/features/custom-orders/customer-enquiries";
 import { readMyCustomOrders, readMyEnquiries } from "@/lib/api/customer-server";
 
 export const metadata = { title: "My enquiries | Manly Motorrad" };

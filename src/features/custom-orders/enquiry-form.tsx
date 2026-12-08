@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSession } from "@/components/auth-session";
 import { SignInLink } from "@/components/customer-resource";
-import { EnquiryPhotoPicker } from "@/components/enquiry-photo-picker";
+import { EnquiryPhotoPicker } from "@/features/custom-orders/enquiry-photo-picker";
 import { Button } from "@/components/ui/button";
 import { AuthError } from "@/lib/api/client";
 import { logBrowserEvent } from "@/lib/api/browser";

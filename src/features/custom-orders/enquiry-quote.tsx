@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { formatLeadTime, quoteStatusLabel, WorkStatus, workDate, workDateTime } from "@/components/enquiry-status";
-import { QuoteAccept } from "@/components/quote-accept";
+import { formatLeadTime, quoteStatusLabel, WorkStatus, workDate, workDateTime } from "@/features/custom-orders/enquiry-status";
+import { QuoteAccept } from "@/features/custom-orders/quote-accept";
 import { Button } from "@/components/ui/button";
 import { formatPaise } from "@/lib/api/customer";
 import type { EnquiryQuote as Quote } from "@/lib/api/enquiries";

@@ -1,4 +1,4 @@
-import { EnquiryDetail } from "@/components/enquiry-detail";
+import { EnquiryDetail } from "@/features/custom-orders/enquiry-detail";
 import { readMyCustomOrders, readMyEnquiry } from "@/lib/api/customer-server";
 import { isOrderId } from "@/lib/storefront-validation";
 

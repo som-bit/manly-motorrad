@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { ActionConfirmation, ApiFeedback, useCustomerResource } from "@/components/customer-resource";
-import { WorkCustomer, WorkPage } from "@/components/customer-enquiries";
-import { EnquiryPhotos } from "@/components/enquiry-photos";
-import { EnquiryQuote } from "@/components/enquiry-quote";
-import { enquiryStatusLabel, WorkStatus, workDate } from "@/components/enquiry-status";
+import { WorkCustomer, WorkPage } from "@/features/custom-orders/customer-enquiries";
+import { EnquiryPhotos } from "@/features/custom-orders/enquiry-photos";
+import { EnquiryQuote } from "@/features/custom-orders/enquiry-quote";
+import { enquiryStatusLabel, WorkStatus, workDate } from "@/features/custom-orders/enquiry-status";
 import { LoadingRows, StatePanel } from "@/components/storefront-state";
 import { Button } from "@/components/ui/button";
 import { AuthError } from "@/lib/api/client";

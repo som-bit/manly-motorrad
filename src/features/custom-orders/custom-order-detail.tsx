@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ActionConfirmation, ApiFeedback, useCustomerResource } from "@/components/customer-resource";
-import { WorkCustomer, WorkPage } from "@/components/customer-enquiries";
-import { CustomOrderPayment } from "@/components/custom-order-payment";
-import { CustomOrderProgress } from "@/components/custom-order-progress";
-import { QuoteAmounts } from "@/components/enquiry-quote";
-import { customOrderStatusLabel, formatLeadTime, WorkStatus } from "@/components/enquiry-status";
+import { WorkCustomer, WorkPage } from "@/features/custom-orders/customer-enquiries";
+import { CustomOrderPayment } from "@/features/custom-orders/custom-order-payment";
+import { CustomOrderProgress } from "@/features/custom-orders/custom-order-progress";
+import { QuoteAmounts } from "@/features/custom-orders/enquiry-quote";
+import { customOrderStatusLabel, formatLeadTime, WorkStatus } from "@/features/custom-orders/enquiry-status";
 import { LoadingRows, StatePanel } from "@/components/storefront-state";
 import { Button } from "@/components/ui/button";
 import { customOrderHref, customOrdersPath, parseCustomOrder, type CustomOrder } from "@/lib/api/custom-orders";

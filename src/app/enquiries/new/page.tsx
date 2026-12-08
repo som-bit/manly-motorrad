@@ -1,5 +1,5 @@
-import { WorkCustomer, WorkPage } from "@/components/customer-enquiries";
-import { EnquiryForm } from "@/components/enquiry-form";
+import { WorkCustomer, WorkPage } from "@/features/custom-orders/customer-enquiries";
+import { EnquiryForm } from "@/features/custom-orders/enquiry-form";
 
 export const metadata = { title: "New enquiry | Manly Motorrad" };
 

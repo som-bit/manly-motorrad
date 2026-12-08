@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSession } from "@/components/auth-session";
 import { ApiFeedback } from "@/components/customer-resource";
-import { paymentStatusLabel, WorkStatus, workDateTime } from "@/components/enquiry-status";
+import { paymentStatusLabel, WorkStatus, workDateTime } from "@/features/custom-orders/enquiry-status";
 import { RazorpayPayment } from "@/features/checkout/razorpay-payment";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";

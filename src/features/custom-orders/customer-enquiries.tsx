@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ApiFeedback, CustomerOnly, useCustomerResource } from "@/components/customer-resource";
-import { customOrderStatusLabel, enquiryStatusLabel, WorkStatus, workDate } from "@/components/enquiry-status";
+import { customOrderStatusLabel, enquiryStatusLabel, WorkStatus, workDate } from "@/features/custom-orders/enquiry-status";
 import { LoadingRows, StatePanel } from "@/components/storefront-state";
 import { Button } from "@/components/ui/button";
 import { formatPaise } from "@/lib/api/customer";
