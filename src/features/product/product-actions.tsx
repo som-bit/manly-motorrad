@@ -9,7 +9,7 @@ import { cartBlockMessage, cartPath, cartWriteError, guestCartPath, parseCart } 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert } from "@/components/ui/alert";
-import { WishlistControls, WishlistToggle } from "@/components/wishlist-control";
+import { WishlistControls, WishlistToggle } from "@/features/cart/wishlist-control";
 
 export function ProductActions({ slug, name, next, canAddToCart }: {
   slug: string; name: string; next: string; canAddToCart: boolean;

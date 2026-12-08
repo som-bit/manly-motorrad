@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SavedProducts } from "@/components/saved-products";
+import { SavedProducts } from "@/features/cart/saved-products";
 
 export const metadata = { title: "Cart | Manly Motorrad" };
 

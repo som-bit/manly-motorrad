@@ -2,7 +2,7 @@ import Link from "next/link";
 import { catalogSearch, productPrice, productAvailability, type CatalogProduct, type CatalogQuery } from "@/lib/catalog";
 import { ProductPhoto } from "@/features/product/product-photo";
 import { PhotoCredit } from "@/components/photo-credit";
-import { WishlistToggle } from "@/components/wishlist-control";
+import { WishlistToggle } from "@/features/cart/wishlist-control";
 import { ImagePlaceholder } from "@/components/content-placeholder";
 
 // The desktop grid shows three cards in its first row; any of them can be the page's LCP image.

@@ -8,7 +8,7 @@ import { StatePanel } from "@/components/storefront-state";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { NativeSelect } from "@/components/ui/native-select";
-import { WishlistControls } from "@/components/wishlist-control";
+import { WishlistControls } from "@/features/cart/wishlist-control";
 import { catalogSearch, readCatalogQuery, type CatalogQuery, type PageQuery } from "@/lib/catalog";
 import { getCatalog, type CatalogListing } from "@/lib/api/catalog";
 
