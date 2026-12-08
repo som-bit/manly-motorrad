@@ -17,7 +17,12 @@ export function SiteFooter() {
     <footer className="site-footer">
       <Link className="footer-brand" href="/">Manly <strong>Motorrad</strong></Link>
       <div className="footer-meta">
-        <p className="footer-tagline">Carbon fibre parts for classic motorcycles. Made in [WORKSHOP CITY], India.</p>
+        <p className="footer-tagline">Carbon fibre parts for classic motorcycles.</p>
+        <address className="footer-details">
+          <span>GSTIN [GSTIN]</span>
+          <span>[WORKSHOP CITY], India</span>
+          <span>[CONTACT EMAIL]</span>
+        </address>
         <nav className="footer-links" aria-label="Footer navigation">
           <Link href="/catalog">{process.env.CATALOG_MODE === "api" ? "Parts catalog" : "Catalog preview"}</Link>
         </nav>

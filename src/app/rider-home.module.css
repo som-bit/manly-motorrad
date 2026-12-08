@@ -98,50 +98,101 @@
   .minorShape { display: none; }
 }
 
-/* Glass fitment bar */
-.fitment { position: relative; max-width: 1040px; padding: var(--space-6) var(--space-8); }
-.fitmentForm { display: flex; align-items: flex-end; gap: var(--space-8); }
-.fitmentForm label {
+
+/* ---------- Below the hero: editorial sections, one reveal style ---------- */
+/* Image frames (home-media.tsx). The clip-path reveal is the page's only scroll animation; text never
+   animates. clip-reveal.tsx sets data-clip-reveal="pending" on frames below the fold, then "open". */
+.media { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--placeholder); }
+.mediaImage { object-fit: cover; }
+.media > .mediaImage:not(img) { position: absolute; inset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .media[data-clip-reveal="pending"] { clip-path: inset(var(--clip-reveal-inset)); }
+  .media[data-clip-reveal="open"] { clip-path: inset(0); transition: clip-path var(--dur-clip-reveal) var(--ease-clip-reveal); }
+}
+.credit { color: var(--text-muted); font: 400 var(--text-label)/var(--leading-body) var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+a.credit { display: inline-flex; align-items: center; min-height: var(--tap); }
+a.credit:hover { color: var(--brass); }
+
+.section { padding-block: var(--section-gap) 0; }
+.sectionTitle { margin-bottom: var(--space-8); font-size: var(--text-display-sm); line-height: var(--leading-display); }
+
+/* 1. The material: full-bleed; one line over the photo, bottom-left. */
+.material { position: relative; width: 100vw; margin: var(--section-gap) calc(50% - 50vw) 0; }
+.materialMedia { height: clamp(420px, 72svh, 760px); border-radius: var(--radius-none); }
+.materialCopy {
+  position: absolute;
+  inset: auto auto 0 0;
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--measure);
+  padding: var(--space-8) max(var(--gutter), env(safe-area-inset-left));
+  text-shadow: var(--text-halo);
+}
+.materialLine { font: 700 var(--text-display-sm)/var(--leading-display) var(--font-sans); font-stretch: var(--wdth-condensed); letter-spacing: var(--tracking-display); text-wrap: balance; }
+
+/* 2. Shop by part: the lead tile takes two thirds; three smaller tiles stack beside it. */
+.partGrid { display: grid; gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
+.partLead, .partSmall { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.partLink { display: grid; gap: var(--space-3); color: var(--text); }
+.partLead .partMedia { aspect-ratio: 4 / 3; }
+.partSmall .partLink { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; gap: var(--space-4); }
+.partSmall .partMedia { aspect-ratio: 4 / 3; }
+.partText { display: grid; gap: var(--space-1); }
+.partLabel { font: 500 var(--text-label)/var(--leading-body) var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; transition: color var(--dur-micro) var(--ease); }
+.partNote { color: var(--text-muted); font-size: var(--text-small); }
+.partLink:hover .partLabel { color: var(--brass); }
+@media (min-width: 900px) {
+  .partGrid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: repeat(3, auto); }
+  .partLead { grid-row: 1 / span 3; }
+  .partLead .partLink { flex: 1; grid-template-rows: minmax(0, 1fr) auto; }
+  .partLead .partMedia { aspect-ratio: auto; min-height: 100%; }
+  .partSmall .partLink { grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-3); }
+  .partSmall .partMedia { aspect-ratio: 2 / 1; }
+}
+
+/* 3. Fits your bike: a plain list of text links, two columns on wide screens. */
+.bikeList { display: grid; margin: 0; padding: 0; list-style: none; border-top: var(--rule) solid var(--hairline); }
+.bikeList li { border-bottom: var(--rule) solid var(--hairline); }
+.bikeLink {
   display: flex;
-  flex-direction: column;
-  flex: 1;
-  gap: var(--space-2);
-  min-width: 0;
-  color: var(--text-muted);
-  font: 500 var(--text-label)/var(--leading-body) var(--font-mono);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-.fitmentForm select {
-  height: auto;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-4);
   min-height: var(--tap);
-  padding: var(--space-2) var(--space-8) var(--space-2) 0;
-  border: 0;
-  border-bottom: var(--rule) solid var(--hairline-strong);
-  border-radius: var(--radius-none);
-  background: transparent;
+  padding-block: var(--space-4);
   color: var(--text);
-  font: 600 var(--text-body) var(--font-sans);
-  letter-spacing: normal;
-  text-transform: none;
+  font-size: var(--text-h3);
+  font-weight: 600;
+  transition: color var(--dur-micro) var(--ease);
 }
-.fitmentForm select:hover { border-bottom-color: var(--brass); }
-.fitmentForm select option { background: var(--panel); color: var(--text); }
-.fitment > a { display: inline-flex; align-items: center; min-height: var(--tap); }
-
-/* Browse parts */
-.parts { padding-block: var(--space-6) var(--section-gap); }
-.parts .fitment { margin-bottom: var(--space-12); }
-.partsHeader { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-6); margin-bottom: var(--space-12); }
-.partsHeader h2 { margin-top: var(--space-3); }
-.home .editorialGrid { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); align-items: start; }
-@media (min-width: 901px) {
-  .home .editorialGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .editorialGrid > :nth-child(2) { margin-top: var(--space-12); }
-  .editorialGrid > :nth-child(3) { margin-top: var(--space-24); }
-}
-@media (max-width: 900px) {
-  .fitmentForm { flex-direction: column; align-items: stretch; gap: var(--space-6); }
-  .fitmentForm button { width: 100%; }
+.bikeLink:hover { color: var(--brass); }
+.bikeCount { flex: none; color: var(--text-muted); font: 400 var(--text-label)/var(--leading-body) var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+@media (min-width: 900px) {
+  .bikeList { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-12); }
 }
 
+/* 4. Made to order: workshop photo left (wider), steps right. */
+.madeToOrder { display: grid; gap: var(--space-8); }
+.workshopMedia { aspect-ratio: 4 / 5; }
+.madeCopy { display: flex; flex-direction: column; align-items: flex-start; }
+.steps { display: grid; gap: var(--space-8); margin: 0 0 var(--space-8); padding: 0; list-style: none; }
+.steps li { display: grid; grid-template-columns: var(--space-12) minmax(0, 1fr); column-gap: var(--space-4); row-gap: var(--space-1); max-width: var(--measure); }
+.stepNumber { grid-row: 1 / span 2; color: var(--brass); font: 500 var(--text-label)/var(--leading-heading) var(--font-mono); letter-spacing: var(--tracking-label); padding-top: var(--space-1); }
+.steps p { color: var(--text-muted); line-height: var(--leading-body); }
+@media (min-width: 900px) {
+  .madeToOrder { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--space-16); align-items: center; }
+}
+
+/* 5. Recent builds: three install photos; the middle one sits lower to break the row. */
+.builds { display: grid; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.build { display: grid; gap: var(--space-3); margin: 0; }
+.buildMedia { aspect-ratio: 4 / 5; }
+.build figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); }
+.buildBike { font-weight: 600; }
+.buildPart { color: var(--text-muted); font: 400 var(--text-label)/var(--leading-body) var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.build figcaption .credit { flex-basis: 100%; }
+.lastSection { padding-bottom: var(--section-gap); }
+@media (min-width: 900px) {
+  .builds { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+  .builds > :nth-child(2) { margin-top: var(--space-16); }
+}

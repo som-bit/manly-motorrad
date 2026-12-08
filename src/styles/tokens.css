@@ -28,6 +28,7 @@
   --glass-solid: color-mix(in srgb, var(--carbon) 94%, transparent);
   --inset: color-mix(in srgb, var(--carbon) 40%, transparent);
   --tint: color-mix(in srgb, var(--bone) 4%, transparent);
+  --placeholder: color-mix(in srgb, var(--bone) 10%, var(--graphite)); /* Grey stand-in for photos not yet taken. */
   --shade: color-mix(in srgb, var(--carbon) 65%, transparent);
   --error-surface: color-mix(in srgb, var(--signal-red) 14%, var(--carbon));
   --error-border: var(--signal-red);
@@ -106,6 +107,10 @@
   --dur-micro: 150ms;
   --dur-ui: 250ms;
   --dur-reveal: 500ms;
+  /* Home image reveal: frames open from an inset clip to full size, once. */
+  --dur-clip-reveal: 900ms;
+  --ease-clip-reveal: cubic-bezier(.2, .7, .1, 1);
+  --clip-reveal-inset: 12%;
   --lift: translateY(-2px);
 
   /* ---------- Layers ---------- */
@@ -117,7 +122,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-micro: 0ms; --dur-ui: 0ms; --dur-reveal: 0ms; --lift: none; }
+  :root { --dur-micro: 0ms; --dur-ui: 0ms; --dur-reveal: 0ms; --dur-clip-reveal: 0ms; --lift: none; }
 }
 
 @media (prefers-contrast: more) {

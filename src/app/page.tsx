@@ -1,13 +1,15 @@
 import Link from "next/link";
-import { CatalogFilterForm } from "@/components/catalog-filters";
 import { AssemblyHero } from "@/components/assembly-hero";
 import { CatalogUnavailable } from "@/components/catalog-unavailable";
-import { ProductCard } from "@/components/product-card";
-import { CatalogNotice } from "@/components/site-chrome";
+import { ClipReveal } from "@/components/clip-reveal";
+import { HomeBuilds } from "@/components/home-builds";
+import { HomeFitment } from "@/components/home-fitment";
+import { HomeMadeToOrder } from "@/components/home-made-to-order";
+import { HomeMaterial } from "@/components/home-material";
+import { HomeParts } from "@/components/home-parts";
 import { StatePanel } from "@/components/storefront-state";
-import { WishlistControls } from "@/components/wishlist-control";
-import { NativeSelect } from "@/components/ui/native-select";
 import { getCatalog } from "@/lib/catalog-client";
+import { partTiles, supportedModels } from "@/lib/home-content";
 import styles from "./rider-home.module.css";
 
 export const dynamic = "force-dynamic";
@@ -15,18 +17,7 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   const result = await getCatalog();
   const catalog = result.status === "ok" ? result.data : undefined;
-  const products = catalog?.products.filter((product) => !product.isSample && !product.reference) ?? [];
-  const previewModels = new Set(products.flatMap((product) => product.models));
-  const previewCategories = new Set(products.map((product) => product.category));
-  const models = catalog?.filters.models.filter(({ count, value }) => count > 0 && (catalog?.mode === "api" || previewModels.has(value))) ?? [];
-  const categories = catalog?.filters.categories.filter(({ count, value }) => count > 0 && (catalog?.mode === "api" || previewCategories.has(value))) ?? [];
-  const cards = (
-    <div className={`product-grid ${styles.editorialGrid}`} data-reveal="stagger">
-      {products.slice(0, 3).map((product, index) => (
-        <ProductCard key={product.id} product={product} index={index} next="/" prioritizePhoto={false} editorial />
-      ))}
-    </div>
-  );
+  const models = catalog ? supportedModels(catalog.filters.models) : [];
 
   return (
     <main id="main-content" className={styles.home} tabIndex={-1}>
@@ -39,32 +30,17 @@ export default async function Home() {
           <Link href="#fitment-title" className={`brass-link ${styles.heroLink}`}>Check fitment</Link>
         </div>
       </AssemblyHero>
-      <section className={styles.parts} aria-labelledby="home-parts-title">
-        <header className={styles.partsHeader} data-reveal data-carbon-shade>
-          <div><p className={styles.kicker}>Custom finishes · Twill or forged · Gloss or matte</p><h2 id="home-parts-title">Off the bench</h2></div>
-          {products.length > 0 && <Link href="/catalog" className={`brass-link ${styles.heroLink}`}>See all parts <span aria-hidden="true">→</span></Link>}
-        </header>
-        <div className={`glass ${styles.fitment}`} role="search" aria-labelledby="fitment-title">
-          <h2 id="fitment-title" className="sr-only">{models.length ? "Shop by motorcycle" : "Find parts"}</h2>
-          {models.length || categories.length ? <CatalogFilterForm className={styles.fitmentForm}>
-            {models.length > 0 && <label>Motorcycle
-              <NativeSelect name="model" defaultValue=""><option value="">All motorcycles</option>
-                {models.map(({ value, name }) => <option value={value} key={value}>{name}</option>)}
-              </NativeSelect>
-            </label>}
-            {categories.length > 0 && <label>Part
-              <NativeSelect name="category" defaultValue=""><option value="">All carbon parts</option>
-                {categories.map(({ value, name }) => <option value={value} key={value}>{name}</option>)}
-              </NativeSelect>
-            </label>}
-            <button className="primary-link" type="submit">Check fitment</button>
-          </CatalogFilterForm> : <Link href="/catalog" className="brass-link">See all parts</Link>}
-        </div>
-        {products.length > 0 && (catalog?.mode === "api" ? <WishlistControls next="/">{cards}</WishlistControls> : cards)}
-        {products.length > 0 && catalog && <CatalogNotice preview={catalog.mode === "preview"} />}
-        {catalog && !products.length && <StatePanel headingLevel={3} title="Nothing listed yet." description="The workshop is between batches. Check back soon, or ask us to make the part you need." />}
+      <HomeMaterial />
+      <HomeParts tiles={partTiles(catalog?.filters.categories ?? [])} />
+      <section className={styles.section} aria-labelledby="fitment-title">
+        <h2 id="fitment-title" className={styles.sectionTitle}>Fits your bike</h2>
+        {models.length > 0 && <HomeFitment models={models} />}
+        {catalog && !models.length && <StatePanel headingLevel={3} title="No bikes listed yet." description="The workshop is between batches. Tell us your bike and we’ll say whether we can make for it." actions={<Link href="/enquiries/new" className="brass-link">Ask about your bike</Link>} />}
         {!catalog && <CatalogUnavailable requestId={result.status === "unavailable" ? result.requestId : undefined} headingLevel={3} />}
       </section>
+      <HomeMadeToOrder />
+      <HomeBuilds />
+      <ClipReveal />
     </main>
   );
 }

@@ -105,6 +105,7 @@
 }
 .footer-brand { font-size: var(--text-body); }
 .footer-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-6); }
+.footer-details { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); font: 400 var(--text-label)/var(--leading-body) var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 0 var(--space-6); }
 .footer-links a, .site-footer a:not(.footer-brand) { display: inline-flex; align-items: center; min-height: var(--tap); }
 .site-footer a:hover { color: var(--brass); }

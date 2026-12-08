@@ -60,7 +60,7 @@ Every value lives in `src/styles/tokens.css`; stylesheets and `tailwind.config.t
 - **Spacing:** 4/8/12/16/24/32/48/64/96/128 only (`--space-*`). Section padding `--section-gap`: 96–128px desktop, 64px mobile. Fixed sizes that are not spacing (tap target, control heights, thumbnails, icons) use their named tokens.
 - **Radius:** one radius, `--radius` 4px, everywhere; `--radius-none` (0) only for full-bleed images.
 - **No emoji in UI.** Text arrows (← → ↗) are fine with `aria-hidden`.
-- **Motion:** at most 3 signature animations site-wide: the carbon surface, the hero assembly game, scroll reveal. Everything else gets at most a colour or border transition. Current overage is listed in `docs/design-audit.md`; cut it, do not add to it.
+- **Motion:** at most 3 signature animations site-wide: the carbon surface, the hero carbon reveal, scroll reveal. Everything else gets at most a colour or border transition. Current overage is listed in `docs/design-audit.md`; cut it, do not add to it.
 - **Left-align by default.** Centre only with a stated reason (a short label under its own chart bar, a lone centred icon).
 
 ## Security
