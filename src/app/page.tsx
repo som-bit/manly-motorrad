@@ -24,9 +24,9 @@ export default async function Home() {
   return (
     <main id="main-content" className={styles.home} tabIndex={-1}>
       <AssemblyHero>
-        <p className={styles.kicker}>{hero.kicker}</p>
-        <h1 id="hero-title">{hero.headline.lead}<br /><em>{hero.headline.accent}</em> {hero.headline.rest}</h1>
-        <p className={styles.description}>{hero.intro}</p>
+        <p className={styles.kicker} data-carbon-text>{hero.kicker}</p>
+        <h1 id="hero-title" data-carbon-text>{hero.headline.lead}<br /><em>{hero.headline.accent}</em> {hero.headline.rest}</h1>
+        <p className={styles.description} data-carbon-text>{hero.intro}</p>
         <div className={styles.heroActions}>
           <Link href="/catalog" className="primary-link">See all parts</Link>
           <Link href="#fitment-title" className={`brass-link ${styles.heroLink}`}>Check fitment</Link>
@@ -34,13 +34,13 @@ export default async function Home() {
       </AssemblyHero>
       <HomeMaterial content={siteContent.material} />
       <section className={styles.section} aria-labelledby="parts-title">
-        <h2 id="parts-title" className={styles.sectionTitle}>{siteContent.parts.title}</h2>
+        <h2 id="parts-title" className={styles.sectionTitle} data-carbon-text>{siteContent.parts.title}</h2>
         {home.status === "ok" && home.data.length > 0 && <HomeParts title={siteContent.parts.title} products={home.data} />}
         {home.status === "ok" && home.data.length === 0 && <StatePanel headingLevel={3} title="New parts are on the bench." description="Nothing is listed right now. Tell us your bike and the part you want, and we’ll quote for it." actions={<Link href="/enquiries/new" className="brass-link">Ask for a part</Link>} />}
         {home.status !== "ok" && <CatalogUnavailable requestId={home.requestId} headingLevel={3} />}
       </section>
       <section className={styles.section} aria-labelledby="fitment-title">
-        <h2 id="fitment-title" className={styles.sectionTitle}>{siteContent.fitment.title}</h2>
+        <h2 id="fitment-title" className={styles.sectionTitle} data-carbon-text>{siteContent.fitment.title}</h2>
         {models.length > 0 && <HomeFitment models={models} />}
         {catalog && !models.length && <StatePanel headingLevel={3} title="No bikes listed yet." description="The workshop is between batches. Tell us your bike and we’ll say whether we can make for it." actions={<Link href="/enquiries/new" className="brass-link">Ask about your bike</Link>} />}
         {!catalog && <CatalogUnavailable requestId={result.status === "unavailable" ? result.requestId : undefined} headingLevel={3} />}
