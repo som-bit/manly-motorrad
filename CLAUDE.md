@@ -5,7 +5,7 @@
 AGENTS.md (imported above) holds the shared agent rules: execution boundaries, components to reuse, proxy contracts, log safety, and the Next.js 16 warning. This file adds commands, architecture and workflow. Do not repeat AGENTS.md content here.
 
 ## Stack
-Next.js 16 App Router, React 19, TypeScript (strict), Tailwind 3 + `tailwindcss-animate`, Radix Slot + CVA (`src/components/ui/`). Dev: `http://localhost:3015`; API proxied to the Express backend on `127.0.0.1:8004`. Design system: "Carbon Heritage" (see `~/Projects/manly-prompts/design.md`). PR base: `master`.
+Next.js 16 App Router, React 19, TypeScript (strict), Tailwind 3, Radix Slot + CVA (`src/components/ui/`). Dev: `http://localhost:3015`; API proxied to the Express backend on `127.0.0.1:8004`. Design system: "Carbon Heritage" (see `~/Projects/manly-prompts/design.md`). PR base: `master`.
 
 ## Commands
 ```bash
@@ -13,38 +13,51 @@ npm run dev -- -p 3015      # dev server
 npm run lint                # eslint src scripts
 npx eslint src/path/file.tsx   # one file: use while iterating
 npx tsc --noEmit            # type check
+npm run arch                # lint (incl. layer rules) + tsc with no unused locals/params
+npm run knip                # dead files, exports and dependencies (npx, no install)
+node --test scripts/checkout-quote.test.mjs   # checkout quote contract test
 npm run build               # production build: run before saying a feature is done
 ```
-No unit-test runner yet. Verify UI changes in the browser (Playwright MCP) at desktop and 390px mobile widths.
+No unit-test runner beyond the node test above. Verify UI changes in the browser (Playwright MCP) at desktop and 390px mobile widths.
 
-## Architecture (3 layers, one direction)
+## Architecture (layers, one direction)
 ```
-app/ (routes, pages, layouts)  ->  components/ (UI)  ->  lib/ (data + logic)  ->  app/api/ proxy  ->  Express API
+app/ (routes)  ->  features/<domain>/  ->  components/ (shared)  ->  components/ui/
+                         every layer uses lib/ ; lib/api/ -> app/api/ proxy -> Express API
 ```
-- **`src/app/**/page.tsx`, `layout.tsx`**: routing and data loading only. Server Components by default; fetch on the server via `lib/` functions; compose components. No business rules, no raw `fetch` calls inline.
-- **`src/components/`**: presentation and interaction. Props in, events out. Add `"use client"` only to the smallest component that needs state, effects or browser APIs. No direct `fetch`; call a `lib/` function or hook.
-- **`src/lib/`**: the "service" layer. Typed API clients (`*-api.ts`, `catalog.ts`, `auth-*.ts`), strict response parsers, validation (`storefront-validation.ts`), pure helpers. No JSX.
-- **`src/app/api/**/route.ts`**: thin same-origin proxy with allowlists (`lib/api/proxy.ts`). No business logic; the backend owns rules, prices and stock.
+Full write-up: `docs/architecture.md`. ESLint enforces the import directions (`eslint.config.mjs`).
+- **`src/app/**/page.tsx`, `layout.tsx`, `loading.tsx`**: routing and server data loading only. Server Components by default; read through `src/lib/api/`; compose feature components. No business rules, no raw `fetch`.
+- **`src/features/<domain>/`**: UI for one domain (home, catalog, product, cart, checkout, account, custom-orders, owner). Props in, events out. Never imports `app/`. A feature may use another feature's exported component (e.g. `checkout/order-summary`).
+- **`src/components/`**: shared app pieces used by several domains: session (`auth-session`), signed-in resources (`customer-resource`), states (`storefront-state`), placeholders, photo credit, site chrome, carbon surface, reveal. Never imports `features/` or `app/`.
+- **`src/components/ui/`**: primitives (button, field, alert, native-select, skeleton, toast). Import only `ui/` and `lib/`.
+- **`src/lib/api/`**: every API call. Typed clients and strict parsers per domain (`catalog`, `customer`, `orders`, `checkout`, `enquiries`, `custom-orders`, `owner`, `owner-products`, `store-settings`), the browser client (`client.ts`, `browser.ts`), server reads with the session cookie (`server-resource.ts`, `*-server.ts`, `session.ts`) and the proxy helpers (`proxy.ts`). No component or feature calls `fetch` (lint error).
+- **`src/lib/`** (rest): pure helpers, validation (`storefront-validation.ts`), tracing, theme, WebGL/art data. No JSX, no UI imports.
+- **`src/app/api/**/route.ts`**: thin same-origin proxy with allowlists and the write guard `isAllowedWrite` (Origin + `X-Requested-With: manly-storefront`). No business logic; the backend owns rules, prices and stock.
 
-Rule of thumb: if it decides something (price, stock, permission, status), it belongs in the backend; if it shapes or parses data, `lib/`; if it renders, `components/`.
+Rule of thumb: if it decides something (price, stock, permission, status), it belongs in the backend; if it shapes or parses data, `lib/`; if it renders, `features/` (one domain) or `components/` (shared).
+
+**State:** server first. Pages read signed-in data on the server (`lib/api/customer-server.ts`) and pass it as `initial` to `useCustomerResource`, which then owns retry, refresh and writes in the browser. No global client store; session state is `useSession` (`auth-session.tsx`). Forms are plain controlled components with `ApiFeedback`/`fieldError` for server errors.
 
 ## Folder map
 ```
-src/app/                 routes: products/[slug], catalog, cart, checkout, orders, account,
-                         wishlist, login/signup/reset, owner/login, admin/(products|orders)
-src/app/api/             proxies: users/[...path], cart/[[...path]], owner/[...path], catalog, products
-src/components/          feature components (kebab-case .tsx)
-src/components/ui/       primitives: button, field, alert, native-select, skeleton
-src/lib/                 API clients, parsers, auth, tracing, utils (cn)
-src/data/                static/fallback data
-src/app/globals.css      design tokens, carbon surfaces, typography
+src/app/                 routes: products/[slug], catalog, cart, checkout, orders, enquiries,
+                         custom-orders, account, wishlist, login/signup/reset, owner/login,
+                         admin/(products|orders); loading.tsx skeletons; global-error.tsx
+src/app/api/             proxies: users/[...path], cart/[[...path]], owner/[...path], catalog, enquiries
+src/features/<domain>/   domain UI: home, catalog, product, cart, checkout, account, custom-orders, owner
+src/components/          shared components (kebab-case .tsx)
+src/components/ui/       primitives: button, field, alert, native-select, skeleton, toast
+src/lib/api/             API clients, parsers, server reads, proxy helpers
+src/lib/                 helpers, validation, tracing, theme, utils (cn)
+src/data/                site copy and the two static home photos
+src/styles/              tokens.css (every design value), base, layout, components, features, utilities
 ```
-Imports use the `@/` alias (`@/lib/...`, `@/components/...`). Files kebab-case, components PascalCase.
+Imports use the `@/` alias (`@/lib/...`, `@/features/...`, `@/components/...`). Files kebab-case, components PascalCase. Split a file past ~250 lines.
 
 ## Coding rules
 - TypeScript strict: no `any`, no non-null `!` to silence errors; type API responses through the parsers in `lib/`.
-- One component per file when it is exported; keep components under ~200 lines, split otherwise.
-- Styling: Tailwind classes + tokens from `globals.css`; merge with `cn()` from `lib/utils.ts`. No inline hex colours, no new CSS files unless a CSS module already exists for that feature.
+- One component per file when it is exported; keep files under ~250 lines, split otherwise.
+- Styling: Tailwind classes + tokens from `src/styles/tokens.css`; merge with `cn()` from `lib/utils.ts`. No inline hex colours, no new CSS files unless a CSS module already exists for that feature.
 - Images: `next/image` with width/height or `fill` + `sizes`; keep photo credits (`photo-credit.tsx`).
 - Every async UI has loading, empty, error and retry states (`StatePanel`, `LoadingRows`).
 - Accessibility: semantic HTML, labelled inputs, visible focus, `aria-live="polite"` for status, keyboard reachable, colour contrast AA.
