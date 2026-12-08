@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { ImagePlaceholder } from "@/components/content-placeholder";
+import { statusLabel } from "@/lib/owner-product-form";
 import type { OwnerProduct } from "@/lib/owner-products";
-
-const stateLabels: Record<OwnerProduct["state"], string> = { draft: "Draft", published: "Published", unpublished: "Unpublished", archived: "Archived" };
 
 /** Every product in any state, newest edit first, each linking to its editor. */
 export function OwnerProductsList({ products }: { products: OwnerProduct[] }) {
@@ -16,7 +15,7 @@ export function OwnerProductsList({ products }: { products: OwnerProduct[] }) {
               {product.state === "published" && product.photos[0] ? <img src={product.photos[0].url} alt="" /> : <ImagePlaceholder />}
             </span>
             <span className="owner-product-name">{product.name || "Untitled draft"}</span>
-            <span className="owner-product-meta">{stateLabels[product.state]} · {product.photos.length} {product.photos.length === 1 ? "photo" : "photos"}</span>
+            <span className="owner-product-meta"><span className="owner-status" data-state={statusLabel(product.state).toLowerCase()}>{statusLabel(product.state)}</span> {product.photos.length} {product.photos.length === 1 ? "photo" : "photos"}{product.featured && " · featured on home"}</span>
             <span className="brass-link" aria-hidden="true">Edit →</span>
           </Link>
         </li>

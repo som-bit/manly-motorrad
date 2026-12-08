@@ -135,6 +135,16 @@ export function parseStockUpdate(value: unknown) {
   return stockProduct(record(value).product);
 }
 
+/**
+ * Price/stock saves from the product editor: drafts have no slug or availability yet (both nullable
+ * in StockProduct), so only the saved product's id is checked; the editor re-reads the full product.
+ */
+export function parseSavedProductId(value: unknown) {
+  const { id } = record(record(value).product);
+  if (!isOrderId(id)) throw new Error("Invalid saved product");
+  return id;
+}
+
 export async function ownerRequest<T>(
   operation: string, path: string, parse: (value: unknown) => T, signal: AbortSignal, body?: object, method?: ApiMethod,
 ) {

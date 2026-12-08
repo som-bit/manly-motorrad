@@ -13,7 +13,12 @@ const isImageId = (value: unknown) => isOrderId(value) || value === "legacy";
 
 function productOperation(action: string | undefined, sub: string | undefined, method: string) {
   if (sub !== undefined && action !== "images") return null;
-  if (action === undefined) return method === "GET" ? "owner.products.detail" : method === "PATCH" ? "owner.products.edit" : null;
+  if (action === undefined) {
+    if (method === "GET") return "owner.products.detail";
+    if (method === "PATCH") return "owner.products.edit";
+    if (method === "DELETE") return "owner.products.archive";
+    return null;
+  }
   if (action === "publication" && method === "PATCH") return "owner.products.publication";
   if (action === "stock" && method === "PATCH") return "owner.stock";
   if (action === "price" && method === "PATCH") return "owner.products.price";

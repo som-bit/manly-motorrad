@@ -22,7 +22,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ pr
   if (result.status === "not-found") notFound();
   return <main id="main-content" className="page owner-product-page" tabIndex={-1}>
     <Link className="shopping-back" href="/admin/products">All products</Link>
-    <h1>{result.status === "ready" ? result.data.name || "Untitled draft" : "Edit product"}</h1>
+    {result.status !== "ready" && <h1>Edit product</h1>}
     <SessionBoundary owner>
       {result.status === "ready" && <OwnerProductEditor initial={result.data} />}
       {result.status === "denied" && <AccessDenied />}

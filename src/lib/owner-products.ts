@@ -1,5 +1,4 @@
 import { AuthError, requestApi } from "@/lib/auth-client";
-import { fetchBrowserApi } from "@/lib/browser-api";
 import { REQUEST_ID_HEADER, validRequestId } from "@/lib/request-id";
 import { isOrderId } from "@/lib/storefront-validation";
 
@@ -37,6 +36,8 @@ export type OwnerProduct = {
   };
   fitment: { entries: FitmentEntry[]; notes: string | null };
   photos: OwnerPhoto[];
+  featured: boolean;
+  featuredRank: number | null;
   updatedAt: string | null;
 };
 
@@ -116,6 +117,8 @@ export function parseOwnerProduct(value: unknown): OwnerProduct {
       if (!isOrderId(id) && id !== "legacy") throw new Error("Invalid photo id");
       return { id, url: text(media.url), alt: text(media.alt) };
     }),
+    featured: item.featured === true,
+    featuredRank: item.featuredRank == null ? null : count(item.featuredRank),
     updatedAt: optionalText(item.updatedAt),
   };
 }
@@ -139,30 +142,45 @@ export function photoProblem(file: File) {
   return null;
 }
 
-/** Uploads one gallery photo; resolves to the product with its updated photo list. */
-export async function uploadOwnerPhoto(productId: string, file: File, alt: string, signal?: AbortSignal) {
+/**
+ * Uploads one gallery photo with progress (0–1) and resolves to the product with its updated photo
+ * list. Uses XMLHttpRequest because fetch can't report upload progress.
+ */
+export function uploadOwnerPhoto(productId: string, file: File, alt: string, onProgress?: (fraction: number) => void) {
   const body = new FormData();
   body.set("photo", file);
   body.set("alt", alt);
-  let requestId: string | undefined;
-  try {
-    const response = await fetchBrowserApi("owner.images.add", `/api/owner/products/${productId}/images`, {
-      method: "POST", credentials: "include", cache: "no-store",
-      headers: { "X-Requested-With": "manly-storefront" }, body,
-      signal: signal ?? AbortSignal.timeout(60000),
-    });
-    requestId = validRequestId(response.headers.get(REQUEST_ID_HEADER)) ?? undefined;
-    const result = await response.json().catch(() => null);
-    if (!response.ok) {
-      throw new AuthError(typeof result?.message === "string" ? result.message : "We couldn’t upload that photo. Try again.",
-        response.status, [], response.headers.get("retry-after"), requestId, typeof result?.code === "string" ? result.code : undefined);
-    }
-    if (result?.success !== true) throw new Error("Invalid upload response");
-    return parseProductEnvelope(result.data);
-  } catch (error) {
-    if (error instanceof AuthError) throw error;
-    throw new AuthError("We couldn’t confirm the upload. Reload the product before trying again.", 502, [], null, requestId);
-  }
+  return new Promise<OwnerProduct>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `/api/owner/products/${productId}/images`);
+    xhr.withCredentials = true;
+    xhr.timeout = 60000;
+    xhr.setRequestHeader("X-Requested-With", "manly-storefront");
+    xhr.upload.onprogress = (event) => { if (event.lengthComputable) onProgress?.(event.loaded / event.total); };
+    const fail = (message: string, status = 502, result?: { code?: unknown; errors?: unknown }) => reject(new AuthError(message, status,
+      Array.isArray(result?.errors) ? result.errors.filter((entry): entry is { field: string; message: string } =>
+        typeof entry?.field === "string" && typeof entry?.message === "string") : [],
+      xhr.getResponseHeader("retry-after"), validRequestId(xhr.getResponseHeader(REQUEST_ID_HEADER)) ?? undefined,
+      typeof result?.code === "string" ? result.code : undefined));
+    xhr.onload = () => {
+      let result: { success?: unknown; message?: unknown; code?: unknown; errors?: unknown; data?: unknown } | null = null;
+      try { result = JSON.parse(xhr.responseText); } catch { /* handled below */ }
+      if (xhr.status < 200 || xhr.status >= 300) {
+        fail(typeof result?.message === "string" ? result.message : "We couldn’t upload that photo. Try again.", xhr.status, result ?? undefined);
+        return;
+      }
+      try {
+        if (result?.success !== true) throw new Error("Invalid upload response");
+        onProgress?.(1);
+        resolve(parseProductEnvelope(result.data));
+      } catch {
+        fail("We couldn’t confirm the upload. Reload the product before trying again.");
+      }
+    };
+    xhr.onerror = () => fail("The upload didn’t reach the workshop service. Check the connection and try again.");
+    xhr.ontimeout = () => fail("The upload took too long. Try a smaller photo or a better connection.");
+    xhr.send(body);
+  });
 }
 
 /** "2019, 2021-2023" → [2019, 2021, 2022, 2023]; blank → null (fits every year); bad input → "invalid". */
@@ -192,57 +210,6 @@ export function formatYears(years: number[] | null) {
     start = years[index];
   }
   return ranges.join(", ");
-}
-
-export type DetailsDraft = {
-  name: string; category: string; description: string; availability: string;
-  minDays: string; maxDays: string; weave: string; finish: string; weight: string;
-  fitment: { modelName: string; years: string; variant: string }[]; fitmentNotes: string;
-};
-
-export function detailsDraft(product: OwnerProduct): DetailsDraft {
-  return {
-    name: product.name, category: product.category, description: product.description ?? "",
-    availability: product.availability ?? "", minDays: product.leadTime ? String(product.leadTime.minDays) : "",
-    maxDays: product.leadTime ? String(product.leadTime.maxDays) : "", weave: product.weave ?? "", finish: product.finish ?? "",
-    weight: product.weightGrams == null ? "" : String(product.weightGrams),
-    fitment: product.fitment.entries.map((entry) => ({ modelName: entry.modelName, years: formatYears(entry.years), variant: entry.variant ?? "" })),
-    fitmentNotes: product.fitment.notes ?? "",
-  };
-}
-
-type FieldProblem = { field: string; message: string };
-
-/** Builds the OwnerProductPatch body, or the field problems to show instead. */
-export function detailsPatch(draft: DetailsDraft, product: OwnerProduct): { body: Record<string, unknown> } | { problems: FieldProblem[] } {
-  const problems: FieldProblem[] = [];
-  const min = draft.minDays.trim();
-  const max = draft.maxDays.trim();
-  if (Boolean(min) !== Boolean(max)) problems.push({ field: "leadTime", message: "Enter both lead times, or leave both blank." });
-  else if (min && Number(max) < Number(min)) problems.push({ field: "leadTime", message: "The maximum can’t be less than the minimum." });
-  const weight = draft.weight.trim();
-  if (weight && !(Number(weight) >= 0 && Number(weight) <= 100000)) problems.push({ field: "weight", message: "Enter a weight from 0 to 100,000 g." });
-  const entries = draft.fitment.filter((entry) => entry.modelName.trim()).map((entry, index) => {
-    const years = parseYears(entry.years);
-    if (years === "invalid") problems.push({ field: `fitment.${index}`, message: "Write years like 2019, 2021-2023." });
-    return { modelName: entry.modelName.trim(), years: years === "invalid" ? null : years, variant: entry.variant.trim() || null };
-  });
-  if (problems.length) return { problems };
-  const { warranty: savedWarranty, ...dimensions } = product.otherSpecs;
-  return {
-    body: {
-      expectedUpdatedAt: product.updatedAt,
-      name: draft.name.trim(), category: draft.category.trim(), description: draft.description.trim(),
-      ...(draft.availability && { availability: draft.availability }),
-      leadTime: min ? { minDays: Number(min), maxDays: Number(max) } : null,
-      specs: {
-        weave: draft.weave || null, finish: draft.finish || null,
-        dimensions: { ...dimensions, weightGrams: weight ? Number(weight) : null },
-        warranty: savedWarranty,
-      },
-      fitment: { entries, notes: draft.fitmentNotes.trim() || null },
-    },
-  };
 }
 
 /**

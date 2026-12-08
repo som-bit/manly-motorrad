@@ -9,13 +9,18 @@ import { AuthError } from "@/lib/auth-client";
 import { ownerFeedback, ownerRequest } from "@/lib/owner-api";
 import { parseProductEnvelope, type OwnerProduct } from "@/lib/owner-products";
 
-/** Gallery editor: upload, reorder, choose the cover (first photo) and remove photos. */
-export function OwnerProductPhotos({ product, onChange }: { product: OwnerProduct; onChange: (product: OwnerProduct) => void }) {
+/**
+ * Step 3, photos: upload several at once, drag (or use the arrows) to reorder, make one the cover
+ * (the first photo), remove with a confirm.
+ */
+export function OwnerProductPhotos({ product, onSaved }: { product: OwnerProduct; onSaved: (product: OwnerProduct, message?: string) => void }) {
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const [confirming, setConfirming] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AuthError | null>(null);
   const [status, setStatus] = useState("");
+  const [dragging, setDragging] = useState<number | null>(null);
+  const [over, setOver] = useState<number | null>(null);
   const kept = useRef(previews);
   useEffect(() => { kept.current = previews; }, [previews]);
   useEffect(() => () => Object.values(kept.current).forEach((url) => URL.revokeObjectURL(url)), []);
@@ -27,7 +32,7 @@ export function OwnerProductPhotos({ product, onChange }: { product: OwnerProduc
     setBusy(true);
     setError(null);
     try {
-      onChange(await ownerRequest(operation, path, parseProductEnvelope, AbortSignal.timeout(15000), body, method));
+      onSaved(await ownerRequest(operation, path, parseProductEnvelope, AbortSignal.timeout(15000), body, method), done);
       setStatus(done);
     } catch (caught) {
       setError(caught instanceof AuthError && caught.status === 409 ? caught : ownerFeedback(caught, "We couldn’t save the photo change. Reload and try again."));
@@ -38,6 +43,7 @@ export function OwnerProductPhotos({ product, onChange }: { product: OwnerProduc
   }
 
   function move(from: number, to: number, done: string) {
+    if (from === to) return;
     const ids = photos.map((photo) => photo.id);
     const [moved] = ids.splice(from, 1);
     ids.splice(to, 0, moved);
@@ -45,16 +51,22 @@ export function OwnerProductPhotos({ product, onChange }: { product: OwnerProduc
   }
 
   return (
-    <section className="owner-panel" aria-labelledby="photos-heading">
-      <h2 id="photos-heading">Photos</h2>
+    <div className="owner-step">
       <ApiFeedback error={error} focus />
+      {photos.length > 1 && <p className="field-help">Drag photos to reorder, or use the arrows. The first photo is the cover customers see first.</p>}
       {photos.length === 0 && <div className="owner-photo-empty"><ImagePlaceholder /></div>}
       {photos.length > 0 && <ol className="owner-photo-grid" aria-busy={busy}>
         {photos.map((photo, index) => {
           const src = previews[photo.id] ?? (published ? photo.url : null);
           const name = `photo ${index + 1}`;
           return (
-            <li key={photo.id}>
+            <li key={photo.id} draggable={!busy} data-dragging={dragging === index || undefined} data-over={over === index && dragging !== index || undefined}
+              onDragStart={(event) => { event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", String(index)); setDragging(index); }}
+              onDragOver={(event) => { if (dragging === null) return; event.preventDefault(); event.dataTransfer.dropEffect = "move"; setOver(index); }}
+              onDragLeave={() => setOver((current) => current === index ? null : current)}
+              onDrop={(event) => { event.preventDefault(); const from = dragging; setDragging(null); setOver(null);
+                if (from !== null) move(from, index, index === 0 ? "New cover photo set." : `Moved a photo to position ${index + 1}.`); }}
+              onDragEnd={() => { setDragging(null); setOver(null); }}>
               <div className="owner-photo-frame">
                 {/* eslint-disable-next-line @next/next/no-img-element -- owner preview; blob or same-origin proxy URL */}
                 {src ? <img src={src} alt={photo.alt} /> : <ImagePlaceholder label="Shows once published" />}
@@ -78,8 +90,8 @@ export function OwnerProductPhotos({ product, onChange }: { product: OwnerProduc
           );
         })}
       </ol>}
-      <OwnerPhotoUpload product={product} onUploaded={(next, added) => { setPreviews((current) => ({ ...current, ...added })); onChange(next); }} />
+      <OwnerPhotoUpload product={product} onUploaded={(next, added) => { setPreviews((current) => ({ ...current, ...added })); onSaved(next); }} />
       <p className="sr-only" role="status" aria-live="polite">{status}</p>
-    </section>
+    </div>
   );
 }

@@ -353,3 +353,10 @@
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
+
+/* Toast (ui/toast.tsx): one at a time, bottom-left, above the content; colour change only, no motion. */
+.toast-region { position: fixed; bottom: max(var(--space-6), env(safe-area-inset-bottom)); left: max(var(--gutter), env(safe-area-inset-left)); z-index: var(--z-toast); max-width: min(calc(100vw - var(--space-8)), 440px); }
+.toast { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); border: var(--rule) solid var(--success-border); border-radius: var(--radius); background: var(--success-surface); color: var(--success-text); box-shadow: var(--card-shadow); }
+.toast p { flex: 1 1 auto; font-size: var(--text-small); }
+.toast a { color: var(--bone); font: 500 var(--text-label)/var(--leading-body) var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; }
+.toast-dismiss { display: grid; place-items: center; width: var(--tap); height: var(--tap); margin: calc(var(--space-2) * -1) 0; border: 0; background: transparent; color: var(--bone); font-size: var(--text-h3); cursor: pointer; }

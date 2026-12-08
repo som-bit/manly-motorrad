@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { AuthError } from "@/lib/auth-client";
 import { maxProductPhotos, photoProblem, uploadOwnerPhoto, type OwnerProduct } from "@/lib/owner-products";
 
-type Pending = { key: string; file: File; alt: string; preview: string; problem: string | null; status: "ready" | "uploading" | "failed" };
+type Pending = { key: string; file: File; alt: string; preview: string; problem: string | null; status: "ready" | "uploading" | "failed"; progress: number };
 
 /**
  * Pick several photos, describe each, then upload them one after another. Each successful upload
@@ -31,7 +31,7 @@ export function OwnerPhotoUpload({ product, onUploaded }: {
     queue.forEach((item) => URL.revokeObjectURL(item.preview));
     const picked = Array.from(files ?? []).map((file, index) => ({
       key: `${file.name}-${file.lastModified}-${index}`, file, alt: product.name, preview: URL.createObjectURL(file),
-      problem: photoProblem(file), status: "ready" as const,
+      problem: photoProblem(file), status: "ready" as const, progress: 0,
     }));
     setQueue(picked);
     setStatus(picked.length > room ? `Only ${room} more ${room === 1 ? "photo fits" : "photos fit"}; the rest won’t upload.` : "");
@@ -48,12 +48,13 @@ export function OwnerPhotoUpload({ product, onUploaded }: {
       setStatus(`Uploading ${item.file.name}…`);
       try {
         const known = new Set(current.photos.map((photo) => photo.id));
-        current = await uploadOwnerPhoto(product.id, item.file, item.alt.trim() || product.name);
+        current = await uploadOwnerPhoto(product.id, item.file, item.alt.trim() || product.name, (progress) =>
+          setQueue((items) => items.map((entry) => entry.key === item.key ? { ...entry, progress } : entry)));
         const added = current.photos.find((photo) => !known.has(photo.id));
         onUploaded(current, added ? { [added.id]: item.preview } : {});
         done += 1;
       } catch (error) {
-        kept.push({ ...item, status: "failed", problem: error instanceof AuthError ? error.message : "Upload failed." });
+        kept.push({ ...item, status: "failed", progress: 0, problem: error instanceof AuthError ? error.message : "Upload failed." });
       }
     }
     setQueue(kept);
@@ -80,6 +81,7 @@ export function OwnerPhotoUpload({ product, onUploaded }: {
                 setQueue((items) => items.map((entry) => entry.key === item.key ? { ...entry, alt } : entry));
               }} />
             </label>
+            {item.status === "uploading" && <progress max={1} value={item.progress} aria-label={`Uploading ${item.file.name}`}>{Math.round(item.progress * 100)}%</progress>}
             {item.problem && <p className="field-error">{item.problem}</p>}
           </li>
         ))}
