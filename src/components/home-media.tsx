@@ -13,7 +13,7 @@ export function HomeMedia({ image, sizes, className }: { image: SiteImage; sizes
   return (
     <div className={cn(styles.media, className)} data-clip-reveal={image ? "" : undefined}>
       {image
-        ? <Image src={image.src} alt={image.alt} fill sizes={sizes} className={styles.mediaImage} unoptimized />
+        ? <Image src={image.src} alt={image.alt} fill sizes={sizes} className={styles.mediaImage} unoptimized={!image.optimize} />
         : <ImagePlaceholder className={styles.mediaImage} />}
     </div>
   );

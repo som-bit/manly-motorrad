@@ -181,6 +181,28 @@ export const getProduct = cache(async (slug: string): Promise<DetailResult> => {
 });
 
 /**
+ * The newest published products that have a photo, for the home page's "Recent builds". The
+ * listing carries no fitment, so each pick is read in full for the bike names (cached like every
+ * catalogue read); a pick whose detail fails keeps its listing data.
+ */
+export async function getRecentProducts(count = 3): Promise<Result<CatalogProduct[]>> {
+  let requestId: string | undefined;
+  try {
+    const newest = await request("/api/catalog/products?sort=newest&limit=12", "catalog.list");
+    requestId = newest.requestId;
+    if (newest.status !== 200) throw new Error("Catalogue unavailable");
+    const picks = parseListing(newest.data).products.filter((product) => product.photos.length > 0).slice(0, count);
+    const details = await Promise.all(picks.map((product) => getProduct(product.slug)));
+    return { status: "ok", data: picks.map((product, index) => {
+      const detail = details[index];
+      return detail.status === "ok" ? detail.data : product;
+    }) };
+  } catch {
+    return { status: "unavailable", requestId };
+  }
+}
+
+/**
  * Up to six published products for the home page: products the owner featured (by their rank)
  * first, then the newest. Updates as soon as the owner publishes, through the catalog tag.
  */

@@ -8,15 +8,15 @@ import { HomeMadeToOrder } from "@/components/home-made-to-order";
 import { HomeMaterial } from "@/components/home-material";
 import { HomeParts } from "@/components/home-parts";
 import { StatePanel } from "@/components/storefront-state";
-import { getCatalog, getHomeProducts } from "@/lib/api/catalog";
+import { getCatalog, getHomeProducts, getRecentProducts } from "@/lib/api/catalog";
 import { siteContent } from "@/data/site-content";
-import { supportedModels } from "@/lib/home-content";
+import { recentBuilds, supportedModels } from "@/lib/home-content";
 import styles from "./rider-home.module.css";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [result, home] = await Promise.all([getCatalog(), getHomeProducts()]);
+  const [result, home, recent] = await Promise.all([getCatalog(), getHomeProducts(), getRecentProducts()]);
   const catalog = result.status === "ok" ? result.data : undefined;
   const models = catalog ? supportedModels(catalog.filters.models) : [];
   const { hero } = siteContent;
@@ -46,7 +46,7 @@ export default async function Home() {
         {!catalog && <CatalogUnavailable requestId={result.status === "unavailable" ? result.requestId : undefined} headingLevel={3} />}
       </section>
       <HomeMadeToOrder content={siteContent.madeToOrder} />
-      <HomeBuilds content={siteContent.builds} />
+      <HomeBuilds title={siteContent.builds.title} builds={recentBuilds(recent.status === "ok" ? recent.data : [])} />
       <ClipReveal />
     </main>
   );

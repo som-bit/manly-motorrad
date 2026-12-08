@@ -178,6 +178,7 @@
   text-shadow: var(--text-halo);
 }
 .materialLine { font: 700 var(--text-display-sm)/var(--leading-display) var(--font-sans); font-stretch: var(--wdth-condensed); letter-spacing: var(--tracking-display); text-wrap: balance; }
+.materialCredit { justify-self: start; color: var(--text); font-size: var(--text-small); text-decoration: underline; text-underline-offset: var(--space-1); }
 
 /* 2. Shop by part: the lead tile takes two thirds; three smaller tiles stack beside it. */
 .partGrid { display: grid; gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
@@ -225,6 +226,7 @@
 
 /* 4. Made to order: workshop photo left (wider), steps right. */
 .madeToOrder { display: grid; gap: var(--space-8); }
+.workshopFigure { margin: 0; min-width: 0; }
 .workshopMedia { aspect-ratio: 4 / 5; }
 .madeCopy { display: flex; flex-direction: column; align-items: flex-start; }
 .steps { display: grid; gap: var(--space-8); margin: 0 0 var(--space-8); padding: 0; list-style: none; }
