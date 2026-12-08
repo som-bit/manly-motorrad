@@ -18,8 +18,10 @@ import {
 } from "@/lib/api/enquiries";
 import { safeOrderError } from "@/lib/api/orders";
 
-function CustomOrderLink({ enquiryId }: { enquiryId: string }) {
-  const orders = useCustomerResource("customOrders.list", customOrdersPath, parseCustomOrders);
+type Initial = { enquiry?: Enquiry; customOrders?: ReturnType<typeof parseCustomOrders> };
+
+function CustomOrderLink({ enquiryId, initial }: { enquiryId: string; initial?: Initial["customOrders"] }) {
+  const orders = useCustomerResource("customOrders.list", customOrdersPath, parseCustomOrders, initial);
   const order = orders.data?.find((entry) => entry.enquiryId === enquiryId);
   if (!order) return null;
   return <div><Button asChild><Link href={customOrderHref(order.id)}>Go to your custom order</Link></Button></div>;
@@ -40,9 +42,9 @@ function EnquirySummary({ enquiry }: { enquiry: Enquiry }) {
   </section>;
 }
 
-function EnquiryView({ id, justSent }: { id: string; justSent: boolean }) {
+function EnquiryView({ id, justSent, initial }: { id: string; justSent: boolean; initial?: Initial }) {
   const next = enquiryHref(id);
-  const resource = useCustomerResource("enquiries.detail", `${enquiriesPath}/${id}`, parseEnquiry);
+  const resource = useCustomerResource("enquiries.detail", `${enquiriesPath}/${id}`, parseEnquiry, initial?.enquiry);
   const [busy, setBusy] = useState(false);
   const [confirmWithdraw, setConfirmWithdraw] = useState(false);
   const [message, setMessage] = useState(justSent ? "Enquiry sent. The workshop will reply with a quote here." : "");
@@ -84,7 +86,7 @@ function EnquiryView({ id, justSent }: { id: string; justSent: boolean }) {
     <ActionConfirmation message={message} />
     <ApiFeedback error={writeError} next={next} focus />
     {enquiry.closedReason && <div className="form-warning"><p>Closed by the workshop: {enquiry.closedReason}</p></div>}
-    {enquiry.status === "accepted" && <CustomOrderLink enquiryId={enquiry.id} />}
+    {enquiry.status === "accepted" && <CustomOrderLink enquiryId={enquiry.id} initial={initial?.customOrders} />}
     <div className="checkout-grid">
       <EnquirySummary enquiry={enquiry} />
       <div className="work-stack">
@@ -111,10 +113,11 @@ function EnquiryView({ id, justSent }: { id: string; justSent: boolean }) {
   </div>;
 }
 
-export function EnquiryDetail({ id, justSent }: { id?: string; justSent: boolean }) {
+/** `initial`: the enquiry and custom-order list already read on the server, when they could be. */
+export function EnquiryDetail({ id, justSent, initial }: { id?: string; justSent: boolean; initial?: Initial }) {
   return <WorkPage title="Enquiry" back={{ href: "/enquiries", label: "Back to My enquiries" }}>
     <WorkCustomer next={id ? enquiryHref(id) : "/enquiries"}>
-      {id ? <EnquiryView key={id} id={id} justSent={justSent} />
+      {id ? <EnquiryView key={id} id={id} justSent={justSent} initial={initial} />
         : <StatePanel title="Enquiry not found" description="This enquiry isn’t available in your account." />}
     </WorkCustomer>
   </WorkPage>;

@@ -27,8 +27,11 @@ export function WorkCustomer({ next, children }: { next: string; children: React
   </CustomerOnly>;
 }
 
-function CustomOrdersSection() {
-  const orders = useCustomerResource("customOrders.list", customOrdersPath, parseCustomOrders);
+type CustomOrders = ReturnType<typeof parseCustomOrders>;
+type Enquiries = ReturnType<typeof parseEnquiries>;
+
+function CustomOrdersSection({ initial }: { initial?: CustomOrders }) {
+  const orders = useCustomerResource("customOrders.list", customOrdersPath, parseCustomOrders, initial);
   if (orders.loading) return <LoadingRows label="Loading your custom orders" variant="cart" count={1} />;
   if (orders.error) return <ApiFeedback error={safeOrderError(orders.error, "We couldn’t load your custom orders.")}
     next="/enquiries" retry={orders.error.status === 401 ? undefined : orders.retry} />;
@@ -54,8 +57,8 @@ function CustomOrdersSection() {
   </section>;
 }
 
-function EnquiriesSection() {
-  const enquiries = useCustomerResource("enquiries.list", enquiriesPath, parseEnquiries);
+function EnquiriesSection({ initial }: { initial?: Enquiries }) {
+  const enquiries = useCustomerResource("enquiries.list", enquiriesPath, parseEnquiries, initial);
   if (enquiries.loading) return <LoadingRows label="Loading your enquiries" variant="cart" />;
   if (enquiries.error) return <ApiFeedback error={safeOrderError(enquiries.error, "We couldn’t load your enquiries.")}
     next="/enquiries" retry={enquiries.error.status === 401 ? undefined : enquiries.retry} />;
@@ -83,12 +86,13 @@ function EnquiriesSection() {
   </section>;
 }
 
-export function CustomerEnquiries() {
+/** The initial lists are the ones already read on the server, when they could be. */
+export function CustomerEnquiries({ initialCustomOrders, initialEnquiries }: { initialCustomOrders?: CustomOrders; initialEnquiries?: Enquiries }) {
   return <WorkPage title="My enquiries">
     <p className="work-intro">Parts we don’t list, made for your bike. Send photos, get a quote, follow the build.</p>
     <WorkCustomer next="/enquiries">
-      <CustomOrdersSection />
-      <EnquiriesSection />
+      <CustomOrdersSection initial={initialCustomOrders} />
+      <EnquiriesSection initial={initialEnquiries} />
     </WorkCustomer>
   </WorkPage>;
 }

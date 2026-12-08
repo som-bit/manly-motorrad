@@ -15,16 +15,24 @@ function asApiError(error: unknown, requestId?: string) {
   return error instanceof AuthError ? error : new AuthError("We couldn’t read the service response. Try again.", 502, [], null, requestId);
 }
 
-export function useCustomerResource<T>(operation: string, path: string, parse: (data: unknown) => T) {
+/**
+ * Reads and writes one signed-in API resource. `initial` is the same resource already read on the
+ * server (lib/api/server-resource.ts): it is shown at once and the first browser read is skipped.
+ * Retry, refresh and writes work exactly as without it. Components using it are keyed by their
+ * resource id, so `path` does not change after the first render.
+ */
+export function useCustomerResource<T>(operation: string, path: string, parse: (data: unknown) => T, initial?: T) {
   const { reload } = useSession();
   const [attempt, setAttempt] = useState(0);
-  const [load, setLoad] = useState<Load<T>>();
+  const [seededPath] = useState(() => (initial === undefined ? null : path));
+  const [load, setLoad] = useState<Load<T> | undefined>(() => (initial === undefined ? undefined : { path, attempt: 0, data: initial }));
   const [pendingTarget, setPendingTarget] = useState<string | null>(null);
   const [writeFailure, setWriteFailure] = useState<{ target: string; error: AuthError } | null>(null);
   const writing = useRef<AbortController | null>(null);
   const activeLoad = load?.path === path && load.attempt === attempt ? load : undefined;
 
   useEffect(() => {
+    if (attempt === 0 && path === seededPath) return;
     const controller = new AbortController();
     async function read() {
       let requestId: string | undefined;
@@ -41,7 +49,7 @@ export function useCustomerResource<T>(operation: string, path: string, parse: (
     }
     void read();
     return () => controller.abort();
-  }, [operation, path, parse, attempt, reload]);
+  }, [operation, path, parse, attempt, reload, seededPath]);
 
   useEffect(() => () => writing.current?.abort(), []);
 

@@ -41,9 +41,9 @@ function OrderSpecs({ order }: { order: CustomOrder }) {
   </section>;
 }
 
-function CustomOrderView({ id, justAccepted }: { id: string; justAccepted: boolean }) {
+function CustomOrderView({ id, justAccepted, initial }: { id: string; justAccepted: boolean; initial?: CustomOrder }) {
   const next = customOrderHref(id);
-  const resource = useCustomerResource("customOrders.detail", `${customOrdersPath}/${id}`, parseCustomOrder);
+  const resource = useCustomerResource("customOrders.detail", `${customOrdersPath}/${id}`, parseCustomOrder, initial);
   // Payment responses carry a newer copy of the order than the first read.
   const [latest, setLatest] = useState<CustomOrder>();
   const order = latest ?? resource.data;
@@ -71,10 +71,11 @@ function CustomOrderView({ id, justAccepted }: { id: string; justAccepted: boole
   </div>;
 }
 
-export function CustomOrderDetail({ id, justAccepted }: { id?: string; justAccepted: boolean }) {
+/** `initial`: the order already read on the server, when it could be. */
+export function CustomOrderDetail({ id, justAccepted, initial }: { id?: string; justAccepted: boolean; initial?: CustomOrder }) {
   return <WorkPage title="Custom order" back={{ href: "/enquiries", label: "Back to My enquiries" }}>
     <WorkCustomer next={id ? customOrderHref(id) : "/enquiries"}>
-      {id ? <CustomOrderView key={id} id={id} justAccepted={justAccepted} />
+      {id ? <CustomOrderView key={id} id={id} justAccepted={justAccepted} initial={initial} />
         : <StatePanel title="Custom order not found" description="This order isn’t available in your account." />}
     </WorkCustomer>
   </WorkPage>;

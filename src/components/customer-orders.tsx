@@ -25,8 +25,10 @@ function OrdersCustomer({ next, children }: { next: string; children: ReactNode 
   </CustomerOnly>;
 }
 
-function OrdersList() {
-  const orders = useCustomerResource("orders.list", ordersPath, parseOrders);
+type Orders = ReturnType<typeof parseOrders>;
+
+function OrdersList({ initial }: { initial?: Orders }) {
+  const orders = useCustomerResource("orders.list", ordersPath, parseOrders, initial);
   if (orders.loading) return <LoadingRows label="Loading your orders" variant="cart" />;
   if (orders.error) return <ApiFeedback
     error={safeOrderError(orders.error, "We couldn’t load your orders.")}
@@ -47,10 +49,11 @@ function OrdersList() {
   </ul>;
 }
 
-export function CustomerOrders() {
+/** `initialOrders`: the list already read on the server, when it could be. */
+export function CustomerOrders({ initialOrders }: { initialOrders?: Orders }) {
   return <main id="main-content" className="shopping-page" tabIndex={-1}>
     <header className="shopping-heading"><p className="eyebrow">Your account</p><h1>My Orders</h1></header>
-    <OrdersCustomer next="/orders"><OrdersList /></OrdersCustomer>
+    <OrdersCustomer next="/orders"><OrdersList initial={initialOrders} /></OrdersCustomer>
   </main>;
 }
 
