@@ -9,7 +9,16 @@
       "Bash(git status)",
       "Bash(git diff *)",
       "Bash(git log *)",
-      "Bash(git branch)"
+      "Bash(git branch)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git checkout *)",
+      "Bash(git switch *)",
+      "Bash(git stash *)",
+      "Bash(git restore *)",
+      "Bash(npm test)",
+      "Bash(npm run *)",
+      "Bash(npx knip *)"
     ],
     "deny": [
       "Read(./.env)",
@@ -21,10 +30,7 @@
       "Bash(rm -rf *)"
     ],
     "ask": [
-      "Bash(git commit *)",
       "Bash(git push *)",
-      "Bash(git checkout *)",
-      "Bash(git switch *)",
       "Bash(npm install *)"
     ]
   },
@@ -36,6 +42,16 @@
           {
             "type": "command",
             "command": "f=$(jq -r '.tool_input.file_path // empty'); case \"$f\" in *.env.example) exit 0;; *.env|*.env.*|*/.git/*) echo \"Blocked: $f is a protected file\" >&2; exit 2;; esac"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cmd=$(jq -r '.tool_input.command // empty'); printf '%s' \"$cmd\" | grep -Eq '(^|[;&|(`[:space:]])git([[:space:]]+-[cC][[:space:]]+[^[:space:]]+)*[[:space:]]+(commit|merge)([[:space:]]|$)' || exit 0; b=$(git -C \"$CLAUDE_PROJECT_DIR\" branch --show-current 2>/dev/null); if printf '%s' \"$cmd\" | grep -Eq '(checkout|switch)[[:space:]]+(-[^[:space:]]+[[:space:]]+)*(main|master)([[:space:]]|;|&|$)'; then b=main; fi; case \"$b\" in main|master) echo \"Blocked: no git commit or merge on $b. Work on a feature branch (feat/..., fix/...).\" >&2; exit 2;; esac; exit 0",
+            "statusMessage": "Checking branch before commit"
           }
         ]
       }
