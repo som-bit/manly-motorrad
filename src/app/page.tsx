@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AssemblyHero } from "@/features/home/assembly-hero";
-import { CatalogUnavailable } from "@/components/catalog-unavailable";
+import { CatalogUnavailable } from "@/features/catalog/catalog-unavailable";
 import { ClipReveal } from "@/features/home/clip-reveal";
 import { HomeBuilds } from "@/features/home/home-builds";
 import { HomeFitment } from "@/features/home/home-fitment";

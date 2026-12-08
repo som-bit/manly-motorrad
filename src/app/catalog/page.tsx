@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CatalogFilterForm } from "@/components/catalog-filters";
-import { CatalogUnavailable } from "@/components/catalog-unavailable";
-import { ProductCard } from "@/components/product-card";
+import { CatalogFilterForm } from "@/features/catalog/catalog-filters";
+import { CatalogUnavailable } from "@/features/catalog/catalog-unavailable";
+import { ProductCard } from "@/features/catalog/product-card";
 import { CatalogNotice } from "@/components/site-chrome";
 import { StatePanel } from "@/components/storefront-state";
 import { Button } from "@/components/ui/button";
