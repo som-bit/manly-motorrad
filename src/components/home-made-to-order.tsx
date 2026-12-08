@@ -7,7 +7,7 @@ import styles from "@/app/rider-home.module.css";
 export function HomeMadeToOrder() {
   return (
     <section className={`${styles.section} ${styles.madeToOrder}`} aria-labelledby="made-title">
-      <HomeMedia source={{ shot: "SHOT 04: workshop bench" }} sizes="(min-width: 900px) 700px, 100vw" className={styles.workshopMedia} />
+      <HomeMedia source={{ shot: "SHOT 06: workshop bench" }} sizes="(min-width: 900px) 700px, 100vw" className={styles.workshopMedia} />
       <div className={styles.madeCopy}>
         <h2 id="made-title" className={styles.sectionTitle}>Made to order</h2>
         <ol className={styles.steps}>

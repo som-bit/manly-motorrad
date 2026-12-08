@@ -47,7 +47,7 @@ export const catalogProducts: CatalogProduct[] = products.map((product) => ({
   isSample: product.id.startsWith("sample-"),
   mode: "preview",
   reference: product.reference,
-  photos: product.photo ? [{ src: product.photo.src, alt: product.photo.alt, credit: { name: `@${product.photo.creator} · slide ${product.photo.slide}`, url: `${product.photo.source}?img_index=${product.photo.slide}` } }] : [],
+  photos: [],
   models: product.fitment.split(" · ").filter((model) => model && !/^\d{4}/.test(model)).map((model) =>
     model === "Continental GT 650" ? "Royal Enfield Continental GT 650" : model
   ),
