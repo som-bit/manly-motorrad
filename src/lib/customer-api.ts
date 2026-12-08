@@ -112,6 +112,7 @@ export function parseCart(value: unknown) {
 const checkoutQuoteReasons = [
   "empty_cart", "cart_unavailable", "shipping_not_configured", "pricing_not_configured", "destination_not_serviceable",
 ] as const;
+const checkoutQuoteFields = ["status", "reason", "currency", "subtotalPaise", "shippingPaise", "totalPaise"];
 export type CheckoutQuoteReason = typeof checkoutQuoteReasons[number];
 export type CheckoutQuote = { currency: "INR"; subtotalPaise: number } & (
   | { status: "quoted"; reason: null; shippingPaise: number; totalPaise: number }
@@ -120,7 +121,22 @@ export type CheckoutQuote = { currency: "INR"; subtotalPaise: number } & (
 
 export function parseCheckoutQuote(value: unknown): CheckoutQuote {
   const quote = object(value);
-  if (Object.keys(quote).length !== 6 || quote.currency !== "INR") throw new Error("Invalid checkout quote");
+  const keys = Object.keys(quote);
+  const currentFormat = keys.length === 8 && keys.includes("discountPaise") && keys.includes("coupon");
+  if ((!currentFormat && keys.length !== 6) || !checkoutQuoteFields.every((field) => keys.includes(field))
+    || quote.currency !== "INR") throw new Error("Invalid checkout quote");
+  if (currentFormat) {
+    integer(quote.discountPaise);
+    if (quote.coupon !== null) {
+      const coupon = object(quote.coupon);
+      if (Object.keys(coupon).length !== 4 || typeof coupon.code !== "string"
+        || (coupon.kind !== "percent" && coupon.kind !== "fixed")
+        || (coupon.description !== null && typeof coupon.description !== "string")) {
+        throw new Error("Invalid checkout coupon");
+      }
+      integer(coupon.value, 1, coupon.kind === "percent" ? 100 : Number.MAX_SAFE_INTEGER);
+    }
+  }
   const subtotalPaise = integer(quote.subtotalPaise);
   if (quote.status === "quoted" && quote.reason === null) {
     return {
