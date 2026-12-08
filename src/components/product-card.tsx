@@ -5,6 +5,9 @@ import { PhotoCredit } from "@/components/photo-credit";
 import { WishlistToggle } from "@/components/wishlist-control";
 import { ImagePlaceholder } from "@/components/content-placeholder";
 
+// The desktop grid shows three cards in its first row; any of them can be the page's LCP image.
+const firstRowCards = 3;
+
 export function ProductCard({ product, index, query = {}, next, prioritizePhoto = true, editorial = false }: {
   product: CatalogProduct;
   index: number;
@@ -21,7 +24,7 @@ export function ProductCard({ product, index, query = {}, next, prioritizePhoto 
       <Link className="product-card-link" href={`/products/${product.slug}${search}`} aria-labelledby={titleId}>
         <div className="product-visual">
           {photo ? (
-            <ProductPhoto photo={photo} width={780} height={665} priority={prioritizePhoto && index === 0} className="product-photo" />
+            <ProductPhoto photo={photo} width={780} height={665} priority={prioritizePhoto && index < firstRowCards} className="product-photo" />
           ) : (
             <ImagePlaceholder />
           )}

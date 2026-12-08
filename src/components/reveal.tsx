@@ -6,6 +6,8 @@ import { useEffect } from "react";
 // Fades up `[data-reveal]` sections the first time they scroll into view.
 // Only elements still below the fold are held back, so nothing already on screen flashes.
 // With reduced motion, or without IntersectionObserver, everything stays visible.
+// This runs from the layout, so it can mark a streamed page before React hydrates it: every
+// `data-reveal` element needs `suppressHydrationWarning` for the `data-revealed` attribute it sets.
 export function Reveal() {
   const pathname = usePathname();
 

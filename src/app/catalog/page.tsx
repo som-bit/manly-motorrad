@@ -50,7 +50,7 @@ function CatalogResults({ catalog, query }: { catalog: CatalogListing; query: Ca
   const categoryName = query.category ? filters.categories.find(({ value }) => value === query.category)?.name ?? "Unknown category" : undefined;
   const selection = [modelName, categoryName].filter(Boolean).join(" · ");
   const cards = (
-    <div className="product-grid" data-reveal="stagger">
+    <div className="product-grid" data-reveal="stagger" suppressHydrationWarning>
       {products.map((product, index) => <ProductCard key={product.id} product={product} index={index} query={query} />)}
     </div>
   );

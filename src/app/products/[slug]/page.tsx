@@ -87,7 +87,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
           {product.description ? <p className="detail-note">{product.description}</p> : <TextPlaceholder label="Product details coming soon" lines={4} />}
         </div>
       </div>
-      <div className="product-support" data-reveal>
+      <div className="product-support" data-reveal suppressHydrationWarning>
         <div className="product-specifications">
           <ProductSpecs specs={product.specs} />
           {product.installationNotes && <section className="detail-fitment"><h2>Fitting notes</h2><p className="detail-note">{product.installationNotes}</p></section>}
