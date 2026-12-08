@@ -115,6 +115,10 @@ function parseListing(value: unknown): Omit<CatalogListing, "total"> {
   return parsed;
 }
 
+// Catalog data is tagged so owner edits can drop it at once (POST /api/owner/revalidate). Development
+// always fetches fresh; production otherwise refreshes within a minute.
+export const CATALOG_TAG = "catalog";
+const catalogCache = { revalidate: process.env.NODE_ENV === "development" ? 0 : 60, tags: [CATALOG_TAG] };
 const request = cache(async (path: string, operation: "catalog.list" | "catalog.detail"): Promise<{ status: number; data?: unknown; requestId: string }> => {
   const trace = startRequestTrace(operation);
   try {
@@ -123,7 +127,7 @@ const request = cache(async (path: string, operation: "catalog.list" | "catalog.
     const url = new URL(base.replace(/\/$/, "") + path);
     if (!["http:", "https:"].includes(url.protocol)) throw new Error("Invalid catalogue API URL");
     const response = await fetch(url, {
-      cache: "no-store",
+      next: catalogCache,
       signal: AbortSignal.timeout(8000),
       headers: { Accept: "application/json", [REQUEST_ID_HEADER]: trace.requestId },
     });

@@ -1,4 +1,4 @@
-import { AuthError } from "@/lib/auth-client";
+import { AuthError, requestApi } from "@/lib/auth-client";
 import { fetchBrowserApi } from "@/lib/browser-api";
 import { REQUEST_ID_HEADER, validRequestId } from "@/lib/request-id";
 import { isOrderId } from "@/lib/storefront-validation";
@@ -243,4 +243,17 @@ export function detailsPatch(draft: DetailsDraft, product: OwnerProduct): { body
       fitment: { entries, notes: draft.fitmentNotes.trim() || null },
     },
   };
+}
+
+/**
+ * Asks the server to drop cached catalog data after an owner change, so home, catalog and product
+ * pages show it on the next visit. Best effort: the cache also expires on its own within a minute.
+ */
+export async function refreshStorefront() {
+  try {
+    await requestApi("owner.revalidate", "/api/owner/revalidate", "POST");
+    return true;
+  } catch {
+    return false;
+  }
 }
