@@ -8,15 +8,15 @@ import { HomeMadeToOrder } from "@/components/home-made-to-order";
 import { HomeMaterial } from "@/components/home-material";
 import { HomeParts } from "@/components/home-parts";
 import { StatePanel } from "@/components/storefront-state";
-import { getCatalog } from "@/lib/catalog-client";
+import { getCatalog, getHomeProducts } from "@/lib/catalog-client";
 import { siteContent } from "@/data/site-content";
-import { partTiles, supportedModels } from "@/lib/home-content";
+import { supportedModels } from "@/lib/home-content";
 import styles from "./rider-home.module.css";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const result = await getCatalog();
+  const [result, home] = await Promise.all([getCatalog(), getHomeProducts()]);
   const catalog = result.status === "ok" ? result.data : undefined;
   const models = catalog ? supportedModels(catalog.filters.models) : [];
   const { hero } = siteContent;
@@ -33,7 +33,12 @@ export default async function Home() {
         </div>
       </AssemblyHero>
       <HomeMaterial content={siteContent.material} />
-      <HomeParts title={siteContent.parts.title} tiles={partTiles(siteContent.parts.tiles, catalog?.filters.categories ?? [])} />
+      <section className={styles.section} aria-labelledby="parts-title">
+        <h2 id="parts-title" className={styles.sectionTitle}>{siteContent.parts.title}</h2>
+        {home.status === "ok" && home.data.length > 0 && <HomeParts title={siteContent.parts.title} products={home.data} />}
+        {home.status === "ok" && home.data.length === 0 && <StatePanel headingLevel={3} title="New parts are on the bench." description="Nothing is listed right now. Tell us your bike and the part you want, and we’ll quote for it." actions={<Link href="/enquiries/new" className="brass-link">Ask for a part</Link>} />}
+        {home.status !== "ok" && <CatalogUnavailable requestId={home.requestId} headingLevel={3} />}
+      </section>
       <section className={styles.section} aria-labelledby="fitment-title">
         <h2 id="fitment-title" className={styles.sectionTitle}>{siteContent.fitment.title}</h2>
         {models.length > 0 && <HomeFitment models={models} />}

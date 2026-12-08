@@ -66,6 +66,7 @@ function parseProduct(value: unknown, detail = false): CatalogProduct {
     photos, models: [],
     price: price ? { amount: number(price.amount), currency: currency! } : null,
     availability: nullableString(item.availability),
+    featured: item.featured === true,
     leadTime: leadTime ? { minDays: integer(leadTime.minDays), maxDays: integer(leadTime.maxDays), note: nullableString(leadTime.note) } : null,
   };
   if (product.leadTime && product.leadTime.minDays > product.leadTime.maxDays) throw new Error("Invalid lead time");
@@ -182,3 +183,25 @@ export const getProduct = cache(async (slug: string): Promise<DetailResult> => {
     return { status: "unavailable", requestId };
   }
 });
+
+/**
+ * Up to six published products for the home page: products the owner featured (by their rank)
+ * first, then the newest. Updates as soon as the owner publishes, through the catalog tag.
+ */
+export async function getHomeProducts(): Promise<Result<CatalogProduct[]>> {
+  let requestId: string | undefined;
+  try {
+    const [featured, newest] = await Promise.all([
+      request("/api/catalog/products?featured=true&sort=featured&limit=6", "catalog.list"),
+      request("/api/catalog/products?sort=newest&limit=6", "catalog.list"),
+    ]);
+    requestId = newest.requestId;
+    if (newest.status !== 200) throw new Error("Catalogue unavailable");
+    const picked = featured.status === 200 ? parseListing(featured.data).products : [];
+    const seen = new Set(picked.map((product) => product.slug));
+    for (const product of parseListing(newest.data).products) if (!seen.has(product.slug)) picked.push(product);
+    return { status: "ok", data: picked.slice(0, 6) };
+  } catch {
+    return { status: "unavailable", requestId };
+  }
+}

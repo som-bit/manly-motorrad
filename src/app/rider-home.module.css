@@ -139,12 +139,15 @@
 .partNote { color: var(--text-muted); font-size: var(--text-small); }
 .partLink:hover .partLabel { color: var(--brass); }
 @media (min-width: 900px) {
-  .partGrid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: repeat(3, auto); }
-  .partLead { grid-row: 1 / span 3; }
+  /* Lead takes two columns and two rows; the next two stack beside it; the rest run three across. */
+  .partGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .partLead { grid-column: span 2; grid-row: span 2; }
+  .partGrid[data-count="1"] .partLead { grid-column: 1 / -1; grid-row: auto; }
   .partLead .partLink { flex: 1; grid-template-rows: minmax(0, 1fr) auto; }
   .partLead .partMedia { aspect-ratio: auto; min-height: 100%; }
+  .partGrid[data-count="1"] .partLead .partMedia { aspect-ratio: 16 / 9; min-height: 0; }
   .partSmall .partLink { grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-3); }
-  .partSmall .partMedia { aspect-ratio: 2 / 1; }
+  .partSmall .partMedia { aspect-ratio: 4 / 3; }
 }
 
 /* 3. Fits your bike: a plain list of text links, two columns on wide screens. */

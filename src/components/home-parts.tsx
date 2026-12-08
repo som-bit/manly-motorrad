@@ -1,26 +1,30 @@
 import Link from "next/link";
 import { HomeMedia } from "@/components/home-media";
-import type { PartTile } from "@/lib/home-content";
+import { productPrice, type CatalogProduct } from "@/lib/catalog";
 import styles from "@/app/rider-home.module.css";
 
-/** "Shop by part": one large tile (two thirds) beside three stacked smaller ones. Photo-led, mono labels. */
-export function HomeParts({ title, tiles }: { title: string; tiles: PartTile[] }) {
+/**
+ * "Shop by part": published products, featured first. The first is large (two thirds), two stack
+ * beside it, the rest sit in a row below. Each shows the owner's cover photo or "Image here".
+ */
+export function HomeParts({ title, products }: { title: string; products: CatalogProduct[] }) {
   return (
-    <section className={styles.section} aria-labelledby="parts-title">
-      <h2 id="parts-title" className={styles.sectionTitle}>{title}</h2>
-      <ul className={styles.partGrid}>
-        {tiles.map((tile, index) => (
-          <li key={tile.label} className={index === 0 ? styles.partLead : styles.partSmall}>
-            <Link href={tile.href} className={styles.partLink}>
-              <HomeMedia image={tile.image} sizes={index === 0 ? "(min-width: 900px) 800px, 100vw" : "(min-width: 900px) 400px, 40vw"} className={styles.partMedia} />
+    <ul className={styles.partGrid} data-count={products.length} aria-label={title}>
+      {products.map((product, index) => {
+        const cover = product.photos[0];
+        return (
+          <li key={product.slug} className={index === 0 ? styles.partLead : styles.partSmall}>
+            <Link href={`/products/${product.slug}`} className={styles.partLink}>
+              <HomeMedia image={cover ? { src: cover.src, alt: cover.alt } : null}
+                sizes={index === 0 ? "(min-width: 900px) 800px, 100vw" : "(min-width: 900px) 400px, 40vw"} className={styles.partMedia} />
               <span className={styles.partText}>
-                <span className={styles.partLabel}>{tile.label} <span aria-hidden="true">→</span></span>
-                <span className={styles.partNote}>{tile.note}</span>
+                <span className={styles.partLabel}>{product.name} <span aria-hidden="true">→</span></span>
+                <span className={styles.partNote}>{productPrice(product)}</span>
               </span>
             </Link>
           </li>
-        ))}
-      </ul>
-    </section>
+        );
+      })}
+    </ul>
   );
 }

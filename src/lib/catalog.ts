@@ -10,6 +10,7 @@ export type CatalogProduct = {
   models: string[];
   photos: ProductPhoto[];
   price?: { amount: number; currency: string } | null;
+  featured?: boolean;
   availability?: string | null;
   leadTime?: { minDays: number; maxDays: number; note: string | null } | null;
   description?: string | null;
