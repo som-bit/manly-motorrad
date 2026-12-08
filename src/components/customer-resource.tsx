@@ -9,22 +9,26 @@ import { Button } from "@/components/ui/button";
 import { AuthError, requestApi, type ApiMethod } from "@/lib/api/client";
 import { logBrowserEvent } from "@/lib/api/browser";
 
-type Load<T> = { path: string; attempt: number } & ({ data: T; error?: never } | { data?: never; error: AuthError });
+type Load<T> = { path: string; attempt: number; written?: true } & ({ data: T; error?: never } | { data?: never; error: AuthError });
 
 function asApiError(error: unknown, requestId?: string) {
   return error instanceof AuthError ? error : new AuthError("We couldn’t read the service response. Try again.", 502, [], null, requestId);
 }
 
+/** A write already landed for this read: its result is newer than the read's, so it stays. */
+function keepsWrite<T>(current: Load<T> | undefined, path: string, attempt: number) {
+  return current?.written === true && current.path === path && current.attempt === attempt;
+}
+
 /**
  * Reads and writes one signed-in API resource. `initial` is the same resource already read on the
- * server (lib/api/server-resource.ts): it is shown at once and the first browser read is skipped.
- * Retry, refresh and writes work exactly as without it. Components using it are keyed by their
- * resource id, so `path` does not change after the first render.
+ * server (lib/api/server-resource.ts): it is shown at once instead of a loading state, and the
+ * browser still reads the resource once to refresh it (the seed may come from a cached page on
+ * Back). That read never replaces the result of a write made in the meantime.
  */
 export function useCustomerResource<T>(operation: string, path: string, parse: (data: unknown) => T, initial?: T) {
   const { reload } = useSession();
   const [attempt, setAttempt] = useState(0);
-  const [seededPath] = useState(() => (initial === undefined ? null : path));
   const [load, setLoad] = useState<Load<T> | undefined>(() => (initial === undefined ? undefined : { path, attempt: 0, data: initial }));
   const [pendingTarget, setPendingTarget] = useState<string | null>(null);
   const [writeFailure, setWriteFailure] = useState<{ target: string; error: AuthError } | null>(null);
@@ -32,24 +36,24 @@ export function useCustomerResource<T>(operation: string, path: string, parse: (
   const activeLoad = load?.path === path && load.attempt === attempt ? load : undefined;
 
   useEffect(() => {
-    if (attempt === 0 && path === seededPath) return;
     const controller = new AbortController();
     async function read() {
       let requestId: string | undefined;
       try {
         const result = await requestApi(operation, path, "GET", undefined, controller.signal);
         requestId = result.requestId;
-        if (!controller.signal.aborted) setLoad({ path, attempt, data: parse(result.data) });
+        const data = parse(result.data);
+        if (!controller.signal.aborted) setLoad((current) => (keepsWrite(current, path, attempt) ? current : { path, attempt, data }));
       } catch (error) {
         if (controller.signal.aborted) return;
         const failure = asApiError(error, requestId);
-        setLoad({ path, attempt, error: failure });
+        setLoad((current) => (keepsWrite(current, path, attempt) ? current : { path, attempt, error: failure }));
         if (failure.status === 401 && path.startsWith("/api/users/")) void reload();
       }
     }
     void read();
     return () => controller.abort();
-  }, [operation, path, parse, attempt, reload, seededPath]);
+  }, [operation, path, parse, attempt, reload]);
 
   useEffect(() => () => writing.current?.abort(), []);
 
@@ -64,7 +68,7 @@ export function useCustomerResource<T>(operation: string, path: string, parse: (
       const result = await requestApi(operation, target, method, body, controller.signal);
       requestId = result.requestId;
       if (controller.signal.aborted) return false;
-      setLoad({ path, attempt, data: parse(result.data) });
+      setLoad({ path, attempt, data: parse(result.data), written: true });
       return true;
     } catch (error) {
       if (controller.signal.aborted) return false;
