@@ -1,4 +1,4 @@
-import { CustomerOrder } from "@/components/customer-orders";
+import { CustomerOrder } from "@/features/account/customer-orders";
 import { isOrderId } from "@/lib/storefront-validation";
 
 export const metadata = { title: "Order details | Manly Motorrad", referrer: "no-referrer" as const };

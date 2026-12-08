@@ -1,5 +1,5 @@
-import { AuthShell } from "@/components/auth-shell";
-import { AccountForm } from "@/components/account-forms";
+import { AuthShell } from "@/features/account/auth-shell";
+import { AccountForm } from "@/features/account/account-forms";
 
 export const metadata = { title: "Owner sign-in | Manly Motorrad" };
 export default function OwnerLoginPage() {

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AccountPlaceholder, MyAccountShell } from "@/components/auth-shell";
-import { AccountProfile } from "@/components/account-profile";
+import { AccountPlaceholder, MyAccountShell } from "@/features/account/auth-shell";
+import { AccountProfile } from "@/features/account/account-profile";
 import { CustomerOnly } from "@/components/customer-resource";
-import { SavedAddresses } from "@/components/saved-addresses";
+import { SavedAddresses } from "@/features/account/saved-addresses";
 import { SessionBoundary, SessionServiceError } from "@/components/auth-session";
 import { Button } from "@/components/ui/button";
 import { readServerSession } from "@/lib/api/session";

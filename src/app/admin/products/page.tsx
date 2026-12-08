@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AuthShell } from "@/components/auth-shell";
+import { AuthShell } from "@/features/account/auth-shell";
 import { AccessDenied, SessionBoundary, SessionServiceError } from "@/components/auth-session";
 import { OwnerProductsList } from "@/components/owner-products-list";
 import { StatePanel } from "@/components/storefront-state";
