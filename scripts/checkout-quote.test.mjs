@@ -34,8 +34,8 @@ const additions = { discountPaise: 0, coupon: null };
 const coupon = { code: "RIDE10", kind: "percent", value: 10, description: null };
 
 // Evaluate the component's own payment predicates against the parsed quote.
-const checkoutSource = readFileSync(new URL("../src/app/checkout/page.tsx", import.meta.url), "utf8");
-const checkoutFile = ts.createSourceFile("page.tsx", checkoutSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+const checkoutSource = readFileSync(new URL("../src/features/checkout/checkout-review.tsx", import.meta.url), "utf8");
+const checkoutFile = ts.createSourceFile("checkout-review.tsx", checkoutSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 const review = checkoutFile.statements.find((node) => ts.isFunctionDeclaration(node) && node.name?.text === "CheckoutReview");
 const gateNames = ["blocked", "cartReason", "paymentReview", "paymentBlockedByAddress", "paymentConfigurationError", "mayStartPayment"];
 const gateStatements = review.body.statements.filter((node) => ts.isVariableStatement(node) &&
