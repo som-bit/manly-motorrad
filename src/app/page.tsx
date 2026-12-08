@@ -40,7 +40,7 @@ export default async function Home() {
         </div>
       </AssemblyHero>
       <section className={styles.parts} aria-labelledby="home-parts-title">
-        <header className={styles.partsHeader} data-reveal>
+        <header className={styles.partsHeader} data-reveal data-carbon-shade>
           <div><p className={styles.kicker}>Custom finishes · Twill or forged · Gloss or matte</p><h2 id="home-parts-title">Off the bench</h2></div>
           {products.length > 0 && <Link href="/catalog" className={`brass-link ${styles.heroLink}`}>See all parts <span aria-hidden="true">→</span></Link>}
         </header>

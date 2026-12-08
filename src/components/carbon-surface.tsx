@@ -2,10 +2,17 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { CARBON_WEAVE_GLSL } from "@/lib/carbon-weave-glsl";
 
 // Shader and constants match the reference mock (~/Projects/manly-prompts/mock.html) exactly.
 // Softened from the mock: uGain (0.85 storefront, 0.5 workshop), a soft shoulder that rolls off
 // the hottest highlights, a warmer highlight tint and a gentler click pulse. Easier on the eyes behind text.
+// The weave itself lives in lib/carbon-weave-glsl.ts, shared with the hero reveal.
+
+/** Headings the light stays off (uShade). Matches the --text-halo selector in components.css. */
+const SHADE_SELECTOR = "[data-carbon-shade], .page-head, .shopping-heading, .collection-heading, .product-detail-heading";
+const SHADE_SLOTS = 4;
+const SHADE_FEATHER = 96;
 const vertexSource = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
 
 const fragmentSource = `
@@ -15,37 +22,25 @@ const fragmentSource = `
   uniform float uBoost;
   uniform float uCell;
   uniform float uGain;
-  const float PI = 3.14159265;
+  uniform float uFeather;
+  // Pixel rects (x0, y0, x1, y1; GL origin bottom-left) of headings on screen: the light is kept
+  // off them so moving highlights never wash out text. Unused slots sit far off-canvas.
+  uniform vec4 uShade[4];
+  ${CARBON_WEAVE_GLSL}
+  float shadeAt(vec2 fc) {
+    float s = 0.0;
+    for (int i = 0; i < 4; i++) {
+      vec4 r = uShade[i];
+      vec2 outside = max(max(r.xy - fc, fc - r.zw), 0.0);
+      s = max(s, 1.0 - smoothstep(0.0, uFeather, length(outside)));
+    }
+    return 1.0 - 0.85 * s;
+  }
   void main() {
     vec2 fc = gl_FragCoord.xy;
     vec2 uv = fc / uRes.y;
     vec2 lp = vec2(uLight.x * uRes.x / uRes.y, uLight.y);
-    vec2 q = fc / uCell;
-    vec2 r = vec2(q.x + q.y, q.y - q.x) * 0.70710678;
-    vec2 c = floor(r);
-    vec2 f = fract(r);
-    float wt = step(mod(c.x - c.y, 4.0), 1.5);
-    float sx = PI * cos(PI * f.x);
-    float sy = PI * cos(PI * f.y);
-    vec2 g = mix(vec2(0.0, sy), vec2(sx, 0.0), wt);
-    float prof = mix(sin(PI * f.y), sin(PI * f.x), wt);
-    vec3 n = normalize(vec3(-g * 0.5, 1.0));
-    vec3 T = mix(vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), wt);
-    vec3 Lv = normalize(vec3(lp - uv, 0.42));
-    vec3 L = vec3((Lv.x + Lv.y) * 0.70710678, (Lv.y - Lv.x) * 0.70710678, Lv.z);
-    vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
-    float tH = dot(T, H);
-    float aniso = pow(sqrt(max(1.0 - tH * tH, 0.0)), 22.0);
-    float nh = max(dot(n, H), 0.0);
-    float spec = aniso * pow(nh, 8.0);
-    float coat = pow(max(H.z, 0.0), 160.0);
-    float d = length(lp - uv);
-    float att = 1.0 / (1.0 + d * d * 6.0);
-    float lit = (spec * 1.5 + coat * 0.9 + max(dot(n, L), 0.0) * 0.05) * att * (1.0 + uBoost * 1.2) * uGain;
-    lit = lit / (1.0 + lit * 0.6);
-    vec3 col = vec3(0.004) + vec3(0.010) * prof;
-    col *= smoothstep(0.02, 0.28, prof) * 0.8 + 0.2;
-    col += vec3(1.0, 0.90, 0.75) * lit * (0.35 + 0.65 * prof);
+    vec3 col = carbonWeave(fc, uv, lp, uCell, uBoost, uGain, shadeAt(fc));
     vec2 v = fc / uRes - 0.5;
     col *= mix(1.0, 0.45, smoothstep(0.25, 0.85, length(v)));
     gl_FragColor = vec4(pow(col, vec3(0.92)), 1.0);
@@ -90,17 +85,21 @@ function createRenderer(gl: WebGLRenderingContext) {
   const cell = gl.getUniformLocation(program, "uCell");
   const boostLocation = gl.getUniformLocation(program, "uBoost");
   const gain = gl.getUniformLocation(program, "uGain");
+  const feather = gl.getUniformLocation(program, "uFeather");
+  const shade = gl.getUniformLocation(program, "uShade");
 
   return {
-    resize(width: number, height: number, cellSize: number) {
+    resize(width: number, height: number, cellSize: number, featherSize: number) {
       gl.viewport(0, 0, width, height);
       gl.uniform2f(resolution, width, height);
       gl.uniform1f(cell, cellSize);
+      gl.uniform1f(feather, featherSize);
     },
-    draw(x: number, y: number, boost: number, intensity: number) {
+    draw(x: number, y: number, boost: number, intensity: number, shadeRects: Float32Array) {
       gl.uniform2f(light, x, y);
       gl.uniform1f(boostLocation, boost);
       gl.uniform1f(gain, intensity);
+      gl.uniform4fv(shade, shadeRects);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     dispose() {
@@ -132,6 +131,30 @@ export function CarbonSurface({ intensity = "full" }: { intensity?: "full" | "ca
     let x = 0.5, y = 0.7, targetX = x, targetY = y;
     let boost = 0, parity = 0;
     let fallbackX = "", fallbackY = "", fallbackGlow = "";
+    let scale = 1;
+    const shadeRects = new Float32Array(SHADE_SLOTS * 4);
+    let shaded: Element[] = [];
+    let shadedAt = -Infinity;
+
+    // Headings on screen, as GL pixel rects. The element list is re-read twice a second so
+    // client-side navigation picks up new pages; the rects themselves are read every frame.
+    function measureShade() {
+      const now = performance.now();
+      if (now - shadedAt > 500) {
+        shaded = Array.from(document.querySelectorAll(SHADE_SELECTOR));
+        shadedAt = now;
+      }
+      shadeRects.fill(-1e5);
+      let slot = 0;
+      for (const element of shaded) {
+        if (slot === SHADE_SLOTS) break;
+        const box = element.getBoundingClientRect();
+        if (!box.width || box.bottom < 0 || box.top > window.innerHeight) continue;
+        shadeRects.set([box.left * scale, canvas.height - box.bottom * scale, box.right * scale, canvas.height - box.top * scale], slot * 4);
+        slot += 1;
+      }
+      return shadeRects;
+    }
 
     function draw() {
       const still = motion.matches;
@@ -140,7 +163,7 @@ export function CarbonSurface({ intensity = "full" }: { intensity?: "full" | "ca
       const lightY = still ? 0.62 : y;
       const pulse = still || calm ? 0 : boost;
       const gain = calm ? 0.5 : 0.85;
-      if (renderer) renderer.draw(lightX, lightY, pulse, gain);
+      if (renderer) renderer.draw(lightX, lightY, pulse, gain, measureShade());
       else {
         // Only write when the rounded value changes: every write to <html> restyles the whole page.
         const nextX = `${(lightX * 100).toFixed(1)}%`;
@@ -158,7 +181,8 @@ export function CarbonSurface({ intensity = "full" }: { intensity?: "full" | "ca
         const dpr = Math.min(window.devicePixelRatio || 1, coarse.matches ? 1.5 : 1.75);
         canvas.width = Math.max(1, Math.round(canvas.clientWidth * dpr));
         canvas.height = Math.max(1, Math.round(canvas.clientHeight * dpr));
-        renderer.resize(canvas.width, canvas.height, (coarse.matches ? 7 : 8.5) * dpr);
+        scale = canvas.width / Math.max(1, canvas.clientWidth);
+        renderer.resize(canvas.width, canvas.height, (coarse.matches ? 7 : 8.5) * dpr, SHADE_FEATHER * dpr);
       }
       if (!document.hidden) draw();
     }
@@ -208,7 +232,11 @@ export function CarbonSurface({ intensity = "full" }: { intensity?: "full" | "ca
     }
     // As in the mock: scrolling moves the light down the page and counts as input.
     function scroll() {
-      if (motion.matches) return;
+      // A still frame still has to follow the headings it keeps the light off.
+      if (motion.matches) {
+        if (renderer && !frame) frame = window.requestAnimationFrame(() => { frame = 0; draw(); });
+        return;
+      }
       lastInput = performance.now();
       const height = document.body.scrollHeight || 1;
       targetY = Math.max(0.15, Math.min(0.9, 0.7 - (window.scrollY / height) * 0.6));
