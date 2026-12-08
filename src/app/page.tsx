@@ -31,18 +31,18 @@ export default async function Home() {
   return (
     <main id="main-content" className={styles.home} tabIndex={-1}>
       <AssemblyHero>
-        <p className={styles.kicker}>Carbon fibre · Classic motorcycles</p>
+        <p className={styles.kicker}>Carbon fibre parts · Made in India</p>
         <h1 id="hero-title">Carbon,<br /><em>cut</em> for the classics.</h1>
-        <p className={styles.description}>Parts matched to your bike, for Interceptor, Continental GT and CB350 owners.</p>
+        <p className={styles.description}>Made in [WORKSHOP CITY] for the Interceptor 650, Continental GT 650 and CB350. Each part is cut for one bike, not most bikes.</p>
         <div className={styles.heroActions}>
-          <Link href="/catalog" className="primary-link">Browse parts</Link>
-          <Link href="/catalog" className={`brass-link ${styles.heroLink}`}>Check fitment</Link>
+          <Link href="/catalog" className="primary-link">See all parts</Link>
+          <Link href="#fitment-title" className={`brass-link ${styles.heroLink}`}>Check fitment</Link>
         </div>
       </AssemblyHero>
       <section className={styles.parts} aria-labelledby="home-parts-title">
         <header className={styles.partsHeader} data-reveal>
-          <div><p className={styles.kicker}>Collection</p><h2 id="home-parts-title">Browse parts</h2></div>
-          {products.length > 0 && <Link href="/catalog" className={`brass-link ${styles.heroLink}`}>View catalog <span aria-hidden="true">→</span></Link>}
+          <div><p className={styles.kicker}>Custom finishes · Twill or forged · Gloss or matte</p><h2 id="home-parts-title">Off the bench</h2></div>
+          {products.length > 0 && <Link href="/catalog" className={`brass-link ${styles.heroLink}`}>See all parts <span aria-hidden="true">→</span></Link>}
         </header>
         <div className={`glass ${styles.fitment}`} role="search" aria-labelledby="fitment-title">
           <h2 id="fitment-title" className="sr-only">{models.length ? "Shop by motorcycle" : "Find parts"}</h2>
@@ -57,12 +57,12 @@ export default async function Home() {
                 {categories.map(({ value, name }) => <option value={value} key={value}>{name}</option>)}
               </NativeSelect>
             </label>}
-            <button className="primary-link" type="submit">Find parts</button>
-          </CatalogFilterForm> : <Link href="/catalog" className="brass-link">Browse the catalog</Link>}
+            <button className="primary-link" type="submit">Check fitment</button>
+          </CatalogFilterForm> : <Link href="/catalog" className="brass-link">See all parts</Link>}
         </div>
         {products.length > 0 && (catalog?.mode === "api" ? <WishlistControls next="/">{cards}</WishlistControls> : cards)}
         {products.length > 0 && catalog && <CatalogNotice preview={catalog.mode === "preview"} />}
-        {catalog && !products.length && <StatePanel headingLevel={3} title="No parts listed yet" description="Check back for new listings." />}
+        {catalog && !products.length && <StatePanel headingLevel={3} title="Nothing listed yet." description="The workshop is between batches. Check back soon, or ask us to make the part you need." />}
         {!catalog && <CatalogUnavailable requestId={result.status === "unavailable" ? result.requestId : undefined} headingLevel={3} />}
       </section>
     </main>

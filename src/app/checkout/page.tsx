@@ -414,7 +414,7 @@ export default function CheckoutPage() {
   if (!hadCustomerSession && session.user?.role === "customer") setHadCustomerSession(true);
 
   return <main id="main-content" className="shopping-page" tabIndex={-1}>
-    <header className="shopping-heading"><p className="eyebrow">Secure checkout</p><h1>Checkout</h1></header>
+    <header className="shopping-heading"><p className="eyebrow">Delivery and payment</p><h1>Checkout</h1></header>
     {hadCustomerSession && session.status === "guest" ? (
       <div className="shopping-summary checkout-panel checkout-session">
         <p role="status">Your session expired. Sign in again to continue checkout.</p>

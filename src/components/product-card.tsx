@@ -23,7 +23,7 @@ export function ProductCard({ product, index, query = {}, next, prioritizePhoto 
           {photo ? (
             <ProductPhoto photo={photo} width={780} height={665} priority={prioritizePhoto && index === 0} className="product-photo" />
           ) : (
-            <span className="card-photo-placeholder">{product.reference ? "Workshop showcase" : isSample ? "Sample · no photo" : "Photo unavailable"}</span>
+            <span className="card-photo-placeholder">{product.reference ? "Workshop build · photo to follow" : isSample ? "Sample listing" : "Photo to follow"}</span>
           )}
         </div>
         <div className="product-info">
@@ -33,13 +33,13 @@ export function ProductCard({ product, index, query = {}, next, prioritizePhoto 
           </div>
           <div className="editorial-card-row">
             {product.mode === "api" && <p className="storefront-price">{productPrice(product)}</p>}
-            <span className="brass-link editorial-card-action" aria-hidden="true">View part →</span>
+            <span className="brass-link editorial-card-action" aria-hidden="true">See the part →</span>
           </div>
           <div className="editorial-card-details">
             <p className="product-category">{product.category}{isSample && " · Sample"}</p>
-            {product.models.length > 0 && <p className="card-fitment">{product.models.join(" / ")}{isSample && " · unverified"}</p>}
+            {product.models.length > 0 && <p className="card-fitment label">Fits: {product.models.join(" / ")}{isSample && " · not checked"}</p>}
             {product.mode === "api" && <p className="card-availability" data-availability={product.availability ?? "unknown"}>{productAvailability(product)}</p>}
-            {product.mode === "api" && product.availability === "made_to_order" && product.leadTime && <p className="card-lead-time">Manufacturing lead time: {product.leadTime.minDays}–{product.leadTime.maxDays} days</p>}
+            {product.mode === "api" && product.availability === "made_to_order" && product.leadTime && <p className="card-lead-time label">Made to order · {product.leadTime.minDays}–{product.leadTime.maxDays} days</p>}
           </div>
         </div>
       </Link>

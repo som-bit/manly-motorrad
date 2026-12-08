@@ -17,7 +17,7 @@ export function ProductActions({ slug, name, next, canAddToCart }: {
   const { session } = useSession();
   if (session.user?.role === "owner") return null;
   return <section className="product-actions" aria-label="Wishlist and cart">
-    {session.status !== "error" && (!canAddToCart ? <p className="field-help">This part is unavailable to add to cart.</p>
+    {session.status !== "error" && (!canAddToCart ? <p className="field-help">Not available to order online. Ask us about it.</p>
       : session.status === "loading" ? <CartActionLoading label="Checking your session" />
       // Signed-out visitors use the guest cart; it merges into the account cart at sign-in.
       : session.user ? <AddToCart key={session.user.id + slug} slug={slug} next={next} base={cartPath} />
@@ -59,7 +59,7 @@ function AddToCart({ slug, next, base }: { slug: string; next: string; base: str
       <p>{cartBlockMessage(line.reason)}</p>
       <div><Button asChild variant="outline"><Link href="/cart">Manage in cart</Link></Button></div>
     </Alert>}
-    {line && added && <ActionConfirmation message={line.status === "available" ? "Added to your cart." : "Added to your cart. " + cartBlockMessage(line.reason)}>
+    {line && added && <ActionConfirmation message={line.status === "available" ? "In the cart." : "In the cart. " + cartBlockMessage(line.reason)}>
       <Button asChild variant={line.status === "available" ? "default" : "outline"}><Link href="/cart">View cart</Link></Button>
     </ActionConfirmation>}
     {line?.status === "available" && !added && <Button asChild variant="outline"><Link href="/cart">In your cart · View cart</Link></Button>}

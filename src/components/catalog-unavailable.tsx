@@ -27,8 +27,8 @@ export function CatalogUnavailable({ requestId, page = "catalog", headingLevel =
         <StatePanel
           error
           headingLevel={headingLevel}
-          title={product ? "Part details are temporarily unavailable" : "The parts catalog is temporarily unavailable"}
-          description="Try loading this page again in a moment."
+          title={product ? "We can’t load this part right now." : "We can’t load the catalog right now."}
+          description="The fault is on our side. Try again in a minute."
           actions={
             <Button aria-disabled={pending} onClick={retry}>{pending ? "Retrying…" : "Try again"}</Button>
           }

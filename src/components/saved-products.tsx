@@ -57,8 +57,8 @@ function Wishlist() {
     {resource.loading && <LoadingRows label="Loading your wishlist" variant="wishlist" />}
     <ApiFeedback error={resource.error} retry={resource.retry} next="/wishlist" />
     {resource.data && (resource.data.length === 0
-      ? <StatePanel title="Your wishlist is empty" description="Save a part to find it quickly next time." actions={
-        <Button asChild><Link href="/catalog">Browse parts</Link></Button>
+      ? <StatePanel title="No parts set aside." description="Save a part and it waits here until you’re ready." actions={
+        <Button asChild><Link href="/catalog">See all parts</Link></Button>
       } />
       : <ul className="customer-list saved-items-list">{resource.data.map((product) => (
         <li className="customer-item saved-item" key={product.slug}>
@@ -98,8 +98,8 @@ function Cart({ base }: { base: string }) {
     {resource.loading && <SavedItemsPlaceholder kind="cart" />}
     <ApiFeedback error={resource.error} retry={resource.retry} next="/cart" />
     {cart && (cart.items.length === 0 ? (
-      <StatePanel title="Your cart is empty" description="Choose an available part from the catalog to add to your cart." actions={
-        <Button asChild><Link href="/catalog">Browse parts</Link></Button>
+      <StatePanel title="Nothing on the bench yet." description="Pick a part that fits your bike and it lands here." actions={
+        <Button asChild><Link href="/catalog">See all parts</Link></Button>
       } />
     ) : (
       <div className="shopping-cart-grid">
@@ -120,11 +120,11 @@ function Cart({ base }: { base: string }) {
           <div className="cart-summary-action">
             <dl className="cart-subtotal"><dt>Parts subtotal</dt><dd><strong>{formatPaise(cart.subtotalPaise)}</strong></dd></dl>
             {blocked.length === 0 && (resource.pending
-              ? <Button disabled>{guest ? "Sign in to check out" : "Review checkout"}</Button>
+              ? <Button disabled>{guest ? "Sign in to check out" : "Go to checkout"}</Button>
               : guest ? <Button asChild><Link href={"/login?next=" + encodeURIComponent("/checkout")}>Sign in to check out</Link></Button>
-              : <Button asChild><Link href="/checkout">Review checkout</Link></Button>)}
+              : <Button asChild><Link href="/checkout">Go to checkout</Link></Button>)}
           </div>
-          {guest && <p className="field-help">Your cart is kept when you sign in or create an account.</p>}
+          {guest && <p className="field-help">Your cart stays put when you sign in or create an account.</p>}
           {blocked.length > 0 && <Alert variant="warning" role="note" className="cart-line-notice">
             <p><strong>Update your cart before checkout</strong></p>
             <ul className="cart-blocked-items">

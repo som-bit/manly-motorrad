@@ -7,10 +7,10 @@ import { logBrowserEvent } from "@/lib/browser-api";
 
 export default function StorefrontError({ reset }: { reset: () => void }) {
   return <main id="main-content" className="store-page-error" tabIndex={-1}>
-    <StatePanel error headingLevel={1} title="This page couldn’t load" description="Try loading it again, or return to the parts catalog." actions={
+    <StatePanel error headingLevel={1} title="Something broke on our side." description="Try the page again. If it keeps failing, the parts list still works." actions={
       <>
         <Button onClick={() => { logBrowserEvent("ui.route_retry"); reset(); }}>Try again</Button>
-        <Button asChild variant="outline"><Link href="/catalog">Browse parts</Link></Button>
+        <Button asChild variant="outline"><Link href="/catalog">See all parts</Link></Button>
       </>
     } />
   </main>;

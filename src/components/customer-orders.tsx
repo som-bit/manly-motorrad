@@ -31,8 +31,8 @@ function OrdersList() {
   if (orders.error) return <ApiFeedback
     error={safeOrderError(orders.error, "We couldn’t load your orders.")}
     next="/orders" retry={orders.error.status === 401 ? undefined : orders.retry} />;
-  if (!orders.data?.length) return <StatePanel title="No orders yet" description="Your orders will appear here once you start payment."
-    actions={<Button asChild><Link href="/catalog">Browse parts</Link></Button>} />;
+  if (!orders.data?.length) return <StatePanel title="No orders yet." description="Once you pay for a part, it shows up here with its progress."
+    actions={<Button asChild><Link href="/catalog">See all parts</Link></Button>} />;
   return <ul className="orders-list">
     {orders.data.map((order) => (
       <li className="shopping-summary checkout-panel" key={order.id}>
@@ -60,7 +60,7 @@ export function CustomerOrder({ id, checkPayment }: { id?: string; checkPayment:
     <Link className="shopping-back" href="/orders">← Back to My Orders</Link>
     <header className="shopping-heading"><p className="eyebrow">Your account</p><h1>Order details</h1></header>
     <OrdersCustomer next={next}>
-      {!id ? <StatePanel title="Order not found" description="This order isn’t available in your account." />
+      {!id ? <StatePanel title="We can’t find that order." description="It isn’t linked to the account you’re signed in with." />
         : <OrderPayment key={next} id={id} next={next} checkPayment={checkPayment} render={(payment, summary) => (
           <div className="checkout-grid">
             <section className="shopping-summary checkout-panel" aria-labelledby="order-status-heading">

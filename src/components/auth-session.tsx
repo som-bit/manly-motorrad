@@ -121,7 +121,7 @@ export function AccountNavigation() {
         {showShoppingLinks && <Link href="/wishlist" aria-current={pathname === "/wishlist" ? "page" : undefined}>Wishlist</Link>}
         {session.user?.role === "owner" && <Link href="/admin" aria-current={pathname === "/admin" ? "page" : undefined}>Workshop</Link>}
         <Link href={accountHref} aria-current={pathname === accountHref ? "page" : undefined}>
-          {session.status === "error" ? "Account unavailable" : "Account"}
+          Account
         </Link>
         {session.user?.role === "customer" && <Link href="/orders"
           aria-current={pathname === "/orders" || pathname.startsWith("/orders/") ? "page" : undefined}>Orders</Link>}
@@ -137,10 +137,10 @@ export function SessionServiceError() {
   const router = useRouter();
   const { reload, session } = useSession();
   return <section className="auth-feedback" aria-labelledby="session-error-title">
-    <h2 id="session-error-title">We couldn’t check your session.</h2>
-    <p>The account service is unavailable. Please try again.</p>
-    <Button disabled={session.status === "loading"} onClick={() => { logBrowserEvent("ui.retry", session.requestId); void reload(); router.refresh(); }}>Retry session check</Button>
-    <Link className="auth-text-link" href="/catalog">Continue browsing parts</Link>
+    <h2 id="session-error-title">We can’t reach your account right now.</h2>
+    <p>The fault is on our side. Browsing parts still works; try again in a minute.</p>
+    <Button disabled={session.status === "loading"} onClick={() => { logBrowserEvent("ui.retry", session.requestId); void reload(); router.refresh(); }}>Try again</Button>
+    <Link className="auth-text-link" href="/catalog">See all parts</Link>
   </section>;
 }
 

@@ -26,7 +26,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const backHref = "/catalog" + search;
   if (result.status !== "ok") return (
     <main id="main-content" className="product-detail-page" tabIndex={-1}>
-      <nav className="product-breadcrumb" aria-label="Breadcrumb"><Link href={backHref}>← Back to catalog</Link></nav>
+      <nav className="product-breadcrumb" aria-label="Breadcrumb"><Link href={backHref}>← All parts</Link></nav>
       <CatalogUnavailable page="product" requestId={result.requestId} headingLevel={1} />
     </main>
   );
@@ -39,26 +39,26 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const confirmedFitment = product.mode === "api" && fitment?.status === "known" && fitment.entries.length > 0 && !incompleteFitment;
   const fitmentDetails = (
     <section className="detail-fitment" aria-labelledby="fitment-heading">
-      <h2 id="fitment-heading">{confirmedFitment ? "Confirmed fitment"
-        : isSample ? "Sample motorcycle fitment · unverified" : "Motorcycle fitment"}</h2>
+      <h2 id="fitment-heading">{confirmedFitment ? "Fits"
+        : isSample ? "Sample fitment · not checked" : "Fitment"}</h2>
       {fitment?.entries.length ? (
         <ul>{fitment.entries.map((entry, index) => (
-          <li key={`${entry.model}-${index}`}>{entry.modelName} · {entry.years?.length ? entry.years.join(", ") : "Confirm model year"} · {entry.variant || "Confirm variant"}</li>
+          <li key={`${entry.model}-${index}`}>{entry.modelName} · {entry.years?.length ? entry.years.join(", ") : "Year to confirm"} · {entry.variant || "Variant to confirm"}</li>
         ))}</ul>
       ) : product.models.length > 0 ? (
         <ul>{product.models.map((model) => <li key={model}>{model}</li>)}</ul>
-      ) : <p className="detail-note">No motorcycle fitment has been listed for this part.</p>}
+      ) : <p className="detail-note">No fitment listed yet. Ask us before you order.</p>}
       {fitment?.notes && <p className="detail-note">{fitment.notes}</p>}
       {!isSample && !confirmedFitment && <p className="detail-note">
-        Confirm your motorcycle’s model year and variant with Manly Motorrad before ordering.
-        {incompleteFitment && product.models.length > 0 && " Some fitment details are missing."}
+        Tell us your bike’s year and variant before you order.
+        {incompleteFitment && product.models.length > 0 && " Some details are still to confirm."}
       </p>}
     </section>
   );
   const showSummary = product.mode === "api" || isSample || Boolean(product.description);
   return (
     <main id="main-content" className="product-detail-page" tabIndex={-1}>
-      <nav className="product-breadcrumb" aria-label="Breadcrumb"><Link href={backHref}>← Back to catalog</Link><span aria-hidden="true">/</span><span>{product.category}</span></nav>
+      <nav className="product-breadcrumb" aria-label="Breadcrumb"><Link href={backHref}>← All parts</Link><span aria-hidden="true">/</span><span>{product.category}</span></nav>
       <div className="product-detail-grid">
         <header className="product-detail-heading">
           <p className="eyebrow">{product.category}</p>
@@ -80,7 +80,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
                 <p className="pill availability-pill" data-availability={product.availability ?? "unknown"}>{productAvailability(product)}</p>
                 {product.availability === "made_to_order" && product.leadTime && (
                   <>
-                    <p>Manufacturing lead time: {product.leadTime.minDays}–{product.leadTime.maxDays} days</p>
+                    <p className="label">Made to order · {product.leadTime.minDays}–{product.leadTime.maxDays} days</p>
                     {product.leadTime.note && <p>{product.leadTime.note}</p>}
                   </>
                 )}
@@ -89,21 +89,21 @@ export default async function ProductPage({ params, searchParams }: Props) {
               <ProductActions key={product.slug} slug={product.slug} name={product.name} next={productHref} canAddToCart={canAddToCart} />
               {fitmentDetails}
             </>
-          ) : isSample ? <p className="detail-note">Illustrative listing · unavailable to order.</p> : null}
+          ) : isSample ? <p className="detail-note">Sample listing. Not for sale.</p> : null}
           {product.description && <p className="detail-note">{product.description}</p>}
         </div>}
       </div>
       <div className="product-support" data-reveal>
         {(product.mode !== "api" || product.installationNotes) && <div className="product-specifications">
           {product.mode !== "api" && fitmentDetails}
-          {product.installationNotes && <section className="detail-fitment"><h2>Installation notes</h2><p className="detail-note">{product.installationNotes}</p></section>}
+          {product.installationNotes && <section className="detail-fitment"><h2>Fitting notes</h2><p className="detail-note">{product.installationNotes}</p></section>}
         </div>}
         {product.reference && (
           <section className="customer-surface" aria-labelledby="showcase-source">
             <h2 id="showcase-source">From the workshop</h2>
-            <p>This part is featured by Manly Motorrad. Contact the workshop to confirm motorcycle fitment, price and availability.</p>
+            <p>A one-off from the workshop, not a stock part. Ask us about fitment, price and lead time for yours.</p>
             <a className="auth-text-link" href={product.reference} target="_blank" rel="noopener noreferrer">
-              View the @manlymotorrad Instagram highlight <span aria-hidden="true">↗</span>
+              See the build on @manlymotorrad <span aria-hidden="true">↗</span>
             </a>
           </section>
         )}

@@ -59,13 +59,13 @@ function EnquiriesSection() {
   if (enquiries.loading) return <LoadingRows label="Loading your enquiries" variant="cart" />;
   if (enquiries.error) return <ApiFeedback error={safeOrderError(enquiries.error, "We couldn’t load your enquiries.")}
     next="/enquiries" retry={enquiries.error.status === 401 ? undefined : enquiries.retry} />;
-  if (!enquiries.data?.length) return <StatePanel title="No enquiries yet"
-    description="Tell us your bike and the part you have in mind. The workshop replies with a quote, lead time and price."
-    actions={<Button asChild><Link href="/enquiries/new">Start an enquiry</Link></Button>} />;
+  if (!enquiries.data?.length) return <StatePanel title="No custom work on the books."
+    description="Tell us the bike and the part you have in mind. We reply with a written quote: spec, price and lead time."
+    actions={<Button asChild><Link href="/enquiries/new">Request a custom part</Link></Button>} />;
   return <section aria-labelledby="enquiries-heading" className="work-section">
     <div className="work-section-head">
       <h2 id="enquiries-heading">Enquiries</h2>
-      <Button asChild><Link href="/enquiries/new">New enquiry</Link></Button>
+      <Button asChild><Link href="/enquiries/new">Request a custom part</Link></Button>
     </div>
     <ul className="orders-list">
       {enquiries.data.map((enquiry) => <li className="shopping-summary checkout-panel" key={enquiry.id}>
@@ -85,7 +85,7 @@ function EnquiriesSection() {
 
 export function CustomerEnquiries() {
   return <WorkPage title="My enquiries">
-    <p className="work-intro">Custom carbon parts made for your motorcycle. Send photos and details, review the quote, and track the build.</p>
+    <p className="work-intro">Parts we don’t list, made for your bike. Send photos, get a quote, follow the build.</p>
     <WorkCustomer next="/enquiries">
       <CustomOrdersSection />
       <EnquiriesSection />

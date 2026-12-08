@@ -17,9 +17,9 @@ const labels: Record<string, string> = {
   notes: "Notes", photos: "Reference photos",
 };
 const finishHelp: Record<Finish, string> = {
-  gloss_twill: "Classic 2×2 twill weave under a deep clear coat.", matte_twill: "Twill weave with a satin, low-glare finish.",
-  forged_gloss: "Marbled forged carbon under a gloss coat.", forged_matte: "Marbled forged carbon with a satin finish.",
-  other: "Describe a colour tint, weave or finish we should match.",
+  gloss_twill: "2×2 twill under a gloss [CLEAR COAT] clear.", matte_twill: "2×2 twill under a satin clear. Less glare.",
+  forged_gloss: "Forged carbon, marbled, under a gloss clear.", forged_matte: "Forged carbon, marbled, under a satin clear.",
+  other: "A tint, weave or finish you want matched. Describe it below.",
 };
 
 export function EnquiryForm() {
@@ -79,7 +79,7 @@ export function EnquiryForm() {
       <legend className="sr-only">Your motorcycle and part</legend>
       <div className="lead-time-fields">
         <label htmlFor="modelName">Motorcycle model
-          <input id="modelName" name="modelName" required maxLength={100} autoComplete="off" placeholder="e.g. BMW S 1000 RR"
+          <input id="modelName" name="modelName" required maxLength={100} autoComplete="off" placeholder="e.g. Continental GT 650"
             aria-invalid={invalid("modelName")} /></label>
         <label htmlFor="year">Model year
           <input id="year" name="year" required inputMode="numeric" pattern="\d{4}" maxLength={4} placeholder={String(maxYear - 1)}

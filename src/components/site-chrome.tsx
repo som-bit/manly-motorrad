@@ -17,7 +17,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <Link className="footer-brand" href="/">Manly <strong>Motorrad</strong></Link>
       <div className="footer-meta">
-        <p className="footer-tagline">Carbon fibre parts for classic motorcycles.</p>
+        <p className="footer-tagline">Carbon fibre parts for classic motorcycles. Made in [WORKSHOP CITY], India.</p>
         <nav className="footer-links" aria-label="Footer navigation">
           <Link href="/catalog">{process.env.CATALOG_MODE === "api" ? "Parts catalog" : "Catalog preview"}</Link>
         </nav>
@@ -27,5 +27,5 @@ export function SiteFooter() {
 }
 
 export function CatalogNotice({ preview = false }: { preview?: boolean }) {
-  return <p className="collection-notice glass">Confirm model year and variant fitment with Manly Motorrad before ordering.{preview && <> Parts marked <strong>Sample</strong> are illustrative and have unverified fitment.</>}</p>;
+  return <p className="collection-notice glass">Tell us your bike’s year and variant before you order. We’d rather check than guess.{preview && <> Parts marked <strong>Sample</strong> are for illustration; their fitment isn’t checked.</>}</p>;
 }

@@ -24,7 +24,7 @@ export const viewport: Viewport = { viewportFit: "cover", themeColor: BRAND_HEX.
 
 export const metadata: Metadata = {
   title: "Manly Motorrad | Carbon parts catalog",
-  description: "Explore Manly Motorrad motorcycle parts, listed motorcycle models and creator-credited product photography. Confirm fitment before ordering.",
+  description: "Carbon fibre parts for the Royal Enfield Interceptor 650, Continental GT 650 and other classics. Made in India. Check fitment before you order.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -96,6 +96,6 @@ export function productAvailability(product: CatalogProduct) {
     case "out_of_stock": return "Out of stock";
     case "made_to_order": return "Made to order";
     case "coming_soon": return "Coming soon";
-    default: return "Confirm availability with Manly Motorrad";
+    default: return "Ask us about availability";
   }
 }

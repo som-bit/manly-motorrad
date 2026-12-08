@@ -22,13 +22,13 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   return (
     <main id="main-content" className="collection-page" tabIndex={-1}>
       <div className="collection-heading">
-        <p className="eyebrow">Collection</p>
+        <p className="eyebrow">The catalog</p>
         <h1>Parts catalog</h1>
-        <p>Browse by motorcycle model and part category.</p>
+        <p>Everything we make, sorted by bike. Pick yours to see what fits.</p>
       </div>
       {response.status === "ok" && <CatalogResults catalog={response.data} query={query} />}
       {response.status === "invalid-filter" && (
-        <StatePanel title="This filter link is no longer valid" description="Clear the filters to choose from the current motorcycle models and categories." actions={
+        <StatePanel title="That filter link has gone stale." description="The bikes or categories in it have changed. Clear it and pick again." actions={
           <Button asChild variant="outline"><Link href="/catalog">Clear filters</Link></Button>
         } />
       )}
@@ -75,7 +75,7 @@ function CatalogResults({ catalog, query }: { catalog: CatalogListing; query: Ca
           </NativeSelect>
         </Field>
         <div className="catalog-filter-actions">
-          <Button type="submit">Apply filters</Button>
+          <Button type="submit">Show parts</Button>
         </div>
       </CatalogFilterForm>
       <div className="catalog-results-bar">
@@ -88,13 +88,14 @@ function CatalogResults({ catalog, query }: { catalog: CatalogListing; query: Ca
       {products.length > 0 && (
         catalog.mode === "api" ? <WishlistControls next={"/catalog" + catalogSearch(query)}>{cards}</WishlistControls> : cards
       )}
-      {!products.length && catalog.total === 0 && <StatePanel title="No parts listed yet" description="Check back for new listings." />}
-      {!products.length && outOfRange && <StatePanel title="No parts on this page" description="Return to the first page of these results." actions={
+      {!products.length && catalog.total === 0 && <StatePanel title="Nothing listed yet." description="The workshop is between batches. Check back soon, or ask us to make the part you need." />}
+      {!products.length && outOfRange && <StatePanel title="Nothing on this page." description="The list is shorter than the link expects. Start from page one." actions={
         <Button asChild variant="outline"><Link href={firstPageHref}>First page</Link></Button>
       } />}
-      {noMatches && <StatePanel title="No matching parts" description="Try another motorcycle or category, or clear the filters." actions={
+      {noMatches && <StatePanel title="Nothing for that combination yet." description="Try another bike or category, or ask us to make it." actions={<>
+        <Button asChild><Link href="/enquiries/new">Request a custom part</Link></Button>
         <Button asChild variant="outline"><Link href="/catalog">Clear filters</Link></Button>
-      } />}
+      </>} />}
       {!outOfRange && pagination.totalPages > 1 && (
         <nav className="catalog-pagination" aria-label="Catalog pages">
           {pagination.page > 1 && <Button asChild variant="outline">
