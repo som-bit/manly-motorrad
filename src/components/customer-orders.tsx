@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useSession } from "@/components/auth-session";
 import { ApiFeedback, CustomerOnly, SignInLink, useCustomerResource } from "@/components/customer-resource";
-import { OrderAmounts, OrderPayment, orderStatusLabel } from "@/components/order-payment";
+import { OrderAmounts, OrderPayment, orderStatusLabel } from "@/features/checkout/order-payment";
 import { LoadingRows, StatePanel } from "@/components/storefront-state";
 import { Button } from "@/components/ui/button";
 import { parseOrders } from "@/lib/api/customer";

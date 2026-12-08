@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useSession } from "@/components/auth-session";
 import { ApiFeedback } from "@/components/customer-resource";
-import { RazorpayPayment } from "@/components/razorpay-payment";
+import { RazorpayPayment } from "@/features/checkout/razorpay-payment";
 import { LoadingRows, StatePanel } from "@/components/storefront-state";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";

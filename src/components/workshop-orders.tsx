@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { AccessDenied, useSession } from "@/components/auth-session";
 import { ApiFeedback } from "@/components/customer-resource";
-import { OrderAmounts, orderStatusLabel } from "@/components/order-payment";
+import { OrderAmounts, orderStatusLabel } from "@/features/checkout/order-payment";
 import { LoadingRows, StatePanel } from "@/components/storefront-state";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
