@@ -26,7 +26,6 @@ export default function GlobalError({ retry }: { retry: () => void }) {
             <>
               <Button onClick={() => { logBrowserEvent("ui.route_retry"); retry(); }}>Try again</Button>
               {/* A plain link: the app's router may be the part that failed. */}
-              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
               <Button asChild variant="outline"><a href="/catalog">See all parts</a></Button>
             </>
           } />

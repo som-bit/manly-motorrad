@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { newPasswordError, signInDestination } from "@/lib/auth";
 import { AuthError, authRequest } from "@/lib/api/client";
 import { useSession } from "@/components/auth-session";
-import { indianMobileHelp, indianMobilePattern } from "@/lib/storefront-validation";
 
 type FormKind = "login" | "owner" | "signup" | "forgot" | "reset";
 function FormErrors({ error }: { error: AuthError | null }) {
