@@ -131,7 +131,7 @@ export function AddProductForm() {
         <p className="field-help">Optional: enter both lead times, or leave both blank if unknown.</p>
         <label htmlFor="alt">Photo description <span className="field-optional">Optional</span><input id="alt" name="alt" maxLength={150} /><span className="field-help">Describe what’s shown. Defaults to the product name.</span></label>
         <label htmlFor="photo">Product photo<input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required onChange={(event) => { const file = event.currentTarget.files?.[0] ?? null; setPhoto(file); setPreview(file ? URL.createObjectURL(file) : ""); }} /><span className="field-help">JPEG, PNG, or WebP, up to 4 MiB. Use a photo you have permission to publish; it will be credited to Manly Motorrad.</span></label>
-        {preview && <figure className="upload-preview corner-frame"><Image src={preview} alt="Selected product photo preview" width={640} height={480} unoptimized /><figcaption>{photo?.name} · Photo preview</figcaption></figure>}
+        {preview && <figure className="upload-preview"><Image src={preview} alt="Selected product photo preview" width={640} height={480} unoptimized /><figcaption>{photo?.name} · Photo preview</figcaption></figure>}
         <button className="primary-link" type="submit" disabled={pending}>{pending ? "Uploading photo and publishing…" : "Publish product"}<span aria-hidden="true">→</span></button>
       </fieldset>
       {pending && <p role="status" className="field-help">Uploading your photo and publishing the product. Please keep this page open.</p>}

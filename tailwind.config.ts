@@ -1,7 +1,12 @@
 import type { Config } from "tailwindcss";
 
-// Spacing, type and motion utilities are limited to the design tokens (src/styles/tokens.css).
-const space = { 0: "0px", px: "1px", 1: "4px", 2: "8px", 3: "12px", 4: "16px", 6: "24px", 8: "32px", 12: "48px", 16: "64px", 24: "96px" };
+// Utilities are limited to the design tokens and read them from src/styles/tokens.css, so values are
+// defined in one place. Rules: CLAUDE.md "Design rules".
+const space = {
+  0: "0px", px: "1px",
+  1: "var(--space-1)", 2: "var(--space-2)", 3: "var(--space-3)", 4: "var(--space-4)", 6: "var(--space-6)",
+  8: "var(--space-8)", 12: "var(--space-12)", 16: "var(--space-16)", 24: "var(--space-24)", 32: "var(--space-32)",
+};
 
 const config: Config = {
   content: ["./src/**/*.{js,ts,jsx,tsx,mdx}"],
@@ -11,16 +16,20 @@ const config: Config = {
     margin: { ...space, auto: "auto" },
     gap: space,
     space,
+    fontFamily: { sans: "var(--font-sans)", mono: "var(--font-mono)" },
     fontSize: {
-      xs: ["12px", { lineHeight: "1.5" }],
-      sm: ["14px", { lineHeight: "1.6" }],
-      base: ["16px", { lineHeight: "1.6" }],
-      lg: ["20px", { lineHeight: "1.35" }],
-      xl: ["28px", { lineHeight: "1.25" }],
-      display: ["var(--text-display)", { lineHeight: "1.1" }],
+      label: ["var(--text-label)", { lineHeight: "var(--leading-body)", letterSpacing: "var(--tracking-label)" }],
+      small: ["var(--text-small)", { lineHeight: "var(--leading-body)" }],
+      body: ["var(--text-body)", { lineHeight: "var(--leading-body)" }],
+      h3: ["var(--text-h3)", { lineHeight: "var(--leading-heading)" }],
+      h2: ["var(--text-h2)", { lineHeight: "var(--leading-heading)" }],
+      "display-sm": ["var(--text-display-sm)", { lineHeight: "var(--leading-display)" }],
+      "display-md": ["var(--text-display-md)", { lineHeight: "var(--leading-display)" }],
+      "display-lg": ["var(--text-display-lg)", { lineHeight: "var(--leading-display)" }],
     },
-    transitionDuration: { DEFAULT: "250ms", micro: "150ms", ui: "250ms", reveal: "500ms" },
-    transitionTimingFunction: { DEFAULT: "cubic-bezier(.2, .7, .2, 1)" },
+    borderRadius: { none: "0", DEFAULT: "var(--radius)" },
+    transitionDuration: { DEFAULT: "var(--dur-ui)", micro: "var(--dur-micro)", ui: "var(--dur-ui)", reveal: "var(--dur-reveal)" },
+    transitionTimingFunction: { DEFAULT: "var(--ease)" },
   },
   plugins: [],
 };

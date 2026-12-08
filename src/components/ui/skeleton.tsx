@@ -7,7 +7,7 @@ export function Skeleton({ className, ...props }: ComponentProps<"div">) {
       {...props}
       data-slot="skeleton"
       aria-hidden="true"
-      className={cn("carbon-skeleton rounded-[var(--radius)]", className)}
+      className={cn("carbon-skeleton", className)}
     />
   );
 }

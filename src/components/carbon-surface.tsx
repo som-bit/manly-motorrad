@@ -145,7 +145,8 @@ export function CarbonSurface({ intensity = "full" }: { intensity?: "full" | "ca
         // Only write when the rounded value changes: every write to <html> restyles the whole page.
         const nextX = `${(lightX * 100).toFixed(1)}%`;
         const nextY = `${((1 - lightY) * 100).toFixed(1)}%`;
-        const nextGlow = (0.1 * gain * (1 + pulse * 0.6)).toFixed(3);
+        // A percentage: the CSS fallback mixes bone into transparent by this amount (base.css).
+        const nextGlow = `${(10 * gain * (1 + pulse * 0.6)).toFixed(1)}%`;
         if (nextX !== fallbackX) root.style.setProperty("--mx", (fallbackX = nextX));
         if (nextY !== fallbackY) root.style.setProperty("--my", (fallbackY = nextY));
         if (nextGlow !== fallbackGlow) surface.style.setProperty("--carbon-glow", (fallbackGlow = nextGlow));

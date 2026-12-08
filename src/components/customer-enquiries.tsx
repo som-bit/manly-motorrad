@@ -14,7 +14,7 @@ import { safeOrderError } from "@/lib/orders-api";
 export function WorkPage({ title, back, children }: { title: string; back?: { href: string; label: string }; children: ReactNode }) {
   return <main id="main-content" className="shopping-page" tabIndex={-1}>
     {back && <Link className="shopping-back" href={back.href}>← {back.label}</Link>}
-    <header className="shopping-heading"><p className="eyebrow"><span className="accent-line" />Custom work</p><h1>{title}</h1></header>
+    <header className="shopping-heading"><p className="eyebrow">Custom work</p><h1>{title}</h1></header>
     {children}
   </main>;
 }

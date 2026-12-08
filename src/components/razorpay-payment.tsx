@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { logBrowserEvent } from "@/lib/browser-api";
 import { formatPaise } from "@/lib/customer-api";
 import type { RazorpayCheckout, RazorpayVerification } from "@/lib/orders-api";
-import { THEME_COLORS } from "@/lib/theme";
+import { BRAND_HEX } from "@/lib/theme";
 
 type CheckoutOptions = {
   key: string; amount: number; currency: "INR"; name: string; description: string; order_id: string;
@@ -120,7 +120,7 @@ export function RazorpayPayment({ checkout, totalPaise, requestId, disabled, onB
         name: "Manly Motorrad",
         description: "Carbon-fibre motorcycle parts",
         order_id: checkout.razorpayOrderId,
-        theme: { color: THEME_COLORS.accent },
+        theme: { color: BRAND_HEX.brass },
         retry: { enabled: false },
         handler(response) {
           if (current.current !== attempt || attempt.stage !== "opened") return;

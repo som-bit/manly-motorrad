@@ -1,59 +1,66 @@
 /*
- * Carbon Heritage design tokens. Every style in the app reads from these; do not add raw
- * sizes, spacings, durations or colours elsewhere.
- *
- * Type:    12 / 14 / 16 / 20 / 28 / 48+ (display). Playfair for H1/H2 only; Inter for everything else.
- * Space:   4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 96.
- * Motion:  150ms micro (hover, press), 250ms UI (open, close, focus), 500ms reveals, one easing.
+ * Carbon Heritage design tokens: the only place colours, fonts, sizes, spacing, radii and motion are
+ * defined. Every other stylesheet and tailwind.config.ts reads these variables. Rules: CLAUDE.md
+ * "Design rules". src/lib/theme.ts mirrors two colours for JS-only APIs; keep it in step.
  */
 :root {
   color-scheme: dark;
 
-  /* Colour: theme.ts feeds the --theme-* values from the root layout. */
-  --canvas: var(--theme-canvas);
-  --panel: var(--theme-primary);
-  --panel-deep: var(--theme-panel-deep);
-  --field: var(--theme-elevated);
-  --field-fill: rgb(16 26 21 / .72);
-  --racing-green: var(--theme-racing-green);
-  --text: var(--theme-text);
-  --text-muted: var(--theme-muted);
-  --silver: var(--theme-secondary);
-  --brass: var(--theme-accent);
-  --brass-hover: var(--theme-accent-hover);
-  --ink: var(--theme-ink);
-  --hairline: var(--theme-border);
-  --hairline-strong: var(--theme-border-strong);
-  --glass: rgb(5 10 8 / .64);
-  --glass-solid: rgb(5 10 8 / .92);
-  --error-surface: #261a1a;
-  --error-border: #bc7d72;
-  --error-text: #f4b3a6;
-  --warning-surface: #221d15;
-  --warning-border: #a88547;
-  --warning-text: #e6c68d;
-  --success-surface: #1b221b;
-  --success-border: #6f875f;
-  --success-text: #c7dab6;
+  /* ---------- Palette: the only raw colours in the codebase ---------- */
+  --carbon: #0d0d0d;
+  --graphite: #1a1a1a;
+  --bone: #f2efe8;
+  --racing-green: #0f3d2e;
+  --brass: #b08d57; /* Accent only: buttons, links, the page-head rule line. */
+  --signal-red: #b5574a; /* Exception: errors and destructive actions only. */
 
-  /* Type */
-  --font-body: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-playfair), Georgia, serif;
-  --text-xs: 12px;
-  --text-sm: 14px;
-  --text-md: 16px;
-  --text-lg: 20px;
-  --text-xl: 28px;
-  --text-title: 48px;
-  --text-display: clamp(48px, 3vw + 32px, 72px);
-  --text-hero: clamp(48px, 4.6vw + 20px, 96px);
-  --leading-tight: 1.1;
-  --leading-snug: 1.35;
+  /* Roles, derived from the palette. */
+  --canvas: var(--carbon);
+  --panel: var(--graphite);
+  --field: var(--graphite);
+  --text: var(--bone);
+  --text-muted: color-mix(in srgb, var(--bone) 68%, var(--carbon));
+  --hairline: color-mix(in srgb, var(--bone) 12%, transparent);
+  --hairline-strong: color-mix(in srgb, var(--bone) 24%, transparent);
+  --brass-hover: color-mix(in srgb, var(--brass) 85%, var(--bone));
+  --ink: var(--carbon);
+  --glass: color-mix(in srgb, var(--carbon) 72%, transparent);
+  --glass-solid: color-mix(in srgb, var(--carbon) 94%, transparent);
+  --inset: color-mix(in srgb, var(--carbon) 40%, transparent);
+  --tint: color-mix(in srgb, var(--bone) 4%, transparent);
+  --shade: color-mix(in srgb, var(--carbon) 65%, transparent);
+  --error-surface: color-mix(in srgb, var(--signal-red) 14%, var(--carbon));
+  --error-border: var(--signal-red);
+  --error-text: color-mix(in srgb, var(--signal-red) 45%, var(--bone));
+  --warning-surface: var(--graphite);
+  --warning-border: var(--brass);
+  --warning-text: var(--bone);
+  --success-surface: var(--racing-green);
+  --success-border: color-mix(in srgb, var(--racing-green) 60%, var(--bone));
+  --success-text: var(--bone);
+
+  /* ---------- Type ---------- */
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --wdth-condensed: 75%; /* Display and h1/h2. */
+  --wdth-normal: 100%;
+  --wdth-expanded: 125%; /* Wordmark only. */
+  --text-display-lg: 72px;
+  --text-display-md: 56px;
+  --text-display-sm: 40px;
+  --text-h2: 32px;
+  --text-h3: 22px;
+  --text-body: 17px;
+  --text-small: 14px;
+  --text-label: 12px; /* Mono, uppercase, --tracking-label. */
+  --leading-display: 1.05;
+  --leading-heading: 1.2;
   --leading-body: 1.6;
-  --tracking-caps: .16em;
-  --tracking-wide: .28em;
+  --tracking-label: .12em;
+  --tracking-display: -.01em;
+  --measure: 62ch;
 
-  /* Space */
+  /* ---------- Space ---------- */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -63,47 +70,50 @@
   --space-12: 48px;
   --space-16: 64px;
   --space-24: 96px;
+  --space-32: 128px;
   --gutter: clamp(var(--space-4), 5vw, var(--space-16));
-  --section-gap: clamp(var(--space-12), 8vw, var(--space-24));
+  /* 64px on mobile, 96-128px on desktop. */
+  --section-gap: clamp(var(--space-16), 10vw, var(--space-32));
+
+  /* ---------- Fixed sizes (not spacing) ---------- */
   --content-width: 1240px;
   --header-clearance: 76px;
   --tap: 44px;
+  --control-h: 48px;
+  --control-h-lg: 56px;
+  --badge-h: 28px;
+  --thumb: 72px;
+  --dot: 8px;
+  --check: 18px;
+  --icon-sm: 16px;
+  --icon-md: 20px;
 
-  /* Surfaces */
-  --radius: 2px;
+  /* ---------- Surfaces ---------- */
+  --radius: 4px;
+  --radius-none: 0; /* Full-bleed images only. */
+  --rule: 1px;
+  --rule-heavy: 3px;
   --card-padding: clamp(var(--space-4), 3vw, var(--space-6));
-  --card-border: 1px solid var(--hairline);
-  --card-shadow: 0 24px 48px rgb(0 0 0 / .45), inset 0 1px 0 rgb(255 255 255 / .04);
-  --card-shadow-hover: 0 32px 64px rgb(0 0 0 / .55), inset 0 1px 0 rgb(255 255 255 / .06);
+  --card-border: var(--rule) solid var(--hairline);
+  --card-shadow: 0 var(--space-6) var(--space-12) color-mix(in srgb, var(--carbon) 45%, transparent);
+  --card-shadow-hover: 0 var(--space-8) var(--space-16) color-mix(in srgb, var(--carbon) 55%, transparent);
+  --text-halo: 0 2px var(--space-6) color-mix(in srgb, var(--carbon) 65%, transparent), 0 1px 3px color-mix(in srgb, var(--carbon) 50%, transparent);
   --blur: blur(16px) saturate(1.2);
-  --focus-ring: 2px solid var(--text);
+  --focus-ring: 2px solid var(--brass);
 
-  /* Motion */
+  /* ---------- Motion ---------- */
   --ease: cubic-bezier(.2, .7, .2, 1);
   --dur-micro: 150ms;
   --dur-ui: 250ms;
   --dur-reveal: 500ms;
   --lift: translateY(-2px);
 
-  /* Layers */
+  /* ---------- Layers ---------- */
   --z-header: 20;
   --z-sticky: 25;
   --z-overlay: 40;
   --z-drawer: 50;
   --z-toast: 60;
-
-  /* shadcn-style aliases used by src/components/ui. */
-  --background: var(--canvas);
-  --foreground: var(--text);
-  --card: var(--panel);
-  --card-foreground: var(--text);
-  --primary: var(--brass);
-  --primary-foreground: var(--ink);
-  --destructive: var(--error-surface);
-  --destructive-foreground: var(--error-text);
-  --border: var(--hairline);
-  --input: var(--hairline-strong);
-  --ring: var(--text);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -112,9 +122,9 @@
 
 @media (prefers-contrast: more) {
   :root {
-    --hairline: var(--theme-border-strong);
+    --hairline: var(--hairline-strong);
     --hairline-strong: var(--brass);
-    --text-muted: var(--theme-text);
+    --text-muted: var(--bone);
     --glass: var(--glass-solid);
   }
 }

@@ -8,7 +8,7 @@ export default function ProductLoading() {
       <div className="product-detail-grid" aria-hidden="true">
         <div className="product-detail-heading grid gap-4"><Skeleton className="h-4 w-28" /><Skeleton className="h-12 w-4/5" /></div>
         <div className="product-detail-media">
-          <div className="detail-photo-stage corner-frame"><Skeleton className="h-full w-full rounded-none" /></div>
+          <div className="detail-photo-stage"><Skeleton className="h-full w-full rounded-none" /></div>
           <Skeleton className="mt-4 h-4 w-36" />
         </div>
         <div className="product-detail-copy product-buy-panel grid gap-3">

@@ -22,7 +22,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   return (
     <main id="main-content" className="collection-page" tabIndex={-1}>
       <div className="collection-heading">
-        <p className="eyebrow"><span className="accent-line" />Collection</p>
+        <p className="eyebrow">Collection</p>
         <h1>Parts catalog</h1>
         <p>Browse by motorcycle model and part category.</p>
       </div>
@@ -60,7 +60,7 @@ function CatalogResults({ catalog, query }: { catalog: CatalogListing; query: Ca
       <CatalogFilterForm>
         <Field>
           <FieldLabel htmlFor="model">Motorcycle model</FieldLabel>
-          <NativeSelect className="h-11" id="model" name="model" defaultValue={query.model ?? ""} key={query.model ?? ""}>
+          <NativeSelect id="model" name="model" defaultValue={query.model ?? ""} key={query.model ?? ""}>
             <option value="">All motorcycles</option>
             {query.model && !filters.models.some(({ value }) => value === query.model) && <option value={query.model}>Unknown motorcycle</option>}
             {filters.models.map(({ value, name, count }) => <option key={value} value={value}>{name} ({count})</option>)}
@@ -68,7 +68,7 @@ function CatalogResults({ catalog, query }: { catalog: CatalogListing; query: Ca
         </Field>
         <Field>
           <FieldLabel htmlFor="category">Part category</FieldLabel>
-          <NativeSelect className="h-11" id="category" name="category" defaultValue={query.category ?? ""} key={query.category ?? ""}>
+          <NativeSelect id="category" name="category" defaultValue={query.category ?? ""} key={query.category ?? ""}>
             <option value="">All categories</option>
             {query.category && !filters.categories.some(({ value }) => value === query.category) && <option value={query.category}>Unknown category</option>}
             {filters.categories.map(({ value, name, count }) => <option key={value} value={value}>{name} ({count})</option>)}

@@ -1,9 +1,8 @@
+/* Owner workshop dashboard. Tokens only (src/styles/tokens.css). */
 .dashboard {
-  --workshop-border: var(--divider);
-  --workshop-muted: var(--text-muted);
   display: grid;
-  gap: 24px;
-  padding: clamp(24px, 5vw, 64px) var(--gutter) 72px;
+  gap: var(--space-6);
+  padding: clamp(var(--space-6), 5vw, var(--space-16)) var(--gutter) var(--section-gap);
 }
 
 .header,
@@ -11,27 +10,28 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .header {
   align-items: flex-end;
   flex-wrap: wrap;
-  gap: 20px;
-  margin-bottom: 20px;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
 }
 
 .dashboard .header h1 {
-  margin-top: 12px;
-  font-size: clamp(34px, 5vw, 56px);
-  line-height: 1.2;
+  margin-top: var(--space-3);
+  font-size: var(--text-display-sm);
+  line-height: var(--leading-display);
 }
 .kicker {
   margin: 0;
-  color: var(--brass);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: .32em;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 
@@ -39,24 +39,24 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 20px;
-  margin-top: 15px;
-  color: var(--workshop-muted);
-  font-size: 14px;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--text-small);
 }
 
 .links a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--tap);
   text-decoration: underline;
-  text-underline-offset: 4px;
+  text-underline-offset: var(--space-1);
   text-decoration-color: var(--brass);
 }
 
 .links a:hover,
 .products a:hover {
-  color: var(--brand-accent);
+  color: var(--brass);
 }
 
 .links :global(.logout-action) {
@@ -64,56 +64,52 @@
 }
 
 .links :global(.auth-secondary) {
-  border-color: var(--control-border);
-  padding-inline: 14px;
-  font-size: 12px;
+  border-color: var(--hairline-strong);
+  padding-inline: var(--space-3);
+  font-size: var(--text-label);
 }
 
 .inventory h2,
 .panel h2 {
-  font-size: clamp(19px, 2vw, 23px);
+  font-size: var(--text-h3);
   font-weight: 600;
 }
 
 .metrics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
-  gap: 12px;
-  margin: 12px 0 0;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
 }
 
 .metric,
 .panel {
   background: var(--panel);
-  border: 1px solid var(--glass-border);
+  border: var(--card-border);
   border-radius: var(--radius);
   min-width: 0;
-  box-shadow: var(--shadow-deep);
+  box-shadow: var(--card-shadow);
 }
-@supports (backdrop-filter: blur(18px)) {
-  .metric, .panel { background: var(--glass); backdrop-filter: blur(18px) saturate(1.2); }
+@supports (backdrop-filter: blur(16px)) {
+  .metric, .panel { background: var(--glass); backdrop-filter: var(--blur); }
 }
 
 .metric {
-  padding: 24px 26px;
+  padding: var(--space-6);
 }
-/* As in the mock: attention is a brass border, nothing more. */
+/* Attention is a brass border, nothing more. */
 .metric[data-highlight="true"] {
   border-color: var(--brass);
 }
 .kpis {
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
+  gap: var(--space-4);
   margin: 0;
 }
 
 .metric dt {
   margin: 0;
-  color: var(--brand-secondary);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: .2em;
-  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
 .metric dd {
@@ -123,11 +119,11 @@
 .metric strong {
   display: block;
   color: var(--text);
-  font-family: var(--font-display);
-  margin: 10px 0 4px;
-  font-size: 36px;
-  font-weight: 700;
-  line-height: 1.15;
+  font-family: var(--font-mono);
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: var(--text-h2);
+  font-weight: 500;
+  line-height: var(--leading-heading);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -136,26 +132,24 @@
 .panelHeading p,
 .empty,
 .salesEmpty p {
-  color: var(--workshop-muted);
-  font-size: 13px;
-  line-height: 1.5;
+  color: var(--text-muted);
+  font-size: var(--text-small);
+  line-height: var(--leading-body);
 }
 
 .metric span {
   display: block;
-  color: var(--brand-secondary);
-  font-size: 14px;
 }
 
-/* Orders take the full width, as in the mock; low stock follows. */
+/* Orders take the full width; low stock follows. */
 .overview {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  gap: var(--space-4);
 }
 
 .panel {
-  padding: clamp(18px, 2.4vw, 24px) clamp(20px, 3vw, 30px);
+  padding: var(--card-padding) clamp(var(--space-4), 3vw, var(--space-8));
 }
 
 .panelHeading {
@@ -163,33 +157,35 @@
 }
 
 .panelHeading p {
-  margin: 6px 0 0;
+  margin: var(--space-2) 0 0;
 }
 
 .activityTotal strong {
   color: var(--text);
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
 .chart {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: clamp(3px, 1vw, 10px);
+  gap: clamp(var(--space-1), 1vw, var(--space-3));
   padding: 0;
-  margin: 28px 0 0;
+  margin: var(--space-8) 0 0;
   list-style: none;
 }
 
 .chartDay {
   min-width: 0;
-  color: var(--workshop-muted);
-  text-align: center;
-  font-size: clamp(9px, 1.5vw, 12px);
+  color: var(--text-muted);
+  text-align: center; /* Labels sit under their own bar. */
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
 }
 
 .chartDay time {
   display: block;
-  margin-top: 8px;
+  margin-top: var(--space-2);
   white-space: nowrap;
 }
 
@@ -197,15 +193,15 @@
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  height: 100px;
-  border-bottom: 1px solid var(--control-border);
+  height: var(--space-24);
+  border-bottom: var(--rule) solid var(--hairline-strong);
 }
 
 .chartBar {
   position: relative;
-  width: clamp(12px, 4vw, 29px);
-  border-radius: 2px 2px 0 0;
-  background: linear-gradient(var(--theme-accent-hover), var(--brass));
+  width: clamp(var(--space-3), 4vw, var(--space-8));
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--brass);
 }
 
 .chartValue {
@@ -213,21 +209,21 @@
   left: 50%;
   bottom: 100%;
   transform: translateX(-50%);
-  margin-bottom: 4px;
-  color: var(--brand-secondary);
+  margin-bottom: var(--space-1);
+  color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .empty {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
 }
 
 .retry {
-  margin-top: 16px;
+  margin-top: var(--space-4);
 }
 
 .tableContainer {
-  margin-top: 16px;
+  margin-top: var(--space-4);
   overflow-x: auto;
   max-height: 28rem;
 }
@@ -236,17 +232,18 @@
   border-collapse: collapse;
   width: 100%;
   text-align: left;
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 
 .products :is(th, td) {
-  border-bottom: 1px solid var(--workshop-border);
-  padding: 10px 8px;
+  border-bottom: var(--rule) solid var(--hairline);
+  padding: var(--space-3) var(--space-2);
   vertical-align: top;
 }
 
 .products tr > :last-child {
   text-align: right;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -254,18 +251,18 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--theme-panel-deep);
-  color: var(--workshop-muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  border-bottom-color: var(--control-border);
+  background: var(--panel);
+  color: var(--text-muted);
+  border-bottom-color: var(--hairline-strong);
 }
 
 .products tbody th {
   width: 55%;
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
   font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
   overflow-wrap: anywhere;
 }
 
@@ -275,14 +272,15 @@
 
 .products a {
   text-decoration: underline;
-  text-underline-offset: 4px;
+  text-underline-offset: var(--space-1);
 }
 
 .products small {
   display: block;
-  margin-top: 4px;
-  color: var(--workshop-muted);
-  font-size: 11px;
+  margin-top: var(--space-1);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
 }
 
 .productState {
@@ -290,10 +288,9 @@
 }
 
 @media (max-width: 740px) {
-  /* Fade the right edge of a scrolling table; the end padding keeps the last column clear once scrolled. */
+  /* End padding keeps the last column clear once the table scrolls. */
   .tableContainer {
-    padding-inline-end: 32px;
-    mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+    padding-inline-end: var(--space-8);
   }
   .products {
     min-width: 30rem;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { formatPaise } from "@/lib/customer-api";
@@ -9,7 +9,6 @@ import type { OwnerDashboard } from "@/lib/owner-api";
 export function WorkshopSalesChart({ series }: { series: OwnerDashboard["salesSeries"] }) {
   const [days, setDays] = useState<7 | 30>(7);
   const [selected, setSelected] = useState<string>();
-  const gradientId = useId();
   const rows = [...series].sort((left, right) => left.date.localeCompare(right.date)).slice(-days);
   const active = rows.find((row) => row.date === selected) ?? rows.at(-1);
   const max = Math.max(1, ...rows.map((row) => row.revenuePaise));
@@ -22,13 +21,12 @@ export function WorkshopSalesChart({ series }: { series: OwnerDashboard["salesSe
     </div>
     {active ? <>
       <svg viewBox="0 0 600 184" className="owner-chart-plot" role="group" aria-label="Gross paid sales by day in India time">
-        <defs><linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#DDB963" /><stop offset="1" stopColor="#C9A24D" /></linearGradient></defs>
         <path d="M0 170H600" className="owner-chart-axis" />
         {rows.map((row, index) => {
           const height = Math.max(2, row.revenuePaise / max * 150);
           const details = `${row.date}: ${formatPaise(row.revenuePaise)}, ${row.ordersCount} paid orders`;
           return <g key={row.date} data-active={active.date === row.date}>
-            <rect className="owner-chart-bar" x={index * step + step * .21} y={baseline - height} width={step * .58} height={height} rx="2" fill={`url(#${gradientId})`} aria-hidden="true" />
+            <rect className="owner-chart-bar" x={index * step + step * .21} y={baseline - height} width={step * .58} height={height} rx="2" style={{ fill: "var(--brass)" }} aria-hidden="true" />
             <rect className="owner-chart-hit" x={index * step + 1} y={3} width={step - 2} height={177}
               role="button" tabIndex={0} aria-label={details} aria-pressed={active.date === row.date}
               onMouseEnter={() => setSelected(row.date)} onFocus={() => setSelected(row.date)} onClick={() => setSelected(row.date)}

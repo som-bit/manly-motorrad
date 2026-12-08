@@ -27,7 +27,7 @@ export function EnquiryPhotoPicker({ photos, onChange, error, disabled }: {
     {error && <span className="field-error">{error}</span>}
     {photos.length > 0 && <ul className="enquiry-photo-grid" aria-label="Chosen photos">
       {photos.map((photo, index) => <li key={previews[index]}>
-        <figure className="upload-preview corner-frame">
+        <figure className="upload-preview">
           <Image src={previews[index]} alt={`Chosen photo ${index + 1}`} width={320} height={240} unoptimized />
           <figcaption>{photo.name}</figcaption>
         </figure>

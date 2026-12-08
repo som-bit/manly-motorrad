@@ -4,7 +4,7 @@ export default function CatalogLoading() {
   return (
     <main id="main-content" className="collection-page" tabIndex={-1}>
       <div className="collection-heading">
-        <p className="eyebrow"><span className="accent-line" />Collection</p>
+        <p className="eyebrow">Collection</p>
         <h1>Parts catalog</h1>
         <p>Browse by motorcycle model and part category.</p>
       </div>

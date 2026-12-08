@@ -5,7 +5,7 @@ export function AuthShell({ eyebrow = "YOUR NEXT RIDE STARTS HERE", title, intro
   eyebrow?: string; title: string; intro: string; variant?: "workshop"; children: React.ReactNode;
 }) {
   return <main id="main-content" className={variant === "workshop" ? "auth-page workshop workshop-auth" : "auth-page"} tabIndex={-1}>
-    <div className="auth-intro"><p className="eyebrow"><span className="accent-line" />{eyebrow}</p><h1>{title}</h1><p>{intro}</p><Link className="auth-text-link" href="/catalog">← Explore parts as a guest</Link></div>
+    <div className="auth-intro"><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p>{intro}</p><Link className="auth-text-link" href="/catalog">← Explore parts as a guest</Link></div>
     <div className="auth-panel">{children}</div>
   </main>;
 }
@@ -13,7 +13,7 @@ export function AuthShell({ eyebrow = "YOUR NEXT RIDE STARTS HERE", title, intro
 export function MyAccountShell({ children }: { children: React.ReactNode }) {
   return <main id="main-content" className="shopping-page my-account-page" tabIndex={-1}>
     <Link className="shopping-back" href="/catalog">← Browse parts</Link>
-    <header className="shopping-heading"><p className="eyebrow"><span className="accent-line" />Your account</p><h1>My account</h1></header>
+    <header className="shopping-heading"><p className="eyebrow">Your account</p><h1>My account</h1></header>
     {children}
   </main>;
 }

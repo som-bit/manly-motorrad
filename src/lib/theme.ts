@@ -1,15 +1,9 @@
-export const THEME_COLORS = {
-  primary: "#08110D",
-  secondary: "#C9CED6",
-  accent: "#C9A24D",
-  canvas: "#030303",
-  surfaceElevated: "#101A15",
-  textPrimary: "#EDE4D0",
-  textMuted: "#C9CED6",
-  borderSubtle: "rgba(201,162,77,0.28)",
-  accentHover: "#DDB963",
-  panelDeep: "#0A1B14",
-  racingGreen: "#12372A",
-  ink: "#14120C",
-  borderStrong: "rgba(201,162,77,0.45)",
+/**
+ * JS mirror of two palette colours, for APIs that cannot read CSS variables: the viewport
+ * theme-color meta tag and the Razorpay checkout theme. The source of truth is src/styles/tokens.css;
+ * change both together.
+ */
+export const BRAND_HEX = {
+  carbon: "#0d0d0d",
+  brass: "#b08d57",
 } as const;

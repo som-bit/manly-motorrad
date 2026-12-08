@@ -13,7 +13,7 @@ export async function WorkshopOrdersShell({ title, next, children }: { title: st
       <Link className="shopping-back" href="/admin">Workshop dashboard</Link>
       {next !== "/admin/orders" && <Link className="shopping-back" href="/admin/orders">All orders</Link>}
     </nav>
-    <header className="shopping-heading"><p className="eyebrow"><span className="accent-line" />Workshop</p><h1>{title}</h1></header>
+    <header className="shopping-heading"><p className="eyebrow">Workshop</p><h1>{title}</h1></header>
     {session.status !== "authenticated" ? <SessionServiceError /> : session.user.role !== "owner" ? <AccessDenied />
       : <SessionBoundary owner next={next} fallback={<LoadingRows label="Checking workshop access" />}>{children}</SessionBoundary>}
   </main>;

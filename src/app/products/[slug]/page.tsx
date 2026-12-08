@@ -61,7 +61,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
       <nav className="product-breadcrumb" aria-label="Breadcrumb"><Link href={backHref}>← Back to catalog</Link><span aria-hidden="true">/</span><span>{product.category}</span></nav>
       <div className="product-detail-grid">
         <header className="product-detail-heading">
-          <p className="eyebrow"><span className="accent-line" />{product.category}</p>
+          <p className="eyebrow">{product.category}</p>
           {isSample && <p className="detail-category">Sample listing</p>}
           <h1 id="product-title">{product.name}</h1>
         </header>
@@ -69,7 +69,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
           {product.photos.length ? (
             <ProductGallery key={product.slug} photos={productPhotos(product)} />
           ) : (
-            <div className="detail-photo-stage corner-frame"><span className="card-photo-placeholder">Photo unavailable</span></div>
+            <div className="detail-photo-stage"><span className="card-photo-placeholder">Photo unavailable</span></div>
           )}
         </div>
         {showSummary && <div className={product.mode === "api" ? "product-detail-copy product-buy-panel" : "product-detail-copy"}>

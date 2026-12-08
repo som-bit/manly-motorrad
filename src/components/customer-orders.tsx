@@ -49,7 +49,7 @@ function OrdersList() {
 
 export function CustomerOrders() {
   return <main id="main-content" className="shopping-page" tabIndex={-1}>
-    <header className="shopping-heading"><p className="eyebrow"><span className="accent-line" />Your account</p><h1>My Orders</h1></header>
+    <header className="shopping-heading"><p className="eyebrow">Your account</p><h1>My Orders</h1></header>
     <OrdersCustomer next="/orders"><OrdersList /></OrdersCustomer>
   </main>;
 }
@@ -58,7 +58,7 @@ export function CustomerOrder({ id, checkPayment }: { id?: string; checkPayment:
   const next = id ? (checkPayment ? orderStatusHref(id) : orderHref(id)) : "/orders";
   return <main id="main-content" className="shopping-page" tabIndex={-1}>
     <Link className="shopping-back" href="/orders">← Back to My Orders</Link>
-    <header className="shopping-heading"><p className="eyebrow"><span className="accent-line" />Your account</p><h1>Order details</h1></header>
+    <header className="shopping-heading"><p className="eyebrow">Your account</p><h1>Order details</h1></header>
     <OrdersCustomer next={next}>
       {!id ? <StatePanel title="Order not found" description="This order isn’t available in your account." />
         : <OrderPayment key={next} id={id} next={next} checkPayment={checkPayment} render={(payment, summary) => (

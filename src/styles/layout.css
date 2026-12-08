@@ -28,19 +28,20 @@
   min-height: calc(var(--header-clearance) + env(safe-area-inset-top));
   padding-block: env(safe-area-inset-top) 0;
   padding-inline: max(var(--gutter), env(safe-area-inset-left), calc((100% - var(--content-width)) / 2 + var(--gutter)));
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: var(--rule) solid var(--hairline);
   background-color: var(--glass-solid);
 }
 @supports (backdrop-filter: blur(16px)) {
-  .site-header { background-color: rgb(5 10 8 / .72); backdrop-filter: var(--blur); }
+  .site-header { background-color: var(--glass); backdrop-filter: var(--blur); }
 }
 .wordmark, .footer-brand {
   display: inline-block;
   align-content: center;
   min-height: var(--tap);
   color: var(--text);
-  font: 700 var(--text-lg)/1.2 var(--font-display);
-  letter-spacing: .2em;
+  font: 700 var(--text-h3)/var(--leading-heading) var(--font-sans);
+  font-stretch: var(--wdth-expanded);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 .wordmark strong, .footer-brand strong { color: var(--brass); font-weight: inherit; }
@@ -52,14 +53,15 @@
   gap: var(--space-2);
   min-height: var(--tap);
   color: var(--text);
-  font-size: var(--text-xs);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
   font-weight: 500;
-  letter-spacing: var(--tracking-caps);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   transition: color var(--dur-micro) var(--ease);
 }
 .header-links a:hover { color: var(--brass); }
-.header-links a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 8px; }
+.header-links a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: var(--space-2); }
 .header-menu-toggle { display: none; flex: none; }
 @media (max-width: 899px) {
   .header-menu-toggle { display: inline-flex; }
@@ -71,7 +73,7 @@
     max-height: min(70dvh, 28rem);
     overflow-y: auto;
     padding: var(--space-4) max(var(--gutter), env(safe-area-inset-right)) var(--space-6) max(var(--gutter), env(safe-area-inset-left));
-    border-bottom: 1px solid var(--hairline-strong);
+    border-bottom: var(--rule) solid var(--hairline-strong);
     background: var(--glass-solid);
     box-shadow: var(--card-shadow);
     opacity: 0;
@@ -81,8 +83,8 @@
   }
   .header-nav-content[data-open="true"] { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
   .header-nav-content :is(.header-shop-links, .header-account-links) { display: grid; gap: 0; }
-  .header-nav-content .header-account-links { padding-top: var(--space-2); border-top: 1px solid var(--hairline); }
-  .header-nav-content a { min-height: 48px; font-size: var(--text-sm); border-bottom: 1px solid rgb(201 162 77 / .12); }
+  .header-nav-content .header-account-links { padding-top: var(--space-2); border-top: var(--rule) solid var(--hairline); }
+  .header-nav-content a { min-height: var(--control-h); border-bottom: var(--rule) solid var(--hairline); }
 }
 
 /* ---------- Footer ---------- */
@@ -96,15 +98,15 @@
   width: 100%;
   padding-block: var(--space-12) calc(var(--space-12) + env(safe-area-inset-bottom));
   padding-inline: max(var(--gutter), env(safe-area-inset-left), calc((100% - var(--content-width)) / 2 + var(--gutter)));
-  border-top: 1px solid var(--hairline);
-  background-color: rgb(3 6 5 / .8);
-  color: var(--silver);
-  font-size: var(--text-sm);
+  border-top: var(--rule) solid var(--hairline);
+  background-color: var(--glass);
+  color: var(--text-muted);
+  font-size: var(--text-small);
 }
-.footer-brand { font-size: var(--text-md); }
+.footer-brand { font-size: var(--text-body); }
 .footer-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-6); }
 .footer-links { display: flex; flex-wrap: wrap; gap: 0 var(--space-6); }
-.footer-links a, .site-footer a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.footer-links a, .site-footer a:not(.footer-brand) { display: inline-flex; align-items: center; min-height: var(--tap); }
 .site-footer a:hover { color: var(--brass); }
 
 /* ---------- Grids ---------- */
