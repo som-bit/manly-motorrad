@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { newPasswordError, signInDestination } from "@/lib/auth";
 import { AuthError, authRequest } from "@/lib/api/client";
 import { useSession } from "@/components/auth-session";
+import { WhatsAppOptIn } from "@/components/whatsapp-opt-in";
 
 type FormKind = "login" | "owner" | "signup" | "forgot" | "reset";
 function FormErrors({ error }: { error: AuthError | null }) {
@@ -25,6 +26,8 @@ export function AccountForm({ kind, next, loggedOut = false }: { kind: FormKind;
   const [success, setSuccess] = useState("");
   const [resetToken, setResetToken] = useState<string | null>(null);
   const [tokenRead, setTokenRead] = useState(false);
+  const [phone, setPhone] = useState("");
+  const [whatsapp, setWhatsapp] = useState(false);
   const fragmentRead = useRef(false);
   useEffect(() => {
     if (kind !== "reset" || fragmentRead.current) return;
@@ -60,6 +63,7 @@ export function AccountForm({ kind, next, loggedOut = false }: { kind: FormKind;
         const result = await authRequest("register", "POST", {
           username: value("username"), fullname: value("fullname"), email: value("email"), password: value("password"),
           phone: value("phone") || null, address: value("address") || null,
+          ...(whatsapp && phone.trim() ? { whatsappOptIn: true } : {}),
         });
         setUser(result.user);
         // Start a fresh navigation so the account page reads the new session.
@@ -87,7 +91,7 @@ export function AccountForm({ kind, next, loggedOut = false }: { kind: FormKind;
       {(kind === "signup" || kind === "forgot") && <label htmlFor="email">Email address<input id="email" name="email" type="email" autoComplete="email" required maxLength={254} aria-invalid={fields.includes("email")} /></label>}
       {login && <label htmlFor="loginField">Username or email<input id="loginField" name="loginField" autoComplete="username" required aria-invalid={fields.includes("loginField")} /></label>}
       {needsPassword && <label htmlFor="password">{kind === "reset" ? "New password" : "Password"}<input id="password" name="password" type="password" autoComplete={login ? "current-password" : "new-password"} required aria-invalid={fields.includes("password")} aria-describedby={login ? undefined : "password-help"} />{!login && <span id="password-help" className="field-help">At least 8 characters; up to 72 UTF-8 bytes. Spaces are kept.</span>}</label>}
-      {kind === "signup" && <><label htmlFor="phone">Phone <span className="field-optional">Optional</span><input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={40} aria-invalid={fields.includes("phone")} /></label><label htmlFor="address">Address <span className="field-optional">Optional</span><textarea id="address" name="address" autoComplete="street-address" maxLength={1000} rows={3} aria-invalid={fields.includes("address")} /></label></>}
+      {kind === "signup" && <><label htmlFor="phone">Phone <span className="field-optional">Optional</span><input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={40} value={phone} onChange={(event) => setPhone(event.currentTarget.value)} aria-invalid={fields.includes("phone")} /></label><WhatsAppOptIn id="whatsapp-opt-in" checked={whatsapp} onChange={setWhatsapp} phone={phone.trim() || null} /><label htmlFor="address">Address <span className="field-optional">Optional</span><textarea id="address" name="address" autoComplete="street-address" maxLength={1000} rows={3} aria-invalid={fields.includes("address")} /></label></>}
       <button className="primary-link" type="submit" disabled={pending}>{pending ? "Please wait…" : kind === "signup" ? "Create account" : kind === "forgot" ? "Send reset instructions" : kind === "reset" ? "Reset password" : "Sign in"}<span aria-hidden="true">→</span></button>
     </form>
     <div className="auth-links">

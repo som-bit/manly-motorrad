@@ -9,6 +9,7 @@ import { LoadingRows } from "@/components/storefront-state";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { WhatsAppOptIn } from "@/components/whatsapp-opt-in";
 import { AuthError } from "@/lib/api/client";
 import { logBrowserEvent } from "@/lib/api/browser";
 import { requestCheckoutQuote, type CheckoutQuoteResult, type CheckoutQuoteRetryReason } from "@/lib/api/checkout";
@@ -74,7 +75,10 @@ function SummaryLoading() {
 }
 
 function CheckoutReview() {
-  const { reload } = useSession();
+  const { session, reload } = useSession();
+  const [whatsappChoice, setWhatsappChoice] = useState<boolean>();
+  const profilePhone = session.user?.phone ?? null;
+  const whatsapp = Boolean(profilePhone) && (whatsappChoice ?? session.user?.whatsappOptIn ?? false);
   const addresses = useCustomerResource("account.addresses.list", addressesPath, parseAddresses);
   const cart = useCustomerResource("cart.list", cartPath, parseCart);
   const orders = useCustomerResource("orders.list", ordersPath, parseOrders);
@@ -202,7 +206,7 @@ function CheckoutReview() {
     setStarting(true);
     setPaymentIssue(undefined);
     try {
-      const { data, requestId } = await startCheckoutPayment({ addressId: address.id, expectedTotalPaise, attemptKey }, controller.signal);
+      const { data, requestId } = await startCheckoutPayment({ addressId: address.id, expectedTotalPaise, attemptKey, ...(profilePhone ? { whatsappOptIn: whatsapp } : {}) }, controller.signal);
       if (controller.signal.aborted) return;
       logBrowserEvent("ui.checkout_payment_started", requestId, { status: data.order.status });
       if (currentReview.current === paymentReview) {
@@ -398,6 +402,8 @@ function CheckoutReview() {
     {!orders.loading && !orders.error && !paymentReview && !paymentIssue && (
       <p className="field-help">Choose a delivery address and review an available total before continuing.</p>
     )}
+    {!orders.loading && !orders.error && <WhatsAppOptIn id="checkout-whatsapp" checked={whatsapp} onChange={setWhatsappChoice}
+      phone={profilePhone} linkToAccount disabled={starting} />}
     {(starting || mayStartPayment) && (
       <div><Button size="lg" disabled={starting} onClick={() => { void continueToPayment(); }}>
         {paymentAction}

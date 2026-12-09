@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { LogoutButton, useSession } from "@/components/auth-session";
 import { ActionConfirmation, ApiFeedback, fieldError } from "@/components/customer-resource";
 import { Button } from "@/components/ui/button";
+import { WhatsAppOptIn } from "@/components/whatsapp-opt-in";
 import { Field, FieldLabel, FieldMessage } from "@/components/ui/field";
 import { newPasswordError, type PublicUser } from "@/lib/auth";
 import { AuthError, authRequest } from "@/lib/api/client";
@@ -42,6 +43,7 @@ function ProfileForm({ user }: { user: PublicUser }) {
   const { reload } = useSession();
   const [fullname, setFullname] = useState(user.fullname);
   const [phone, setPhone] = useState(user.phone ?? "");
+  const [whatsapp, setWhatsapp] = useState(user.whatsappOptIn);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<AuthError | null>(null);
   const [message, setMessage] = useState("");
@@ -64,7 +66,7 @@ function ProfileForm({ user }: { user: PublicUser }) {
     setMessage("");
     try {
       const result = await authRequest("me", "PATCH", {
-        accountDetails: true, fullname: fullname.trim(), phone: phone.trim(),
+        accountDetails: true, fullname: fullname.trim(), phone: phone.trim(), whatsappOptIn: whatsapp,
       }, controller.signal);
       if (controller.signal.aborted) return;
       if (result.user?.id !== user.id) {
@@ -73,6 +75,7 @@ function ProfileForm({ user }: { user: PublicUser }) {
       }
       setFullname(result.user.fullname);
       setPhone(result.user.phone ?? "");
+      setWhatsapp(result.user.whatsappOptIn);
       setMessage("Profile saved.");
       void reload();
     } catch (error) {
@@ -114,6 +117,7 @@ function ProfileForm({ user }: { user: PublicUser }) {
             {phoneError && <FieldMessage id="profile-phone-error">{phoneError}</FieldMessage>}
           </Field>
         </div>
+        <WhatsAppOptIn id="profile-whatsapp" checked={whatsapp} onChange={setWhatsapp} phone={phone.trim() || null} disabled={pending} />
         <div className="storefront-actions">
           <Button type="submit" disabled={pending}>{pending ? "Saving…" : "Save profile"}</Button>
         </div>

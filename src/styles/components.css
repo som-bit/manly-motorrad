@@ -176,6 +176,7 @@
 .field-help, .field-optional { color: var(--text-muted); font-size: var(--text-small); font-weight: 400; line-height: var(--leading-body); }
 .field-error, [data-slot="field-message"] { color: var(--error-text); font-size: var(--text-small); }
 .check-row, .owner-check { display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap); }
+.check-row input[type="checkbox"] { flex: none; width: var(--check); }
 
 /* Selectable option card (addresses, finishes). */
 .option-card, .checkout-address {

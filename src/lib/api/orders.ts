@@ -95,7 +95,7 @@ async function readResult<T>(
 }
 
 export function startCheckoutPayment(
-  body: { addressId: string; expectedTotalPaise: number; attemptKey: string }, signal: AbortSignal,
+  body: { addressId: string; expectedTotalPaise: number; attemptKey: string; whatsappOptIn?: boolean }, signal: AbortSignal,
 ) {
   return readResult("checkout.payment", "/api/users/me/checkout/payment", "POST", parseCheckoutPayment, signal, body);
 }
