@@ -11,6 +11,8 @@ export const workshopSections = [
   { href: "/admin/enquiries", label: "Enquiries" },
   { href: "/admin/custom-orders", label: "Production" },
   { href: "/admin/invoices", label: "Invoices" },
+  { href: "/admin/after-sales", label: "After-sales" },
+  { href: "/admin/refunds", label: "Refunds" },
 ] as const;
 
 export async function WorkshopOrdersShell({ title, next, children }: { title: string; next: string; children: ReactNode }) {
