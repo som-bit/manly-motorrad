@@ -1,12 +1,13 @@
 "use client";
 
 import type { useCustomerResource } from "@/components/customer-resource";
+import { QuoteBuilder } from "@/features/owner/quote-builder";
 import { formatPaise } from "@/lib/api/customer";
 import { workshopDate, workshopDateTime } from "@/features/owner/owner-format";
-import { quoteStatusLabel, type OwnerEnquiry } from "@/lib/api/owner-enquiries";
+import { openEnquiryStatuses, quoteStatusLabel, type OwnerEnquiry } from "@/lib/api/owner-enquiries";
 
 /** The quotes sent for an enquiry, newest first. */
-export function WorkshopQuotes({ enquiry }: {
+export function WorkshopQuotes({ enquiry, resource, path, onSent }: {
   enquiry: OwnerEnquiry; resource: ReturnType<typeof useCustomerResource<OwnerEnquiry>>; path: string; onSent: () => void;
 }) {
   const quotes = [...enquiry.quotes].reverse();
@@ -27,5 +28,8 @@ export function WorkshopQuotes({ enquiry }: {
         <p className="field-help">Sent {workshopDateTime(quote.createdAt)}{quote.decidedAt ? ` · decided ${workshopDateTime(quote.decidedAt)}` : ""}</p>
       </li>)}
     </ul>}
+    {openEnquiryStatuses.includes(enquiry.status)
+      ? <QuoteBuilder key={enquiry.quotes.length} enquiry={enquiry} resource={resource} path={path} onSent={onSent} />
+      : <p className="field-help">This enquiry is {enquiry.status}, so no further quote can be sent.</p>}
   </section>;
 }
