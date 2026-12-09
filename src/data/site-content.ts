@@ -4,6 +4,8 @@
 //
 // Leave an image `null` to show a same-size "Image here" placeholder.
 
+import madeToOrderPhoto from "./images/manly-made-to-order.jpg";
+import materialPhoto from "./images/manly-material-twill.jpg";
 import type { ProductPhoto } from "@/lib/catalog";
 
 export type SiteImage = { src: string; alt: string; optimize?: boolean } | null;
@@ -29,13 +31,22 @@ export const siteContent: SiteContent = {
   material: {
     title: "The material",
     line: "Twill laid by hand, one sheet at a time.",
-    image: null,
+    image: {
+      src: materialPhoto.src,
+      alt: "Manly Motorrad café-racer side panels showing twill weave and forged carbon fibre",
+      credit: { name: "Manly Motorrad", url: "https://www.instagram.com/p/DbYOlySnzWd/" },
+    },
   },
   parts: { title: "Shop by part" },
   fitment: { title: "Fits your bike" },
   madeToOrder: {
     title: "Made to order",
-    image: null,
+    image: {
+      src: madeToOrderPhoto.src,
+      alt: "A customized Royal Enfield Continental GT 650 with its amber headlight on",
+      credit: { name: "Mehraj (@mehraj_on_s1k)", url: "https://www.instagram.com/p/DbXfGurkgdd/?hl=en&img_index=2" },
+      optimize: true,
+    },
     steps: [
       { title: "Enquire", body: "Tell us the bike, the year and the part you have in mind. Photos help." },
       { title: "Quote", body: "A written quote: spec, finish, price, lead time and payment terms." },
