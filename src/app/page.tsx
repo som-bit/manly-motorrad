@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { AssemblyHero } from "@/features/home/assembly-hero";
 import { CatalogUnavailable } from "@/features/catalog/catalog-unavailable";
@@ -14,6 +15,8 @@ import { recentBuilds, supportedModels } from "@/lib/home-content";
 import styles from "@/features/home/rider-home.module.css";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
   const [result, home, recent] = await Promise.all([getCatalog(), getHomeProducts(), getRecentProducts()]);

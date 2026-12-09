@@ -1,7 +1,8 @@
 import { CustomerOrder } from "@/features/account/customer-orders";
 import { isOrderId } from "@/lib/storefront-validation";
+import { noIndex } from "@/lib/site";
 
-export const metadata = { title: "Order details | Manly Motorrad", referrer: "no-referrer" as const };
+export const metadata = { title: "Order details", referrer: "no-referrer" as const, robots: noIndex };
 
 export default async function OrderPage({ params, searchParams }: {
   params: Promise<{ orderId: string }>; searchParams: Promise<{ check?: string | string[] }>;

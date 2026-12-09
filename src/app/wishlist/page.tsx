@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { SavedProducts } from "@/features/cart/saved-products";
+import { noIndex } from "@/lib/site";
 
-export const metadata = { title: "Wishlist | Manly Motorrad" };
+export const metadata = { title: "Wishlist", robots: noIndex };
 
 export default function WishlistPage() {
   return <main id="main-content" className="shopping-page" tabIndex={-1}>

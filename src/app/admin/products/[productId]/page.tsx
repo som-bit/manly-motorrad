@@ -6,8 +6,9 @@ import { OwnerProductEditor } from "@/features/owner/owner-product-editor";
 import { StatePanel } from "@/components/storefront-state";
 import { readServerSession } from "@/lib/api/session";
 import { readOwnerProduct } from "@/lib/api/owner-products-server";
+import { noIndex } from "@/lib/site";
 
-export const metadata = { title: "Edit product | Manly Motorrad" };
+export const metadata = { title: "Edit product", robots: noIndex };
 export const dynamic = "force-dynamic";
 
 export default async function EditProductPage({ params }: { params: Promise<{ productId: string }> }) {

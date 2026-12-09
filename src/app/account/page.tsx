@@ -8,8 +8,9 @@ import { SessionBoundary, SessionServiceError } from "@/components/auth-session"
 import { Button } from "@/components/ui/button";
 import { readServerSession } from "@/lib/api/session";
 import { checkoutAddressManager } from "@/lib/api/customer";
+import { noIndex } from "@/lib/site";
 
-export const metadata = { title: "My account | Manly Motorrad" };
+export const metadata = { title: "My account", robots: noIndex };
 export const dynamic = "force-dynamic";
 export default async function AccountPage({ searchParams }: { searchParams: Promise<{ from?: string | string[] }> }) {
   const returnToCheckout = (await searchParams).from === "checkout";

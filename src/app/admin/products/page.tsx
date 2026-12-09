@@ -6,8 +6,9 @@ import { OwnerProductsList } from "@/features/owner/owner-products-list";
 import { StatePanel } from "@/components/storefront-state";
 import { readServerSession } from "@/lib/api/session";
 import { readOwnerProducts } from "@/lib/api/owner-products-server";
+import { noIndex } from "@/lib/site";
 
-export const metadata = { title: "Products | Manly Motorrad" };
+export const metadata = { title: "Products", robots: noIndex };
 export const dynamic = "force-dynamic";
 
 const loginUrl = "/login?next=%2Fadmin%2Fproducts";

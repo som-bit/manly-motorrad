@@ -1,7 +1,8 @@
 import { WorkCustomer, WorkPage } from "@/features/custom-orders/customer-enquiries";
 import { EnquiryForm } from "@/features/custom-orders/enquiry-form";
+import { noIndex } from "@/lib/site";
 
-export const metadata = { title: "New enquiry | Manly Motorrad" };
+export const metadata = { title: "New enquiry", robots: noIndex };
 
 export default function NewEnquiryPage() {
   return <WorkPage title="Request a custom part" back={{ href: "/enquiries", label: "Back to My enquiries" }}>

@@ -4,8 +4,9 @@ import { AccessDenied, SessionBoundary, SessionServiceError } from "@/components
 import { WorkshopDashboard } from "@/features/owner/workshop-dashboard";
 import { readServerSession } from "@/lib/api/session";
 import { readOwnerDashboard } from "@/lib/api/owner-dashboard";
+import { noIndex } from "@/lib/site";
 
-export const metadata = { title: "Workshop dashboard | Manly Motorrad" };
+export const metadata = { title: "Workshop dashboard", robots: noIndex };
 export const dynamic = "force-dynamic";
 
 const loginUrl = "/login?next=%2Fadmin";
