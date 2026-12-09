@@ -1,0 +1,304 @@
+/* Owner workshop dashboard. Tokens only (src/styles/tokens.css). */
+.dashboard {
+  display: grid;
+  gap: var(--space-6);
+  padding: clamp(var(--space-6), 5vw, var(--space-16)) var(--gutter) var(--section-gap);
+}
+
+.header,
+.panelHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.header {
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.dashboard .header h1 {
+  margin-top: var(--space-3);
+  font-size: var(--text-display-sm);
+  line-height: var(--leading-display);
+}
+.kicker {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--text-small);
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+  text-decoration-color: var(--brass);
+}
+
+.links a:hover,
+.products a:hover {
+  color: var(--brass);
+}
+
+.links :global(.logout-action) {
+  margin: 0;
+}
+
+.links :global(.auth-secondary) {
+  border-color: var(--hairline-strong);
+  padding-inline: var(--space-3);
+  font-size: var(--text-label);
+}
+
+.inventory h2,
+.panel h2 {
+  font-size: var(--text-h3);
+  font-weight: 600;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+}
+
+.metric,
+.panel {
+  background: var(--panel);
+  border: var(--card-border);
+  border-radius: var(--radius);
+  min-width: 0;
+  box-shadow: var(--card-shadow);
+}
+@supports (backdrop-filter: blur(16px)) {
+  .metric, .panel { background: var(--glass); backdrop-filter: var(--blur); }
+}
+
+.metric {
+  padding: var(--space-6);
+}
+/* Attention is a brass border, nothing more. */
+.metric[data-highlight="true"] {
+  border-color: var(--brass);
+}
+.kpis {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.metric dt {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.metric dd {
+  margin: 0;
+}
+
+.metric strong {
+  display: block;
+  color: var(--text);
+  font-family: var(--font-mono);
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: var(--text-h2);
+  font-weight: 500;
+  line-height: var(--leading-heading);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.metric span,
+.panelHeading p,
+.empty,
+.salesEmpty p {
+  color: var(--text-muted);
+  font-size: var(--text-small);
+  line-height: var(--leading-body);
+}
+
+.metric span {
+  display: block;
+}
+
+/* Orders take the full width; low stock follows. */
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.panel {
+  padding: var(--card-padding) clamp(var(--space-4), 3vw, var(--space-8));
+}
+
+.panelHeading {
+  flex-wrap: wrap;
+}
+
+.panelHeading p {
+  margin: var(--space-2) 0 0;
+}
+
+.activityTotal strong {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(var(--space-1), 1vw, var(--space-3));
+  padding: 0;
+  margin: var(--space-8) 0 0;
+  list-style: none;
+}
+
+.chartDay {
+  min-width: 0;
+  color: var(--text-muted);
+  text-align: center; /* Labels sit under their own bar. */
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+}
+
+.chartDay time {
+  display: block;
+  margin-top: var(--space-2);
+  white-space: nowrap;
+}
+
+.chartTrack {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: var(--space-24);
+  border-bottom: var(--rule) solid var(--hairline-strong);
+}
+
+.chartBar {
+  position: relative;
+  width: clamp(var(--space-3), 4vw, var(--space-8));
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--brass);
+}
+
+.chartValue {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  margin-bottom: var(--space-1);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  margin: var(--space-2) 0 0;
+}
+
+.retry {
+  margin-top: var(--space-4);
+}
+
+.tableContainer {
+  margin-top: var(--space-4);
+  overflow-x: auto;
+  max-height: 28rem;
+}
+
+.products {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: var(--text-small);
+}
+
+.products :is(th, td) {
+  border-bottom: var(--rule) solid var(--hairline);
+  padding: var(--space-3) var(--space-2);
+  vertical-align: top;
+}
+
+.products tr > :last-child {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.products thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+  color: var(--text-muted);
+  border-bottom-color: var(--hairline-strong);
+}
+
+.products tbody th {
+  width: 55%;
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+.products tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.products a {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.products small {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+}
+
+.productState {
+  color: var(--text-muted);
+}
+
+@media (max-width: 740px) {
+  /* End padding keeps the last column clear once the table scrolls. */
+  .tableContainer {
+    padding-inline-end: var(--space-8);
+  }
+  .products {
+    min-width: 30rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

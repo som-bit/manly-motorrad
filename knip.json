@@ -1,0 +1,18 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "scripts/*.mjs"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "scripts/**/*.mjs"
+  ],
+  "ignore": [
+    "src/lib/owner-insights-compute.ts",
+    "scripts/auth-review-backend.mjs"
+  ],
+  "ignoreDependencies": [
+    "recharts",
+    "server-only"
+  ]
+}

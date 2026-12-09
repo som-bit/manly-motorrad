@@ -1,0 +1,6 @@
+/*
+ * Tailwind base and component layers. The design system lives in src/styles/ and is imported by
+ * the root layout in this order: tokens → base → components → layout → features → utilities.
+ */
+@tailwind base;
+@tailwind components;

@@ -1,0 +1,251 @@
+/* Home. Tokens only (src/styles/tokens.css); the bike artwork's own colours live in assembly-bike-defs.tsx. */
+.home {
+  --editorial-gutter: var(--gutter);
+  width: min(100%, var(--content-width));
+  margin-inline: auto;
+  padding-inline: max(var(--editorial-gutter), env(safe-area-inset-left)) max(var(--editorial-gutter), env(safe-area-inset-right));
+}
+
+/* Hero: copy and the interactive café racer. Stacked on mobile, side by side from 1024px. */
+.hero {
+  position: relative;
+  display: grid;
+  gap: var(--space-6);
+  padding-block: var(--space-6) var(--space-8);
+  overflow-x: clip;
+}
+.heroCopy { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(var(--space-2), 1.6vh, var(--space-4)); }
+.kicker {
+  margin: 0;
+  color: var(--text);
+  font: 500 var(--text-label)/var(--leading-body) var(--font-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.heroCopy h1 {
+  max-width: 100%;
+  font-size: var(--text-display-sm);
+  line-height: var(--leading-display);
+  color: var(--text);
+}
+.heroCopy h1 em { color: var(--brass); font-style: normal; }
+.description { margin: 0; color: var(--text); font-size: var(--text-body); line-height: var(--leading-body); }
+.home [data-carbon-text] { width: fit-content; }
+.heroActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-8); }
+.heroLink { font-size: var(--text-label); }
+
+/* The whole drawing and its action label form one button. */
+.assembly { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-2); align-self: stretch; min-width: 0; min-height: 0; }
+.bikeFrame {
+  min-width: 0;
+  container-type: inline-size;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  justify-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  touch-action: manipulation;
+  user-select: none;
+}
+.bike { display: block; width: 100cqw; aspect-ratio: 1200 / 720; align-self: center; overflow: visible; }
+.bikeFrame[aria-disabled="true"] { cursor: progress; }
+.assemblyStatus { justify-self: center; color: var(--text-muted); font: 500 var(--text-label)/var(--leading-body) var(--font-mono); }
+.assemblyPart { --part-fitted: clamp(0, calc(var(--parts-fitted) - var(--part-index)), 1); }
+.partGuide { opacity: calc(0.36 * (1 - var(--part-fitted))); transition: opacity var(--dur-reveal) var(--ease); }
+.partGuide path { stroke: var(--bone); stroke-width: var(--rule); stroke-dasharray: var(--space-1); }
+.movingPart {
+  opacity: calc(0.62 + 0.38 * var(--part-fitted));
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: translate(calc(var(--part-x) * (1 - var(--part-fitted))), calc(var(--part-y) * (1 - var(--part-fitted))))
+    rotate(calc(var(--part-angle) * (1 - var(--part-fitted))));
+  transition: transform var(--dur-reveal) var(--ease-assembly), opacity var(--dur-ui) var(--ease);
+}
+.movingPart .partPaint { opacity: var(--part-fitted); transition: opacity var(--dur-reveal) var(--ease); }
+
+.bikeMotion { transform-origin: 50% 74%; }
+.bikeWheel, .headlightGlare { transform-box: fill-box; transform-origin: center; }
+.headlightGlare, .exhaustSmoke { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bikeFrame[data-assembly-phase="ignition"] .bike { overflow: hidden; }
+  .bikeFrame[data-assembly-phase="ignition"] .bikeMotion { animation: bike-ride var(--ride-duration) both; }
+  .bikeFrame[data-assembly-phase="ignition"] .bikeWheel { animation: wheel-roll var(--ride-duration) both; }
+  .bikeFrame[data-assembly-phase="ignition"] .headlightGlare { animation: headlight-start var(--ride-duration) both; }
+  .bikeFrame[data-assembly-phase="ignition"] .exhaustSmoke { animation: smoke-drift 1150ms var(--ease) var(--smoke-delay) both; }
+  .bikeFrame[data-assembly-phase="complete"] .bikeWheel { transform: rotate(924deg); }
+  .bikeFrame[data-assembly-phase="complete"] .headlightGlare { opacity: .16; transform: scale(.72); }
+
+  /* Move from the right edge to the left while the bike is fully offstage. */
+  @keyframes bike-ride {
+    0%, 5% { transform: translateX(0); }
+    8% { transform: translate(-2px, 2px) rotate(-.5deg); }
+    11% { transform: translate(2px, -2px) rotate(.55deg); }
+    14% { transform: translate(-2px, 2px) rotate(-.4deg); }
+    17% { transform: translate(2px, -1px) rotate(.35deg); }
+    21% { transform: translate(-1px, 1px) rotate(-.2deg); }
+    25% { transform: translate(0, 2px); }
+    33% { transform: translateX(0); animation-timing-function: cubic-bezier(.55, .04, .76, .39); }
+    59% { transform: translateX(1250px); animation-timing-function: step-end; }
+    66% { transform: translateX(-1170px); animation-timing-function: cubic-bezier(.11, .63, .34, 1); }
+    100% { transform: translateX(0); }
+  }
+  @keyframes wheel-roll {
+    0% { transform: rotate(0deg); }
+    33% { transform: rotate(0deg); animation-timing-function: cubic-bezier(.55, .04, .76, .39); }
+    59% { transform: rotate(477deg); }
+    66% { transform: rotate(477deg); animation-timing-function: cubic-bezier(.11, .63, .34, 1); }
+    100% { transform: rotate(924deg); }
+  }
+  @keyframes headlight-start {
+    0%, 8% { opacity: 0; transform: scale(.48); }
+    17% { opacity: .88; transform: scale(1.12); }
+    29% { opacity: .35; transform: scale(.88); }
+    53%, 100% { opacity: .16; transform: scale(.72); }
+  }
+  @keyframes smoke-drift {
+    0% { opacity: 0; transform: scale(.25); }
+    16% { opacity: .68; }
+    49% { opacity: .38; }
+    100% { opacity: 0; transform: translate(var(--smoke-drift), var(--smoke-lift)) scale(1.85); }
+  }
+}
+
+/* Line-art: thin, precise strokes that stay 1-1.5px at any size. */
+.lines path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.line { stroke: color-mix(in srgb, var(--bone) 72%, transparent); stroke-width: 1.3px; }
+.accent { stroke: color-mix(in srgb, var(--brass) 95%, transparent); stroke-width: 1.4px; }
+.detail { stroke: color-mix(in srgb, var(--bone) 30%, transparent); stroke-width: 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .partGuide, .movingPart, .movingPart .partPaint { transition: none; }
+}
+@media (min-width: 600px) {
+  .heroCopy h1 { font-size: var(--text-display-md); }
+  .description { font-size: var(--text-h3); }
+}
+@media (min-width: 1024px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-rows: minmax(0, 1fr);
+    min-height: calc(100svh - var(--header-clearance));
+    align-items: center;
+    column-gap: var(--space-8);
+    margin-right: calc(var(--gutter) * -1);
+  }
+  .heroCopy h1 { font-size: var(--text-display-lg); }
+  .bikeFrame { container-type: size; }
+  .bike { width: min(100cqw, (100cqh - var(--tap) - var(--space-2)) * 1.667); }
+}
+@media (max-width: 599px) {
+  .heroActions { flex-wrap: nowrap; gap: var(--space-6); }
+  .heroActions :global(.primary-link) { padding-inline: var(--space-4); }
+  .minorShape { display: none; }
+}
+
+
+/* ---------- Below the hero: editorial sections, one reveal style ---------- */
+/* Photo frames open as they enter view. Captions and empty image frames stay still. */
+.media { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--placeholder); }
+.mediaImage { object-fit: cover; }
+.media > .mediaImage:not(img) { position: absolute; inset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .media[data-clip-reveal="pending"] { clip-path: inset(var(--clip-reveal-inset)); }
+  .media[data-clip-reveal="open"] { clip-path: inset(0); transition: clip-path var(--dur-clip-reveal) var(--ease-clip-reveal); }
+}
+
+.section { padding-block: var(--section-gap) 0; }
+.sectionTitle { margin-bottom: var(--space-8); font-size: var(--text-display-sm); line-height: var(--leading-display); }
+
+/* 1. The material: full-bleed; one line over the photo, bottom-left. */
+.material { position: relative; width: 100vw; margin: var(--section-gap) calc(50% - 50vw) 0; }
+.materialMedia { height: clamp(420px, 72svh, 760px); border-radius: var(--radius-none); }
+.materialCopy {
+  position: absolute;
+  inset: auto auto 0 0;
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--measure);
+  padding: var(--space-8) max(var(--gutter), env(safe-area-inset-left));
+  text-shadow: var(--text-halo);
+}
+.materialLine { font: 700 var(--text-display-sm)/var(--leading-display) var(--font-sans); font-stretch: var(--wdth-condensed); letter-spacing: var(--tracking-display); text-wrap: balance; }
+.materialCredit { justify-self: start; color: var(--text); font-size: var(--text-small); text-decoration: underline; text-underline-offset: var(--space-1); }
+
+/* 2. Shop by part: the lead tile takes two thirds; three smaller tiles stack beside it. */
+.partGrid { display: grid; gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
+.partLead, .partSmall { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.partLink { display: grid; gap: var(--space-3); color: var(--text); }
+.partLead .partMedia { aspect-ratio: 4 / 3; }
+.partSmall .partLink { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; gap: var(--space-4); }
+.partSmall .partMedia { aspect-ratio: 4 / 3; }
+.partText { display: grid; gap: var(--space-1); }
+.partLabel { font: 500 var(--text-label)/var(--leading-body) var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; transition: color var(--dur-micro) var(--ease); }
+.partNote { color: var(--text-muted); font-size: var(--text-small); }
+.partLink:hover .partLabel { color: var(--brass); }
+@media (min-width: 900px) {
+  /* Lead takes two columns and two rows; the next two stack beside it; the rest run three across. */
+  .partGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .partLead { grid-column: span 2; grid-row: span 2; }
+  .partGrid[data-count="1"] .partLead { grid-column: 1 / -1; grid-row: auto; }
+  .partLead .partLink { flex: 1; grid-template-rows: minmax(0, 1fr) auto; }
+  .partLead .partMedia { aspect-ratio: auto; min-height: 100%; }
+  .partGrid[data-count="1"] .partLead .partMedia { aspect-ratio: 16 / 9; min-height: 0; }
+  .partSmall .partLink { grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-3); }
+  .partSmall .partMedia { aspect-ratio: 4 / 3; }
+}
+
+/* 3. Fits your bike: a plain list of text links, two columns on wide screens. */
+.bikeList { display: grid; margin: 0; padding: 0; list-style: none; border-top: var(--rule) solid var(--hairline); }
+.bikeList li { border-bottom: var(--rule) solid var(--hairline); }
+.bikeLink {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-4);
+  min-height: var(--tap);
+  padding-block: var(--space-4);
+  color: var(--text);
+  font-size: var(--text-h3);
+  font-weight: 600;
+  transition: color var(--dur-micro) var(--ease);
+}
+.bikeLink:hover { color: var(--brass); }
+.bikeCount { flex: none; color: var(--text-muted); font: 400 var(--text-label)/var(--leading-body) var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+@media (min-width: 900px) {
+  .bikeList { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-12); }
+}
+
+/* 4. Made to order: workshop photo left (wider), steps right. */
+.madeToOrder { display: grid; gap: var(--space-8); }
+.workshopFigure { margin: 0; min-width: 0; }
+.workshopMedia { aspect-ratio: 4 / 5; }
+.madeCopy { display: flex; flex-direction: column; align-items: flex-start; }
+.steps { display: grid; gap: var(--space-8); margin: 0 0 var(--space-8); padding: 0; list-style: none; }
+.steps li { display: grid; grid-template-columns: var(--space-12) minmax(0, 1fr); column-gap: var(--space-4); row-gap: var(--space-1); max-width: var(--measure); }
+.stepNumber { grid-row: 1 / span 2; color: var(--brass); font: 500 var(--text-label)/var(--leading-heading) var(--font-mono); letter-spacing: var(--tracking-label); padding-top: var(--space-1); }
+.steps p { color: var(--text-muted); line-height: var(--leading-body); }
+@media (min-width: 900px) {
+  .madeToOrder { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--space-16); align-items: center; }
+}
+
+/* 5. Recent builds: three install photos; the middle one sits lower to break the row. */
+.builds { display: grid; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.build { display: grid; gap: var(--space-3); margin: 0; }
+.buildMedia { aspect-ratio: 4 / 5; }
+.build figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); }
+.buildBike { font-weight: 600; }
+.buildPart { color: var(--text-muted); font: 400 var(--text-label)/var(--leading-body) var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.lastSection { padding-bottom: var(--section-gap); }
+@media (min-width: 900px) {
+  .builds { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+  .builds > :nth-child(2) { margin-top: var(--space-16); }
+}

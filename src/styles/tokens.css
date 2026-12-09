@@ -1,0 +1,137 @@
+/*
+ * Carbon Heritage design tokens: the only place colours, fonts, sizes, spacing, radii and motion are
+ * defined. Every other stylesheet and tailwind.config.ts reads these variables. Rules: CLAUDE.md
+ * "Design rules". src/lib/theme.ts mirrors two colours for JS-only APIs; keep it in step.
+ */
+:root {
+  color-scheme: dark;
+
+  /* ---------- Palette: the only raw colours in the codebase ---------- */
+  --carbon: #0d0d0d;
+  --graphite: #1a1a1a;
+  --bone: #f2efe8;
+  --racing-green: #0f3d2e;
+  --brass: #b08d57; /* Accent only: buttons, links, the page-head rule line. */
+  --signal-red: #b5574a; /* Exception: errors and destructive actions only. */
+
+  /* Roles, derived from the palette. */
+  --canvas: var(--carbon);
+  --panel: var(--graphite);
+  --field: var(--graphite);
+  --text: var(--bone);
+  --text-muted: color-mix(in srgb, var(--bone) 68%, var(--carbon));
+  --hairline: color-mix(in srgb, var(--bone) 12%, transparent);
+  --hairline-strong: color-mix(in srgb, var(--bone) 24%, transparent);
+  --brass-hover: color-mix(in srgb, var(--brass) 85%, var(--bone));
+  --ink: var(--carbon);
+  --glass: color-mix(in srgb, var(--carbon) 72%, transparent);
+  --glass-solid: color-mix(in srgb, var(--carbon) 94%, transparent);
+  --inset: color-mix(in srgb, var(--carbon) 40%, transparent);
+  --tint: color-mix(in srgb, var(--bone) 4%, transparent);
+  --placeholder: color-mix(in srgb, var(--bone) 10%, var(--graphite)); /* Grey stand-in for photos not yet taken. */
+  --shade: color-mix(in srgb, var(--carbon) 65%, transparent);
+  --error-surface: color-mix(in srgb, var(--signal-red) 14%, var(--carbon));
+  --error-border: var(--signal-red);
+  --error-text: color-mix(in srgb, var(--signal-red) 45%, var(--bone));
+  --warning-surface: var(--graphite);
+  --warning-border: var(--brass);
+  --warning-text: var(--bone);
+  --success-surface: var(--racing-green);
+  --success-border: color-mix(in srgb, var(--racing-green) 60%, var(--bone));
+  --success-text: var(--bone);
+
+  /* ---------- Type ---------- */
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --wdth-condensed: 75%; /* Display and h1/h2. */
+  --wdth-normal: 100%;
+  --wdth-expanded: 125%; /* Wordmark only. */
+  --text-display-lg: 72px;
+  --text-display-md: 56px;
+  --text-display-sm: 40px;
+  --text-h2: 32px;
+  --text-h3: 22px;
+  --text-body: 17px;
+  --text-small: 14px;
+  --text-label: 12px; /* Mono, uppercase, --tracking-label. */
+  --leading-display: 1.05;
+  --leading-heading: 1.2;
+  --leading-body: 1.6;
+  --tracking-label: .12em;
+  --tracking-display: -.01em;
+  --measure: 62ch;
+
+  /* ---------- Space ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-32: 128px;
+  --gutter: clamp(var(--space-4), 5vw, var(--space-16));
+  /* 64px on mobile, 96-128px on desktop. */
+  --section-gap: clamp(var(--space-16), 10vw, var(--space-32));
+
+  /* ---------- Fixed sizes (not spacing) ---------- */
+  --content-width: 1240px;
+  --header-clearance: 76px;
+  --tap: 44px;
+  --control-h: 48px;
+  --control-h-lg: 56px;
+  --badge-h: 28px;
+  --thumb: 72px;
+  --dot: 8px;
+  --check: 18px;
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --logo-h: 40px; /* Brand logo height, header and footer. */
+
+  /* ---------- Surfaces ---------- */
+  --radius: 4px;
+  --radius-none: 0; /* Full-bleed images only. */
+  --rule: 1px;
+  --rule-heavy: 3px;
+  --card-padding: clamp(var(--space-4), 3vw, var(--space-6));
+  --card-border: var(--rule) solid var(--hairline);
+  --card-shadow: 0 var(--space-6) var(--space-12) color-mix(in srgb, var(--carbon) 45%, transparent);
+  --card-shadow-hover: 0 var(--space-8) var(--space-16) color-mix(in srgb, var(--carbon) 55%, transparent);
+  --text-halo: 0 2px var(--space-6) color-mix(in srgb, var(--carbon) 65%, transparent), 0 1px 3px color-mix(in srgb, var(--carbon) 50%, transparent);
+  --blur: blur(16px) saturate(1.2);
+  --focus-ring: 2px solid var(--brass);
+
+  /* ---------- Motion ---------- */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --dur-micro: 150ms;
+  --dur-ui: 250ms;
+  --dur-reveal: 500ms;
+  --ease-assembly: cubic-bezier(.24, .76, .31, 1.12);
+  /* Home image reveal: frames open from an inset clip to full size, once. */
+  --dur-clip-reveal: 900ms;
+  --ease-clip-reveal: cubic-bezier(.3, .6, .35, 1);
+  --clip-reveal-inset: 6% 24%;
+  --lift: translateY(-2px);
+
+  /* ---------- Layers ---------- */
+  --z-header: 20;
+  --z-sticky: 25;
+  --z-overlay: 40;
+  --z-drawer: 50;
+  --z-toast: 60;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-micro: 0ms; --dur-ui: 0ms; --dur-reveal: 0ms; --dur-clip-reveal: 0ms; --lift: none; }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --hairline: var(--hairline-strong);
+    --hairline-strong: var(--brass);
+    --text-muted: var(--bone);
+    --glass: var(--glass-solid);
+  }
+}

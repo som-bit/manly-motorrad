@@ -1,0 +1,130 @@
+/* Base elements. Tokens only (src/styles/tokens.css). */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--site-header-height, var(--header-clearance)) + var(--space-3));
+  scrollbar-color: var(--hairline-strong) var(--canvas);
+  scrollbar-width: thin;
+}
+html, body { background-color: var(--canvas); color: var(--text); }
+body {
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  margin: 0;
+  overflow-x: clip;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-stretch: var(--wdth-normal);
+  line-height: var(--leading-body);
+  /* Prices, totals, quantities and dates align in every list and table. */
+  font-variant-numeric: tabular-nums;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--brass); color: var(--ink); }
+::-webkit-scrollbar { width: var(--space-3); height: var(--space-3); }
+::-webkit-scrollbar-track { background: var(--canvas); }
+::-webkit-scrollbar-thumb { border: var(--rule-heavy) solid var(--canvas); border-radius: var(--radius); background: var(--hairline-strong); }
+::-webkit-scrollbar-thumb:hover { background: var(--brass); }
+
+/* Type: Archivo condensed for h1/h2, Archivo for everything else, Plex Mono for labels and figures. */
+h1, h2, h3, h4, p { margin: 0; }
+h1, h2 { font-family: var(--font-sans); font-stretch: var(--wdth-condensed); font-weight: 700; letter-spacing: var(--tracking-display); text-wrap: balance; }
+h1 { font-size: var(--text-display-md); line-height: var(--leading-display); }
+h2 { font-size: var(--text-h2); line-height: var(--leading-heading); }
+h3, h4 { font-family: var(--font-sans); font-size: var(--text-h3); font-weight: 600; line-height: var(--leading-heading); letter-spacing: 0; }
+h4 { font-size: var(--text-body); }
+:is(h1, h2) em { color: var(--brass); font-style: normal; }
+small { font-size: var(--text-small); }
+p { max-width: var(--measure); text-wrap: pretty; }
+@media (max-width: 599px) {
+  h1 { font-size: var(--text-display-sm); }
+}
+
+/* Small labels: mono, uppercase, one tracking. */
+.label, dt, th {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+a { color: inherit; text-decoration: none; transition: color var(--dur-micro) var(--ease); }
+:where(a):hover { color: var(--brass); }
+:focus-visible { outline: var(--focus-ring); outline-offset: var(--space-1); }
+button, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+
+/* Fields: one set (see .input in components.css for the full control). */
+:where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="hidden"]), select, textarea) {
+  min-width: 0;
+  min-height: var(--tap);
+  padding: var(--space-3) var(--space-4);
+  border: var(--rule) solid var(--hairline-strong);
+  border-radius: var(--radius);
+  background-color: var(--field);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  transition: border-color var(--dur-micro) var(--ease), box-shadow var(--dur-ui) var(--ease);
+}
+:where(textarea) { resize: vertical; }
+:where(input, select, textarea):hover:not(:disabled, :focus-visible) { border-color: color-mix(in srgb, var(--brass) 70%, transparent); }
+:where(input:not([type="checkbox"], [type="radio"]), select, textarea):focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+  border-color: var(--brass);
+  box-shadow: 0 0 0 var(--space-1) color-mix(in srgb, var(--brass) 14%, transparent);
+}
+:where(input, select, textarea)[aria-invalid="true"] { border-color: var(--error-border); }
+:where(input[type="checkbox"], input[type="radio"]) { width: var(--check); height: var(--check); accent-color: var(--brass); }
+:where(input, select, textarea):disabled { opacity: .6; cursor: not-allowed; }
+:where(select option) { background: var(--panel); color: var(--text); }
+input::placeholder, textarea::placeholder { color: var(--text-muted); opacity: .75; }
+label { color: var(--text); }
+
+/* Data: definition lists and tables share label styling. */
+dl { margin: 0; }
+dt { color: var(--text-muted); line-height: var(--leading-heading); }
+dd { margin: 0; color: var(--text); font-size: var(--text-small); }
+table { width: 100%; border-collapse: collapse; }
+th { padding: var(--space-3) var(--space-2); border-bottom: var(--rule) solid var(--hairline-strong); color: var(--text-muted); text-align: start; }
+td { padding: var(--space-3) var(--space-2); border-bottom: var(--rule) solid var(--hairline); font-size: var(--text-small); }
+address { font-style: normal; }
+
+.skip-link { position: fixed; top: calc(var(--space-24) * -1); left: max(var(--space-4), env(safe-area-inset-left)); z-index: var(--z-toast); padding: var(--space-3); background: var(--brass); color: var(--ink); }
+.skip-link:focus { top: calc(var(--space-3) + env(safe-area-inset-top)); }
+
+/* Page transitions and first reveals use the reveal duration. */
+::view-transition { pointer-events: none; }
+::view-transition-group(.page-fade), ::view-transition-old(.page-fade), ::view-transition-new(.page-fade) {
+  animation-duration: var(--dur-ui);
+  animation-timing-function: var(--ease);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal]:not([data-reveal="stagger"])[data-revealed="false"],
+  [data-reveal="stagger"][data-revealed="false"] > * { opacity: 0; }
+  [data-reveal]:not([data-reveal="stagger"])[data-revealed="true"],
+  [data-reveal="stagger"][data-revealed="true"] > * { animation: reveal-up var(--dur-reveal) var(--ease) backwards; }
+  [data-reveal="stagger"][data-revealed="true"] > :nth-child(2) { animation-delay: 60ms; }
+  [data-reveal="stagger"][data-revealed="true"] > :nth-child(3) { animation-delay: 120ms; }
+  [data-reveal="stagger"][data-revealed="true"] > :nth-child(4) { animation-delay: 180ms; }
+  [data-reveal="stagger"][data-revealed="true"] > :nth-child(n + 5) { animation-delay: 240ms; }
+  @keyframes reveal-up { from { opacity: 0; transform: translateY(var(--space-4)); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* Interactive carbon background (components/carbon-surface.tsx). The weave is the one allowed gradient. */
+.carbon-surface { --carbon-glow: 7.2%; position: fixed; inset: 0; z-index: -1; background: var(--carbon); pointer-events: none; }
+.carbon-surface[data-surface="calm"] { --carbon-glow: 4.95%; }
+.carbon-surface canvas { display: block; width: 100%; height: 100%; visibility: hidden; }
+.carbon-surface[data-ready="true"] canvas { visibility: visible; }
+html.nogl .carbon-surface { background: radial-gradient(520px 380px at var(--mx, 50%) var(--my, 30%), color-mix(in srgb, var(--bone) var(--carbon-glow), transparent), transparent 70%), var(--carbon); }

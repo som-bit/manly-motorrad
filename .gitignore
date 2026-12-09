@@ -1,0 +1,19 @@
+node_modules/
+.next/
+.next-api/
+.next-check/
+.next-fixture/
+.next-states/
+.next-*/
+out/
+dist/
+*.tsbuildinfo
+.DS_Store
+.env*
+!.env.example
+npm-debug.log*
+
+# Local tooling output and backups
+.playwright-mcp/
+.serena/
+*.bak
