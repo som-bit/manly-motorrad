@@ -71,7 +71,7 @@ No customer or owner credentials were available, and I created no accounts. Thes
 2. Set `SITE_URL` to the live domain in production; copy `.env.example` to `.env.local` for local work.
 3. Sign in as a customer and as the owner and click through the items under "Not verified", at 390px and 1440px. Start with a paid order, a coupon from `/api/owner/coupons`, a custom order from enquiry to dispatch, and a refund.
 4. Confirm `NEXT_PUBLIC_RAZORPAY_MODE=live` only when going live with live keys.
-5. Add coupons in the backend (there is no coupon screen in the workshop; only the checkout box). The workshop has no after-sales photo or coupon management beyond what is listed above.
+5. Add coupons in the backend (the workshop has no coupon screen; customers only get the checkout box).
 6. Open the PR for `feat/go-live` into `master`. I did not push, as asked.
 
 ### Known gaps
