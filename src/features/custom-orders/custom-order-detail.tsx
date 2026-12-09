@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ActionConfirmation, ApiFeedback, useCustomerResource } from "@/components/customer-resource";
+import { InvoiceLink } from "@/components/invoice-link";
 import { WorkCustomer, WorkPage } from "@/features/custom-orders/customer-enquiries";
 import { CustomOrderPayment } from "@/features/custom-orders/custom-order-payment";
 import { CustomOrderProgress } from "@/features/custom-orders/custom-order-progress";
@@ -13,6 +14,10 @@ import { Button } from "@/components/ui/button";
 import { customOrderHref, customOrdersPath, parseCustomOrder, type CustomOrder } from "@/lib/api/custom-orders";
 import { enquiryHref, finishLabel } from "@/lib/api/enquiries";
 import { safeOrderError } from "@/lib/api/orders";
+
+/** An invoice exists once both stages are paid or not required. */
+const settled = (order: CustomOrder) => order.status !== "canceled"
+  && ["paid", "not_required"].includes(order.payments.advance.status) && ["paid", "not_required"].includes(order.payments.balance.status);
 
 function OrderSpecs({ order }: { order: CustomOrder }) {
   const address = order.deliveryAddress;
@@ -37,6 +42,7 @@ function OrderSpecs({ order }: { order: CustomOrder }) {
           .filter(Boolean).map((line, index) => <span key={index}>{line}</span>)}
       </address>
     </div>}
+    {settled(order) && <InvoiceLink kind="custom-orders" id={order.id} />}
     <Link className="brass-link" href={enquiryHref(order.enquiryId)}>View the original enquiry</Link>
   </section>;
 }

@@ -18,6 +18,8 @@ function customWorkOperation([resource, id, action, childId, childAction, ...ext
     if (method !== "GET") return null;
     return resource === "enquiries" ? "enquiries.detail" : "customOrders.detail";
   }
+  // Customer invoice PDF for a fully paid custom order.
+  if (method === "GET" && resource === "custom-orders" && action === "invoice" && childId === "pdf" && childAction === undefined) return "customOrders.invoice_pdf";
   if (method !== "POST") return null;
   if (resource === "enquiries") {
     if (action === "withdraw" && childId === undefined) return "enquiries.withdraw";
@@ -45,6 +47,10 @@ function operationFor(endpoint: string, method: string) {
   }
 
   const [scope, resource, id, action, ...extra] = endpoint.split("/");
+  // Customer invoice PDF for a paid order: GET me/orders/{id}/invoice/pdf.
+  if (scope === "me" && resource === "orders" && isOrderId(id) && action === "invoice" && extra.length === 1 && extra[0] === "pdf" && method === "GET") {
+    return "orders.invoice_pdf";
+  }
   if (scope !== "me" || extra.length) return null;
   if (resource === "orders") {
     if (id === undefined && method === "GET") return "orders.list";

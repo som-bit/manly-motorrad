@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { AccessDenied } from "@/components/auth-session";
+import { WorkshopDocuments } from "@/features/owner/workshop-documents";
 import { ActionConfirmation, ApiFeedback, useCustomerResource } from "@/components/customer-resource";
 import { LoadingRows, StatePanel } from "@/components/storefront-state";
 import { Alert } from "@/components/ui/alert";
@@ -84,6 +85,8 @@ function Summary({ order }: { order: OwnerCustomOrder }) {
       <div><dt>Deliver to</dt><dd>{order.deliveryAddress.join(", ") || "No address on file"}</dd></div>
     </dl>
     <p>{order.specs}</p>
+    <WorkshopDocuments sourceType="custom_order" sourceId={order.id} invoiceReady={order.status !== "canceled"
+      && ["paid", "not_required"].includes(order.advance.status) && ["paid", "not_required"].includes(order.balance.status)} />
     <p><Link className="order-link" href={ownerEnquiryHref(order.enquiryId)}>Open the enquiry and quote</Link></p>
   </section>;
 }

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { AccessDenied, useSession } from "@/components/auth-session";
 import { ApiFeedback } from "@/components/customer-resource";
+import { WorkshopDocuments } from "@/features/owner/workshop-documents";
 import { OrderAmounts, orderStatusLabel } from "@/features/checkout/order-summary";
 import { fulfillmentLabel } from "@/features/owner/workshop-orders";
 import { LoadingRows, StatePanel } from "@/components/storefront-state";
@@ -181,6 +182,7 @@ export function WorkshopOrderDetail({ id }: { id: string }) {
     </section>
     <section className="shopping-summary checkout-panel">
       <h2>Order summary</h2><p className="field-help">Order {order.id}</p><OrderAmounts order={order} />
+      <WorkshopDocuments sourceType="order" sourceId={order.id} invoiceReady={order.status === "paid"} />
     </section>
   </div>;
 }
