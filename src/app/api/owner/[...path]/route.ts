@@ -30,10 +30,55 @@ function productOperation(action: string | undefined, sub: string | undefined, m
   return null;
 }
 
+// Workshop screens: [method, resource, sub-path under the id (empty for the record itself), operation].
+// Every id segment must be a 24-character hex id; list routes take a query string only.
+const workshopRoutes: [string, string, string, string][] = [
+  ["GET", "enquiries", "", "owner.enquiries.detail"],
+  ["GET", "enquiries", "photos/*", "owner.enquiries.photo"],
+  ["POST", "enquiries", "notes", "owner.enquiries.note"],
+  ["POST", "enquiries", "close", "owner.enquiries.close"],
+  ["POST", "enquiries", "quotes", "owner.enquiries.quote"],
+  ["GET", "custom-orders", "", "owner.custom_orders.detail"],
+  ["PATCH", "custom-orders", "status", "owner.custom_orders.status"],
+  ["POST", "custom-orders", "notes", "owner.custom_orders.note"],
+  ["POST", "custom-orders", "cancel", "owner.custom_orders.cancel"],
+  ["GET", "custom-orders", "invoice", "owner.custom_orders.invoice"],
+  ["GET", "custom-orders", "invoice/pdf", "owner.custom_orders.invoice_pdf"],
+  ["GET", "custom-orders", "packing-slip", "owner.custom_orders.packing_slip"],
+  ["GET", "orders", "invoice", "owner.orders.invoice"],
+  ["GET", "orders", "invoice/pdf", "owner.orders.invoice_pdf"],
+  ["GET", "orders", "packing-slip", "owner.orders.packing_slip"],
+  ["GET", "after-sales", "", "owner.after_sales.detail"],
+  ["GET", "after-sales", "photos/*", "owner.after_sales.photo"],
+  ["POST", "after-sales", "decision", "owner.after_sales.decision"],
+  ["POST", "after-sales", "receive", "owner.after_sales.receive"],
+  ["POST", "after-sales", "complete", "owner.after_sales.complete"],
+  ["PATCH", "refunds", "", "owner.refunds.update"],
+  ["PATCH", "reviews", "", "owner.reviews.moderate"],
+];
+const workshopLists: [string, string, string][] = [
+  ["GET", "enquiries", "owner.enquiries.list"], ["GET", "custom-orders", "owner.custom_orders.list"],
+  ["GET", "invoices", "owner.invoices.list"], ["GET", "after-sales", "owner.after_sales.list"],
+  ["GET", "refunds", "owner.refunds.list"], ["POST", "refunds", "owner.refunds.create"], ["GET", "reviews", "owner.reviews.list"],
+];
+
+function workshopOperation(resource: string, id: string | undefined, rest: string[], method: string) {
+  if (id === undefined) return workshopLists.find(([verb, name]) => verb === method && name === resource)?.[2] ?? null;
+  if (!isOrderId(id)) return null;
+  const sub = rest.join("/");
+  const match = workshopRoutes.find(([verb, name, tail]) => verb === method && name === resource
+    && (tail.endsWith("/*") ? rest.length === tail.split("/").length && sub.startsWith(tail.slice(0, -1)) && isOrderId(rest[rest.length - 1]) : tail === sub));
+  return match?.[3] ?? null;
+}
+
 function operationFor(path: string, method: string) {
   const prefix = "/api/owner/";
   if (!path.startsWith(prefix)) return null;
   const [resource, id, action, sub, ...extra] = path.slice(prefix.length).split("/");
+  if (["enquiries", "custom-orders", "invoices", "after-sales", "refunds", "reviews"].includes(resource)
+    || (["orders"].includes(resource) && action !== undefined && action !== "fulfillment")) {
+    return workshopOperation(resource, id, [action, sub, ...extra].filter((part): part is string => part !== undefined), method);
+  }
   if (extra.length) return null;
   if (id === undefined) {
     if (method === "GET" && resource === "dashboard") return "owner.dashboard";
