@@ -17,7 +17,7 @@ const labels: Record<string, string> = {
   notes: "Notes", photos: "Reference photos",
 };
 const finishHelp: Record<Finish, string> = {
-  gloss_twill: "2×2 twill under a gloss [CLEAR COAT] clear.", matte_twill: "2×2 twill under a satin clear. Less glare.",
+  gloss_twill: "2×2 twill under a gloss UV-resistant clear.", matte_twill: "2×2 twill under a satin clear. Less glare.",
   forged_gloss: "Forged carbon, marbled, under a gloss clear.", forged_matte: "Forged carbon, marbled, under a satin clear.",
   other: "A tint, weave or finish you want matched. Describe it below.",
 };
