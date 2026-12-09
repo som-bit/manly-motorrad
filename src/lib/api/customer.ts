@@ -114,7 +114,8 @@ const checkoutQuoteReasons = [
 ] as const;
 const checkoutQuoteFields = ["status", "reason", "currency", "subtotalPaise", "shippingPaise", "totalPaise"];
 export type CheckoutQuoteReason = typeof checkoutQuoteReasons[number];
-export type CheckoutQuote = { currency: "INR"; subtotalPaise: number } & (
+export type AppliedCoupon = { code: string; kind: "percent" | "fixed"; value: number; description: string | null };
+export type CheckoutQuote = { currency: "INR"; subtotalPaise: number; discountPaise: number; coupon: AppliedCoupon | null } & (
   | { status: "quoted"; reason: null; shippingPaise: number; totalPaise: number }
   | { status: "unavailable"; reason: CheckoutQuoteReason; shippingPaise: null; totalPaise: null }
 );
@@ -125,8 +126,10 @@ export function parseCheckoutQuote(value: unknown): CheckoutQuote {
   const currentFormat = keys.length === 8 && keys.includes("discountPaise") && keys.includes("coupon");
   if ((!currentFormat && keys.length !== 6) || !checkoutQuoteFields.every((field) => keys.includes(field))
     || quote.currency !== "INR") throw new Error("Invalid checkout quote");
+  let discountPaise = 0;
+  let appliedCoupon: AppliedCoupon | null = null;
   if (currentFormat) {
-    integer(quote.discountPaise);
+    discountPaise = integer(quote.discountPaise);
     if (quote.coupon !== null) {
       const coupon = object(quote.coupon);
       if (Object.keys(coupon).length !== 4 || typeof coupon.code !== "string"
@@ -134,19 +137,22 @@ export function parseCheckoutQuote(value: unknown): CheckoutQuote {
         || (coupon.description !== null && typeof coupon.description !== "string")) {
         throw new Error("Invalid checkout coupon");
       }
-      integer(coupon.value, 1, coupon.kind === "percent" ? 100 : Number.MAX_SAFE_INTEGER);
+      appliedCoupon = {
+        code: coupon.code, kind: coupon.kind, value: integer(coupon.value, 1, coupon.kind === "percent" ? 100 : Number.MAX_SAFE_INTEGER),
+        description: coupon.description,
+      };
     }
   }
   const subtotalPaise = integer(quote.subtotalPaise);
   if (quote.status === "quoted" && quote.reason === null) {
     return {
-      status: "quoted", reason: null, currency: "INR", subtotalPaise,
+      status: "quoted", reason: null, currency: "INR", subtotalPaise, discountPaise, coupon: appliedCoupon,
       shippingPaise: integer(quote.shippingPaise), totalPaise: integer(quote.totalPaise),
     };
   }
   if (quote.status === "unavailable" && quote.shippingPaise === null && quote.totalPaise === null) {
     const reason = checkoutQuoteReasons.find((code) => code === quote.reason);
-    if (reason) return { status: "unavailable", reason, currency: "INR", subtotalPaise, shippingPaise: null, totalPaise: null };
+    if (reason) return { status: "unavailable", reason, currency: "INR", subtotalPaise, discountPaise, coupon: appliedCoupon, shippingPaise: null, totalPaise: null };
   }
   throw new Error("Invalid checkout quote");
 }
@@ -156,6 +162,8 @@ export type OrderStatus = typeof orderStatuses[number];
 export type OrderSummary = {
   id: string; status: OrderStatus; currency: "INR"; createdAt: string;
   subtotalPaise: number; shippingPaise: number; totalPaise: number;
+  /** Coupon discount on the parts subtotal; 0 and null without a coupon. */
+  discountPaise: number; couponCode: string | null;
   items: { name: string; slug: string; quantity: number; unitPricePaise: number }[];
 };
 
@@ -174,6 +182,7 @@ function parseOrderSummary(value: unknown): OrderSummary {
   return {
     id: order.id, status, createdAt, currency: order.currency,
     subtotalPaise: integer(order.subtotalPaise), shippingPaise: integer(order.shippingPaise), totalPaise: integer(order.totalPaise),
+    discountPaise: order.discountPaise == null ? 0 : integer(order.discountPaise), couponCode: nullableString(order.couponCode),
     items: list(order.items, (entry) => {
       const item = object(entry);
       const name = string(item.name);

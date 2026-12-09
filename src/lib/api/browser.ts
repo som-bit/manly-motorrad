@@ -13,7 +13,7 @@ type BrowserEvent = "ui.route_retry" | "ui.catalog_retry" | "ui.catalog_filter_a
 
 type CheckoutLogDetails = {
   status: "loading" | "quoted" | "unavailable" | "error";
-  reason: CheckoutQuoteReason | "session_expired" | "address_removed" | "invalid_response" | "api_error" | null;
+  reason: CheckoutQuoteReason | "session_expired" | "address_removed" | "invalid_response" | "api_error" | "coupon_rejected" | null;
   durationMs?: number;
 };
 

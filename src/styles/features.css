@@ -394,3 +394,7 @@ a.card-credit { text-decoration: underline; text-underline-offset: var(--space-1
 /* ---------- Not found / errors ---------- */
 .not-found-page { display: grid; gap: var(--space-6); justify-items: start; }
 .not-found-page > p:not(.eyebrow) { color: var(--text-muted); }
+
+.coupon-box { display: grid; gap: var(--space-2); }
+.coupon-row { display: flex; gap: var(--space-3); align-items: stretch; }
+.coupon-row input { flex: 1; min-width: 0; text-transform: uppercase; }

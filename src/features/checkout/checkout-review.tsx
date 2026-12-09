@@ -12,19 +12,23 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { WhatsAppOptIn } from "@/components/whatsapp-opt-in";
 import { AuthError } from "@/lib/api/client";
 import { logBrowserEvent } from "@/lib/api/browser";
-import { requestCheckoutQuote, type CheckoutQuoteResult, type CheckoutQuoteRetryReason } from "@/lib/api/checkout";
+import { couponRejectionMessages, requestCheckoutQuote, type CheckoutQuoteResult, type CheckoutQuoteRetryReason } from "@/lib/api/checkout";
+import { CouponBox } from "@/features/checkout/coupon-box";
 import {
   addressesPath, cartBlockMessage, cartPath, checkoutAddressManager, formatPaise, parseAddresses, parseCart, parseOrders,
-  type CheckoutQuoteReason, type SavedAddress,
+  type CheckoutQuoteReason, type ProductSummary, type SavedAddress,
 } from "@/lib/api/customer";
 import { isActiveOrder, orderConflict, orderHref, ordersPath, safeOrderError, startCheckoutPayment, type OrderConflict } from "@/lib/api/orders";
 
 type Cart = ReturnType<typeof parseCart>;
-type QuoteInputs = { address: SavedAddress; cart: Cart; retryReason?: CheckoutQuoteRetryReason };
-type PendingQuote = { cart: Cart; result: Promise<CheckoutQuoteResult> };
+/** A "Buy now" purchase of one part: priced and paid on its own, the cart is left alone. */
+export type BuyNow = { product: ProductSummary; quantity: number };
+type QuoteInputs = { address: SavedAddress; cart: Cart; retryReason?: CheckoutQuoteRetryReason; couponCode?: string };
+type PendingQuote = { cart: Cart; couponCode?: string; result: Promise<CheckoutQuoteResult> };
 type ReservedOrder = { id: string; seed?: OrderSeed };
 
 const paymentConflictMessages: Record<OrderConflict, string> = {
+  ...couponRejectionMessages,
   quote_changed: "The quote changed. Review the updated total before continuing.",
   active_order_conflict: "You already have an order awaiting payment. Resume or cancel it before starting another.",
   empty_cart: "Your cart is empty. Add an available part before checking out.",
@@ -74,7 +78,7 @@ function SummaryLoading() {
   </div>;
 }
 
-function CheckoutReview() {
+function CheckoutReview({ buyNow }: { buyNow?: BuyNow }) {
   const { session, reload } = useSession();
   const [whatsappChoice, setWhatsappChoice] = useState<boolean>();
   const profilePhone = session.user?.phone ?? null;
@@ -84,6 +88,8 @@ function CheckoutReview() {
   const orders = useCustomerResource("orders.list", ordersPath, parseOrders);
   const refreshAddresses = addresses.refresh;
   const refreshCart = cart.refresh;
+  const [couponCode, setCouponCode] = useState<string>();
+  const [couponProblem, setCouponProblem] = useState<string>();
   const [selectedId, setSelectedId] = useState<string>();
   const [rejectedAddressId, setRejectedAddressId] = useState<string>();
   const [attempt, setAttempt] = useState<{ retryReason?: CheckoutQuoteRetryReason }>({});
@@ -103,13 +109,22 @@ function CheckoutReview() {
   const choices = addresses.data;
   const selected = choices?.find(({ id }) => id === selectedId) ?? choices?.find(({ isDefault }) => isDefault)
     ?? (choices?.length === 1 ? choices[0] : undefined);
-  const cartData = cart.data;
+  const buyNowArg = useMemo(() => buyNow && { slug: buyNow.product.slug, quantity: buyNow.quantity }, [buyNow]);
+  const buyNowCart = useMemo<Cart | undefined>(() => buyNow && {
+    items: [{
+      product: buyNow.product, quantity: buyNow.quantity, status: buyNow.product.availability === "in_stock" ? "available" : "unavailable",
+      reason: buyNow.product.availability === "in_stock" ? null : "not_in_stock",
+      lineTotalPaise: buyNow.product.pricePaise === null ? null : buyNow.product.pricePaise * buyNow.quantity,
+    }],
+    subtotalPaise: (buyNow.product.pricePaise ?? 0) * buyNow.quantity, currency: "INR",
+  }, [buyNow]);
+  const cartData = buyNowCart ?? cart.data;
   // If the refreshed list still contains the rejected selection, let the customer retry
   // instead of continually cycling between a quote and an address refresh.
   const selectedAddressRejected = selected !== undefined && selected.id === rejectedAddressId;
   const inputs = useMemo<QuoteInputs | undefined>(() => selected && cartData && !selectedAddressRejected && !hasActiveOrder
-    ? { address: selected, cart: cartData, retryReason: attempt.retryReason }
-    : undefined, [selected, cartData, selectedAddressRejected, attempt, hasActiveOrder]);
+    ? { address: selected, cart: cartData, retryReason: attempt.retryReason, couponCode }
+    : undefined, [selected, cartData, selectedAddressRejected, attempt, hasActiveOrder, couponCode]);
 
   useEffect(() => {
     function refresh() {
@@ -145,11 +160,11 @@ function CheckoutReview() {
     const pendingQuotes = inFlight.current;
     const { address } = inputs;
     let pending = pendingQuotes.get(address);
-    if (!pending || pending.cart !== inputs.cart) {
-      const result = requestCheckoutQuote(address.id, inputs.retryReason).finally(() => {
+    if (!pending || pending.cart !== inputs.cart || pending.couponCode !== inputs.couponCode) {
+      const result = requestCheckoutQuote(address.id, inputs.retryReason, { couponCode: inputs.couponCode, buyNow: buyNowArg }).finally(() => {
         if (pendingQuotes.get(address)?.result === result) pendingQuotes.delete(address);
       });
-      pending = { cart: inputs.cart, result };
+      pending = { cart: inputs.cart, couponCode: inputs.couponCode, result };
       pendingQuotes.set(address, pending);
     }
     let current = true;
@@ -157,6 +172,11 @@ function CheckoutReview() {
       if (!current) return;
       setSettled({ inputs, result });
       if (result.error === "session_expired") void reload();
+      if (result.error === "coupon_rejected") {
+        // Drop the code so the quote reruns without it, and say why it was refused.
+        setCouponProblem(result.couponReason ? couponRejectionMessages[result.couponReason] : "That code can’t be used.");
+        setCouponCode(undefined);
+      }
       if (result.error === "address_removed") {
         setRejectedAddressId(address.id);
         setAttempt({});
@@ -164,7 +184,7 @@ function CheckoutReview() {
       }
     });
     return () => { current = false; };
-  }, [inputs, reload, refreshAddresses]);
+  }, [inputs, reload, refreshAddresses, buyNowArg]);
 
   const result = settled && settled.inputs === inputs ? settled.result : undefined;
   const quote = result?.quote;
@@ -191,7 +211,7 @@ function CheckoutReview() {
     const lines = reviewedCart.items.map(({ product, quantity, lineTotalPaise }) =>
       [product.slug, quantity, product.pricePaise, lineTotalPaise] as const
     ).sort(([left], [right]) => left.localeCompare(right));
-    const binding = JSON.stringify([address.id, lines, expectedTotalPaise]);
+    const binding = JSON.stringify([address.id, lines, expectedTotalPaise, paymentReview.couponCode ?? null, buyNowArg ?? null]);
     let attemptKey = attemptKeys.current.get(binding);
     if (!attemptKey) {
       attemptKey = globalThis.crypto?.randomUUID?.();
@@ -206,7 +226,9 @@ function CheckoutReview() {
     setStarting(true);
     setPaymentIssue(undefined);
     try {
-      const { data, requestId } = await startCheckoutPayment({ addressId: address.id, expectedTotalPaise, attemptKey, ...(profilePhone ? { whatsappOptIn: whatsapp } : {}) }, controller.signal);
+      const { data, requestId } = await startCheckoutPayment({ addressId: address.id, expectedTotalPaise, attemptKey, ...(profilePhone ? { whatsappOptIn: whatsapp } : {}),
+        ...(paymentReview.couponCode ? { couponCode: paymentReview.couponCode } : {}), ...(buyNowArg ? { buyNow: buyNowArg } : {}),
+      }, controller.signal);
       if (controller.signal.aborted) return;
       logBrowserEvent("ui.checkout_payment_started", requestId, { status: data.order.status });
       if (currentReview.current === paymentReview) {
@@ -250,6 +272,13 @@ function CheckoutReview() {
           break;
         case "order_not_cancelable":
           orders.refresh();
+          break;
+        case "coupon_invalid": case "coupon_not_started": case "coupon_expired": case "coupon_exhausted":
+        case "coupon_already_used": case "coupon_min_subtotal": case "coupon_not_applicable":
+          attemptKeys.current.delete(binding);
+          setCouponProblem(couponRejectionMessages[code]);
+          setCouponCode(undefined);
+          setAttempt({});
           break;
       }
     } finally {
@@ -317,8 +346,8 @@ function CheckoutReview() {
 
   const summary = <>
     <p className="sr-only" role="status" aria-live="polite">{message}</p>
-    {cart.loading && <SummaryLoading />}
-    <ApiFeedback error={cart.error} retry={cart.retry} next="/checkout" />
+    {!buyNow && cart.loading && <SummaryLoading />}
+    {!buyNow && <ApiFeedback error={cart.error} retry={cart.retry} next="/checkout" />}
     {cartData && <>
       {cartData.items.length > 0 && <ul className="checkout-items">
         {cartData.items.map(({ product, quantity, lineTotalPaise, status, reason }) => (
@@ -334,11 +363,16 @@ function CheckoutReview() {
       </ul>}
       <dl className="cart-summary-details checkout-totals" aria-busy={loadingQuote}>
         <div><dt>Parts subtotal</dt><dd>{formatPaise(quote?.subtotalPaise ?? cartData.subtotalPaise)}</dd></div>
+        {quote && quote.discountPaise > 0 && <div><dt>Discount{quote.coupon ? ` (${quote.coupon.code})` : ""}</dt><dd>−{formatPaise(quote.discountPaise)}</dd></div>}
         <div><dt>Shipping</dt><dd>{quote?.status === "quoted" && !cartReason ? formatPaise(quote.shippingPaise)
           : loadingQuote ? <Skeleton className="h-4 w-20" aria-hidden="true" /> : "—"}</dd></div>
         <div className="cart-subtotal"><dt>Total</dt><dd>{quote?.status === "quoted" && !cartReason ? <strong>{formatPaise(quote.totalPaise)}</strong>
           : loadingQuote ? <Skeleton className="h-6 w-24" aria-hidden="true" /> : "—"}</dd></div>
       </dl>
+      {cartData.items.length > 0 && !cartReason && <CouponBox applied={quote?.coupon ?? null} discountPaise={quote?.discountPaise ?? 0}
+        checking={couponCode && loadingQuote ? couponCode : undefined} rejection={couponProblem} disabled={starting}
+        onApply={(code) => { currentReview.current = undefined; setCouponProblem(undefined); setCouponCode(code); setPaymentIssue(undefined); }}
+        onRemove={() => { currentReview.current = undefined; setCouponProblem(undefined); setCouponCode(undefined); }} />}
       {loadingQuote && <p>Updating your checkout quote…</p>}
       {!loadingQuote && notice && <Alert role="note" variant="warning">{notice}</Alert>}
       {result?.error === "session_expired" && <ApiFeedback next="/checkout"
@@ -364,10 +398,11 @@ function CheckoutReview() {
           </Button>
           : <Button asChild><Link href={checkoutAddressManager}>Choose another address</Link></Button>)}
         {reason === "empty_cart" && <Button asChild><Link href="/catalog">Browse parts</Link></Button>}
-        <Button variant="outline" asChild><Link href="/cart">Back to cart</Link></Button>
+        <Button variant="outline" asChild>{buyNow
+          ? <Link href={"/products/" + buyNow.product.slug}>Back to part</Link> : <Link href="/cart">Back to cart</Link>}</Button>
       </div>
     </>}
-    {cart.error && <div><Button variant="outline" asChild><Link href="/cart">Back to cart</Link></Button></div>}
+    {!buyNow && cart.error && <div><Button variant="outline" asChild><Link href="/cart">Back to cart</Link></Button></div>}
   </>;
 
   if (activeOrder) return <OrderPayment key={activeOrder.id} id={activeOrder.id} next="/checkout"
@@ -415,7 +450,7 @@ function CheckoutReview() {
 }
 
 /** The checkout flow: delivery address, quote review and payment, for a signed-in customer. */
-export function Checkout() {
+export function Checkout({ buyNow }: { buyNow?: BuyNow }) {
   const { session } = useSession();
   const [hadCustomerSession, setHadCustomerSession] = useState(false);
   if (!hadCustomerSession && session.user?.role === "customer") setHadCustomerSession(true);
@@ -430,7 +465,7 @@ export function Checkout() {
     ) : <CustomerOnly next="/checkout" prompt="Sign in to continue checkout"
       ownerMessage="Use a customer account to review an order."
       fallback={<CheckoutLayout delivery={<AddressLoading />} summary={<SummaryLoading />} />}>
-      <CheckoutReview />
+      <CheckoutReview buyNow={buyNow} />
     </CustomerOnly>}
   </main>;
 }
