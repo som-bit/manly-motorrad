@@ -41,6 +41,11 @@ export async function SiteFooter() {
         </address>
         <nav className="footer-links" aria-label="Footer navigation">
           <Link href="/catalog">Parts catalog</Link>
+          <Link href="/terms">Terms</Link>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/refund-policy">Refunds</Link>
+          <Link href="/shipping-policy">Shipping</Link>
+          <Link href="/contact">Contact</Link>
         </nav>
       </div>
     </footer>
