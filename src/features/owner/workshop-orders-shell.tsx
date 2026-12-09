@@ -9,6 +9,7 @@ import { readServerSession } from "@/lib/api/session";
 export const workshopSections = [
   { href: "/admin/orders", label: "Orders" },
   { href: "/admin/enquiries", label: "Enquiries" },
+  { href: "/admin/custom-orders", label: "Production" },
 ] as const;
 
 export async function WorkshopOrdersShell({ title, next, children }: { title: string; next: string; children: ReactNode }) {
