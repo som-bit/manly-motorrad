@@ -125,6 +125,12 @@ function parseOwnerProduct(value: unknown): OwnerProduct {
 
 export const parseProductEnvelope = (value: unknown) => parseOwnerProduct(record(value).product);
 
+/** The stock save's reply. Drafts have no availability yet. */
+export function parseSavedStock(value: unknown) {
+  const item = record(record(value).product);
+  return { stock: count(item.stock), availability: option(availabilityOptions, item.availability) };
+}
+
 export function parseOwnerProductPage(value: unknown) {
   const data = record(value);
   const pagination = record(data.pagination);
