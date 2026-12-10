@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { forwardedApiHeaders, forwardedApiResponse } from "@/lib/api/proxy";
+import { forwardedApiHeaders, forwardedApiResponse, isSameOrigin } from "@/lib/api/proxy";
 import { REQUEST_ID_HEADER } from "@/lib/request-id";
 import { startRequestTrace } from "@/lib/request-trace";
 import { isOrderId } from "@/lib/storefront-validation";
@@ -119,7 +119,7 @@ async function forward(request: NextRequest) {
       { status, headers: { "Cache-Control": "no-store" } }), status === 502 ? "unavailable" : undefined);
   }
   if (!operation) return failure(404, "Not found");
-  if (request.method !== "GET" && (request.headers.get("origin") !== request.nextUrl.origin
+  if (request.method !== "GET" && (!isSameOrigin(request)
     || request.headers.get("x-requested-with") !== "manly-storefront")) return failure(403, "Request is not allowed");
 
   const upload = operation === "owner.images.add";

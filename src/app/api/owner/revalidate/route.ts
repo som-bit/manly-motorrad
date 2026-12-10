@@ -1,5 +1,6 @@
 import { revalidateTag } from "next/cache";
 import type { NextRequest } from "next/server";
+import { isSameOrigin } from "@/lib/api/proxy";
 import { readServerSession } from "@/lib/api/session";
 import { CATALOG_TAG } from "@/lib/api/catalog";
 import { REQUEST_ID_HEADER } from "@/lib/request-id";
@@ -13,7 +14,7 @@ export async function POST(request: NextRequest) {
   const trace = startRequestTrace("owner.revalidate", request.headers.get(REQUEST_ID_HEADER));
   const reply = (status: number, message: string) => trace.reply(Response.json(
     { success: status === 200, statusCode: status, message, data: null, errors: [] }, { status, headers: { "Cache-Control": "no-store" } }));
-  if (request.headers.get("origin") !== request.nextUrl.origin
+  if (!isSameOrigin(request)
     || request.headers.get("x-requested-with") !== "manly-storefront") return reply(403, "Request is not allowed");
   const session = await readServerSession(trace.requestId);
   if (session.status === "error") return reply(502, "Authentication service unavailable");
