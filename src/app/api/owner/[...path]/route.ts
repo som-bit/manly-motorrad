@@ -85,6 +85,8 @@ function operationFor(path: string, method: string) {
     if (method === "GET" && resource === "orders") return "owner.orders.list";
     if (method === "GET" && resource === "products") return "owner.products.list";
     if (method === "POST" && resource === "products") return "owner.products.create";
+    if (method === "GET" && resource === "settings") return "owner.settings.read";
+    if (method === "PATCH" && resource === "settings") return "owner.settings.update";
     return null;
   }
   if (!isOrderId(id)) return null;
