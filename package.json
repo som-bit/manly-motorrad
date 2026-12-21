@@ -10,7 +10,8 @@
     "knip": "npx --yes knip@6",
     "arch": "eslint src scripts && tsc --noEmit --noUnusedLocals --noUnusedParameters",
     "e2e": "playwright test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test scripts/checkout-quote.test.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "1.5.0",

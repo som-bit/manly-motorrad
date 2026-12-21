@@ -15,7 +15,7 @@ npx eslint src/path/file.tsx   # one file: use while iterating
 npx tsc --noEmit            # type check
 npm run arch                # lint (incl. layer rules) + tsc with no unused locals/params
 npm run knip                # dead files, exports and dependencies (npx, no install)
-node --test scripts/checkout-quote.test.mjs   # checkout quote contract test
+npm test                    # checkout quote contract test (node --test scripts/checkout-quote.test.mjs)
 npm run build               # production build: run before saying a feature is done
 ```
 No unit-test runner beyond the node test above. Verify UI changes in the browser (Playwright MCP) at desktop and 390px mobile widths.
