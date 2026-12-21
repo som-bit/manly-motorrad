@@ -24,3 +24,5 @@ npm-debug.log*
 next-env.d.ts
 .playwright-mcp/
 .env*.local
+test-results/
+playwright-report/
