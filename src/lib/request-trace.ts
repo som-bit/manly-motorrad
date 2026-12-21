@@ -8,6 +8,12 @@ export function startRequestTrace(operation: string, incomingId?: string | null)
   const start = enabled ? performance.now() : 0;
 
   function complete(status: number, outcome: "response" | "unavailable" = "response") {
+    // Always on, also in production: a failing upstream must be findable. The id is the one sent to the
+    // backend as X-Request-Id, so both logs join on it. Operation names, status and the id only; no
+    // URLs, query strings, bodies, cookies or personal data.
+    if (status >= 500 || outcome === "unavailable") {
+      console.error(JSON.stringify({ time: new Date().toISOString(), service: "storefront", event: "proxy.error", operation, requestId, status, outcome }));
+    }
     if (enabled) {
       const time = new Date().toISOString();
       const durationMs = Math.round(performance.now() - start);
