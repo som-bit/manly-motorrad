@@ -13,7 +13,7 @@ export default async function ContactPage() {
       <div><dt>Email</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>
       <div><dt>Phone</dt><dd><a href={`tel:${business.phoneTel}`}>{business.phoneDisplay}</a></dd></div>
       <div><dt>WhatsApp</dt><dd><a href={business.whatsappUrl} rel="noopener noreferrer" target="_blank">{business.phoneDisplay}</a></dd></div>
-      <div><dt>Workshop</dt><dd>{business.address}</dd></div>
+      <div><dt>Address</dt><dd>{business.address}</dd></div>
       <div><dt>GST</dt><dd>{business.gstNote}</dd></div>
     </dl>
   </PolicyPage>;
