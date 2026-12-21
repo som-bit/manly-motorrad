@@ -97,7 +97,7 @@ async function readResult<T>(
 
 export function startCheckoutPayment(
   body: {
-    addressId: string; expectedTotalPaise: number; attemptKey: string; whatsappOptIn?: boolean;
+    addressId: string; expectedTotalPaise: number; attemptKey: string;
     couponCode?: string; buyNow?: { slug: string; quantity: number };
   }, signal: AbortSignal,
 ) {

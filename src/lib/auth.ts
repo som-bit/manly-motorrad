@@ -7,7 +7,6 @@ export type PublicUser = {
   address: string | null;
   avatar: string | null;
   role: "customer" | "owner";
-  whatsappOptIn: boolean;
 };
 
 export function parseUser(value: unknown): PublicUser {
@@ -26,7 +25,6 @@ export function parseUser(value: unknown): PublicUser {
     fullname: user.fullname as string, email: user.email as string,
     phone: user.phone ?? null, address: user.address as string | null,
     avatar: user.avatar as string | null, role: user.role,
-    whatsappOptIn: user.whatsappOptIn === true,
   };
 }
 
