@@ -40,7 +40,7 @@ export function forwardedApiHeaders(request: Request, requestId: string) {
 
 export function forwardedApiResponse(upstream: Response) {
   const headers = new Headers({ "Cache-Control": "no-store" });
-  for (const name of ["content-type", "retry-after"]) {
+  for (const name of ["content-type", "content-disposition", "retry-after"]) {
     const value = upstream.headers.get(name);
     if (value !== null) headers.set(name, value);
   }

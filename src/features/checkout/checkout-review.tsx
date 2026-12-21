@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FinalSaleNote } from "@/components/final-sale-note";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSession } from "@/components/auth-session";
 import { ApiFeedback, CustomerOnly, SignInLink, useCustomerResource } from "@/components/customer-resource";
@@ -444,6 +445,7 @@ function CheckoutReview({ buyNow }: { buyNow?: BuyNow }) {
         {paymentAction}
       </Button></div>
     )}
+    <FinalSaleNote />
     <p className="sr-only" role="status">{starting ? "Preparing payment." : ""}</p>
   </>;
   return <CheckoutLayout delivery={delivery} summary={summary} payment={payment} />;

@@ -9,5 +9,4 @@ export const business = {
   address: "Basirhat, North 24 Parganas, West Bengal 743411, India",
   /** Not GST registered yet. Do not put a number here until one is issued. */
   gstNote: "GST registration in progress",
-  returnWindowDays: 7,
 } as const;

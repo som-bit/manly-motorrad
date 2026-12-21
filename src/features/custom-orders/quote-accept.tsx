@@ -71,6 +71,7 @@ export function QuoteAccept({ enquiryId, quote, disabled, onBusyChange, onConfli
       </Button>
     </div>
     <p className="field-help">You’ll pay the advance on the next screen. Accepting doesn’t charge you.</p>
+    <p className="field-help">Custom parts are made to order and are final: no returns, exchanges or refunds, except a full refund if the parcel never reaches you.</p>
     <p role="status" className="sr-only">{pending ? "Accepting the quote…" : ""}</p>
   </div>;
 }

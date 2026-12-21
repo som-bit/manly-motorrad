@@ -1,6 +1,9 @@
 // Catalog types and pure helpers. Every product, photo and detail comes from the owner's uploads via the API.
 
-export type ProductPhoto = { src: string; alt: string; credit: { name: string; url?: string } };
+/** `src` is the full photo; `thumb` the 600 px WebP for grids. Both are versioned (`?v=<hash>`) and used exactly as the API gives them. */
+export type ProductPhoto = { src: string; thumb?: string; alt: string; credit: { name: string; url?: string } };
+/** Same-origin product photo URL: the cover or a gallery photo, with the optional version hash and 600 px width. */
+export const productPhotoUrlPattern = /^\/api\/catalog\/products\/[a-z0-9]+(?:-[a-z0-9]+)*\/(?:image|images\/[0-9a-fA-F]{24})(?:\?(?:v=[a-f0-9]{16}(?:&w=600)?|w=600))?$/;
 export type ProductSpecs = { weave: string | null; finish: string | null; weightGrams: number | null };
 export type CatalogProduct = {
   id: string;

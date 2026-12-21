@@ -51,19 +51,12 @@ cart, catalog, reviews, owner custom-orders/enquiries/quotes/orders/products/das
 ### Not verified (needs a signed-in session)
 No customer or owner credentials were available, and I created no accounts. These compile and type-check but were not clicked through: WhatsApp box on profile, checkout and enquiry; coupon apply and rejection; Buy Now through payment; every `/admin` workshop screen at both widths; invoice download. Do this by hand before launch (see below).
 
-### Placeholders to fill (search the repo for the bracketed text)
-Filled from `src/data/business.ts`: support email, phone/WhatsApp, address, return window (7 days). GSTIN shows "GST registration in progress" until a number is issued.
-
-| Token | Where | What to put |
-|---|---|---|
-| `[LEGAL BUSINESS NAME]` | `src/data/policies.ts` (terms) | Registered business name |
-| `[EFFECTIVE DATE]` | `src/data/policies.ts` (all four policies) | Date the policies take effect |
-| `[JURISDICTION CITY]` | `src/data/policies.ts` (terms) | City whose courts apply |
-| `[GRIEVANCE OFFICER NAME]` | `src/data/policies.ts` (privacy) | Named grievance officer |
-| `[READY-STOCK DISPATCH DAYS]` | `src/data/policies.ts` (shipping) | Dispatch time for in-stock parts |
+### Placeholders
+All policy placeholders are filled (2026-12-21).
+Filled from `src/data/business.ts`: support email, phone/WhatsApp, address. GSTIN shows "GST registration in progress" until a number is issued.
 
 ### What you must do by hand
-1. Fill the placeholders above; have the policy wording reviewed (it is drafted, not legal advice).
+1. Have the policy wording reviewed (it is drafted, not legal advice).
 2. Set `SITE_URL` to the live domain in production; copy `.env.example` to `.env.local` for local work.
 3. Sign in as a customer and as the owner and click through the items under "Not verified", at 390px and 1440px. Start with a paid order, a coupon from `/api/owner/coupons`, a custom order from enquiry to dispatch, and a refund.
 4. Confirm `NEXT_PUBLIC_RAZORPAY_MODE=live` only when going live with live keys.

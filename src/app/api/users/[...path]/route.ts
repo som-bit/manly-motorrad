@@ -51,14 +51,6 @@ function operationFor(endpoint: string, method: string) {
   if (scope === "me" && resource === "orders" && isOrderId(id) && action === "invoice" && extra.length === 1 && extra[0] === "pdf" && method === "GET") {
     return "orders.invoice_pdf";
   }
-  if (scope === "me" && resource === "orders" && isOrderId(id) && action === "return-eligibility" && extra.length === 0 && method === "GET") {
-    return "returns.eligibility";
-  }
-  if (scope === "me" && resource === "returns" && action === undefined && extra.length === 0 && method === "GET") {
-    if (id === undefined) return "returns.list";
-    if (isOrderId(id)) return "returns.detail";
-    return null;
-  }
   if (scope !== "me" || extra.length) return null;
   if (resource === "orders") {
     if (id === undefined && method === "GET") return "orders.list";

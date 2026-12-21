@@ -91,6 +91,8 @@
 }
 
 /* ---------- Footer ---------- */
+.announcement-bar { margin: 0; padding: var(--space-2) var(--gutter); background: var(--racing-green); color: var(--bone); font-size: var(--text-small); text-align: start; }
+.announcement-bar a { color: var(--bone); text-decoration: underline; text-underline-offset: var(--space-1); }
 .site-footer {
   display: flex;
   flex: 0 0 auto;

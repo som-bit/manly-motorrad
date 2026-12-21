@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { ProductPhoto } from "@/features/product/product-photo";
+import { productPhotoUrlPattern } from "@/lib/catalog";
 import { formatPaise, type ProductSummary } from "@/lib/api/customer";
 
 function safeImageUrl(value: string | null) {
   if (!value) return null;
-  if (/^\/api\/catalog\/products\/[a-z0-9]+(?:-[a-z0-9]+)*\/image$/.test(value)) return value;
+  if (productPhotoUrlPattern.test(value)) return value;
   try {
     const url = new URL(value);
     if ((url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password) return url.href;
@@ -21,7 +22,7 @@ export function SavedProduct({ product, showAvailability = true }: { product: Pr
   const price = product.pricePaise !== null && product.currency === "INR" ? formatPaise(product.pricePaise) : null;
   return <div className="saved-product">
     <div className="saved-product-media">
-      {image ? <ProductPhoto photo={{ src: image, alt: product.name ?? "Saved part", credit: { name: "" } }} className="saved-product-photo" width={100} height={82} />
+      {image ? <ProductPhoto photo={{ src: image, alt: product.name ?? "Saved part", credit: { name: "" } }} className="saved-product-photo" width={100} height={82} sizes="100px" />
         : <span className="saved-product-placeholder">No photo</span>}
     </div>
     <div>

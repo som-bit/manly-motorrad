@@ -79,6 +79,12 @@ function operationFor(path: string, method: string) {
     || (["orders"].includes(resource) && action !== undefined && action !== "fulfillment")) {
     return workshopOperation(resource, id, [action, sub, ...extra].filter((part): part is string => part !== undefined), method);
   }
+  if (resource === "reports") {
+    const reports: Record<string, string> = { "sales-summary": "summary", "top-products": "top_products", "orders.csv": "orders_csv" };
+    return method === "GET" && id !== undefined && action === undefined && sub === undefined && extra.length === 0 && id in reports
+      && Object.hasOwn(reports, id) ? "owner.reports." + reports[id] : null;
+  }
+  if (resource === "site-content") return method === "PUT" && id === undefined ? "owner.site_content.update" : null;
   if (extra.length) return null;
   if (id === undefined) {
     if (method === "GET" && resource === "dashboard") return "owner.dashboard";

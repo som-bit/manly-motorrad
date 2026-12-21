@@ -15,7 +15,7 @@ export function HomeParts({ title, products }: { title: string; products: Catalo
         return (
           <li key={product.slug} className={index === 0 ? styles.partLead : styles.partSmall}>
             <Link href={`/products/${product.slug}`} className={styles.partLink}>
-              <HomeMedia image={cover ? { src: cover.src, alt: cover.alt } : null}
+              <HomeMedia image={cover ? { src: cover.thumb ?? cover.src, alt: cover.alt } : null}
                 sizes={index === 0 ? "(min-width: 900px) 800px, 100vw" : "(min-width: 900px) 400px, 40vw"} className={styles.partMedia} />
               <span className={styles.partText}>
                 <span className={styles.partLabel} data-carbon-text>{product.name} <span aria-hidden="true">→</span></span>

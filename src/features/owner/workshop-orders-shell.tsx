@@ -15,6 +15,8 @@ export const workshopSections = [
   { href: "/admin/refunds", label: "Refunds" },
   { href: "/admin/reviews", label: "Reviews" },
   { href: "/admin/coupons", label: "Coupons" },
+  { href: "/admin/reports", label: "Reports" },
+  { href: "/admin/site-content", label: "Site content" },
   { href: "/admin/settings/shipping", label: "Shipping" },
 ] as const;
 

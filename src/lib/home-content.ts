@@ -22,7 +22,7 @@ export function recentBuilds(products: CatalogProduct[]): RecentBuild[] {
     .slice(0, buildSlots)
     .map((product) => ({
       key: product.slug,
-      image: { src: product.photos[0].src, alt: product.photos[0].alt },
+      image: { src: product.photos[0].thumb ?? product.photos[0].src, alt: product.photos[0].alt },
       bike: product.models[0] ?? null,
       part: product.name,
     }));

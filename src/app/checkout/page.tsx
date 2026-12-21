@@ -22,7 +22,7 @@ export default async function CheckoutPage({ searchParams }: Props) {
   const buyNow: BuyNow = {
     quantity: qty,
     product: {
-      slug, name, imageUrl: photos[0]?.src ?? null, availability: availability ?? null,
+      slug, name, imageUrl: photos[0]?.thumb ?? photos[0]?.src ?? null, availability: availability ?? null,
       currency: price?.currency ?? null, pricePaise: price && price.currency === "INR" ? Math.round(price.amount * 100) : null,
     },
   };
