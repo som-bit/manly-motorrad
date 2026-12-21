@@ -9,6 +9,8 @@ import "@/styles/features.css";
 import "@/styles/utilities.css";
 import { StatePanel } from "@/components/storefront-state";
 import { Button } from "@/components/ui/button";
+import * as Sentry from "@sentry/nextjs";
+import { useEffect } from "react";
 import { logBrowserEvent } from "@/lib/api/browser";
 import { business } from "@/data/business";
 
@@ -17,7 +19,8 @@ import { business } from "@/data/business";
  * own <html>, <body> and stylesheets, and has no header, footer or carbon surface.
  * Route-level failures use app/error.tsx instead.
  */
-export default function GlobalError({ reset }: { reset: () => void }) {
+export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useEffect(() => { if (process.env.NEXT_PUBLIC_SENTRY_DSN) Sentry.captureException(error); }, [error]);
   return (
     <html lang="en" className="dark">
       <body>

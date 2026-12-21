@@ -29,7 +29,7 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' blob: data: https://*.razorpay.com${imageOrigin ? ' ' + imageOrigin.origin : ''}`,
   "font-src 'self'",
-  `connect-src 'self' https://*.razorpay.com${analytics ? ' https://plausible.io' : ''}`,
+  `connect-src 'self' https://*.razorpay.com${analytics ? ' https://plausible.io' : ''}${process.env.NEXT_PUBLIC_SENTRY_DSN ? ' https://*.sentry.io' : ''}`,
   "frame-src https://api.razorpay.com https://checkout.razorpay.com",
   "object-src 'none'",
   "base-uri 'self'",
