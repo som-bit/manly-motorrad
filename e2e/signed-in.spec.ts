@@ -10,6 +10,7 @@ async function signIn(page: Page, path: string, who: { login?: string; password?
   await page.getByLabel(/email|username/i).first().fill(who.login ?? "");
   await page.getByLabel(/password/i).first().fill(who.password ?? "");
   await page.getByRole("button", { name: /sign in|log in/i }).click();
+  await page.waitForURL((url) => !url.pathname.endsWith("/login"));
 }
 
 test("customer: add to cart, sign in and reach the checkout payment step", async ({ page }) => {
@@ -18,7 +19,7 @@ test("customer: add to cart, sign in and reach the checkout payment step", async
   await page.locator('a[href^="/products/"]').first().click();
   await page.getByRole("button", { name: "Add to cart" }).first().click();
   await signIn(page, "/login?next=/checkout", customer);
-  await expect(page).toHaveURL(/\/checkout/);
+  await expect.poll(() => new URL(page.url()).pathname).toBe("/checkout");
   await expect(page.getByRole("heading", { name: /checkout/i }).first()).toBeVisible();
   // Stops here: the Razorpay modal is the last step the suite covers.
 });
@@ -28,5 +29,5 @@ test("owner: login shows the products list", async ({ page }) => {
   await signIn(page, "/owner/login", owner);
   await page.goto("/admin/products");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.locator("main a[href^='/admin/products/']").first()).toBeVisible();
+  await expect(page.locator("main a[href^='/admin/products/']:not([href$='/new'])").first()).toBeVisible();
 });
