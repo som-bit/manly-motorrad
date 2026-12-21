@@ -19,7 +19,7 @@ const allReasons = [...returnReasons, "changed_mind", "ordered_by_mistake", "dam
 const reasonLabel = (reason: typeof allReasons[number]) =>
   (returnReasonLabel as Record<string, string>)[reason] ?? reason.replace(/_/g, " ").replace(/^./, (letter) => letter.toUpperCase());
 
-export const returnStatuses = ["requested", "approved", "rejected", "received", "completed", "withdrawn"] as const;
+const returnStatuses = ["requested", "approved", "rejected", "received", "completed", "withdrawn"] as const;
 export type ReturnStatus = typeof returnStatuses[number];
 export const returnStatusLabel: Record<ReturnStatus, string> = {
   requested: "Return requested", approved: "Return approved", rejected: "Return declined",
@@ -51,7 +51,7 @@ export function parseEligibility(data: unknown): ReturnEligibility {
   };
 }
 
-export function parseReturn(entry: unknown): CustomerReturn {
+function parseReturn(entry: unknown): CustomerReturn {
   const value = object(entry);
   if (value.kind !== "return") throw new Error("Invalid return");
   return {
@@ -76,8 +76,8 @@ export function parseReturns(data: unknown): CustomerReturn[] {
 
 // Client-side checks mirror the backend limits: 1 to 5 photos, JPEG/PNG/WebP, 5 MB each, comment up to 1000.
 export const maxReturnPhotos = 5;
-export const maxReturnPhotoBytes = 5 * 1024 * 1024;
-export const returnPhotoTypes = ["image/jpeg", "image/png", "image/webp"] as const;
+const maxReturnPhotoBytes = 5 * 1024 * 1024;
+const returnPhotoTypes = ["image/jpeg", "image/png", "image/webp"] as const;
 export const maxReturnComment = 1000;
 
 export type ReturnFieldError = { field: string; message: string };

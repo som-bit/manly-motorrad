@@ -4,7 +4,7 @@ import { flag, moment, oneOf, optionalMoment, optionalText, page, record, record
 // Code, kind and value are fixed once a coupon exists; deactivate it and make a new one instead.
 export const ownerCouponsPath = "/api/owner/coupons";
 export const couponKinds = ["percent", "fixed"] as const;
-export type CouponKind = typeof couponKinds[number];
+type CouponKind = typeof couponKinds[number];
 
 export type OwnerCoupon = {
   id: string; code: string; description: string | null; kind: CouponKind; value: number; maxDiscountPaise: number | null;
@@ -14,7 +14,7 @@ export type OwnerCoupon = {
 
 const nullableWhole = (value: unknown) => (value == null ? null : whole(value));
 
-export function parseOwnerCoupon(value: unknown): OwnerCoupon {
+function parseOwnerCoupon(value: unknown): OwnerCoupon {
   const coupon = record(value);
   return {
     id: recordId(coupon.id), code: text(coupon.code), description: optionalText(coupon.description),
@@ -39,8 +39,8 @@ export const couponIsDeletable = (coupon: OwnerCoupon) => coupon.usedCount === 0
 
 // Dates are picked as calendar days in India (IST, +05:30): a start is the start of that day, an expiry its last second.
 const ist = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
-export const isoToDay = (iso: string | null) => (iso ? ist.format(new Date(iso)) : "");
-export const dayToIso = (day: string, end: boolean) => `${day}T${end ? "23:59:59" : "00:00:00"}+05:30`;
+const isoToDay = (iso: string | null) => (iso ? ist.format(new Date(iso)) : "");
+const dayToIso = (day: string, end: boolean) => `${day}T${end ? "23:59:59" : "00:00:00"}+05:30`;
 
 export type CouponDraft = {
   code: string; kind: CouponKind; value: string; description: string; maxDiscount: string; minSubtotal: string;
