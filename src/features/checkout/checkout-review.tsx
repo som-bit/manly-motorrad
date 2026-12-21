@@ -80,7 +80,7 @@ function SummaryLoading() {
 }
 
 function CheckoutReview({ buyNow }: { buyNow?: BuyNow }) {
-  const { session, reload } = useSession();
+  const { reload } = useSession();
   const addresses = useCustomerResource("account.addresses.list", addressesPath, parseAddresses);
   const cart = useCustomerResource("cart.list", cartPath, parseCart);
   const orders = useCustomerResource("orders.list", ordersPath, parseOrders);

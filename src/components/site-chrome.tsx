@@ -44,7 +44,7 @@ export function SiteHeader() {
 export async function SiteFooter() {
   const { footer } = siteContent;
   const [store, content] = await Promise.all([readStoreContact(), readSiteContent()]);
-  const { email, address } = contactDetails(content, store);
+  const { email } = contactDetails(content, store);
   const social = socialNetworks.flatMap((network) => (content?.social[network] ? [{ network, href: content.social[network] as string }] : []));
   return (
     <footer className="site-footer">

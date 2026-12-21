@@ -24,7 +24,7 @@ const finishHelp: Record<Finish, string> = {
 
 export function EnquiryForm() {
   const router = useRouter();
-  const { session, reload } = useSession();
+  const { reload } = useSession();
   const [photos, setPhotos] = useState<File[]>([]);
   const [finish, setFinish] = useState<Finish>();
   const [pending, setPending] = useState(false);
