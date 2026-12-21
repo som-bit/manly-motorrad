@@ -68,3 +68,29 @@ Filled from `src/data/business.ts`: support email, phone/WhatsApp, address. GSTI
 - The customer side of after-sales (raising a return from My orders) is not built; the owner screens read requests the API already holds.
 - The WhatsApp webhook endpoints in the OpenAPI are backend-only.
 
+
+## chore/launch-ready (2026-12-22): GO-LIVE CHECKLIST
+
+### Done in code
+- [x] Repo hygiene: ignored `next-env.d.ts`, `.playwright-mcp/`, local Claude settings; clean `.claude/settings.json`.
+- [x] Dead code and unused CSS removed; layering already enforced by ESLint.
+- [x] WhatsApp opt-in removed everywhere (plain `wa.me` link kept).
+- [x] Policies: no returns, refund only for undelivered parcels, effective 21 December 2026, Basirhat jurisdiction, grievance officer Gourab Dutta, dispatch in 5 working days; footer links Terms, Privacy, Refunds, Shipping. "Parcel not received? Contact us" on shipped orders.
+- [x] Images: backend URLs as given, 600 px thumbnails in grids, lazy loading, skeleton, "Image here" fallback on error or after 15 s, optional CDN origin.
+- [x] Production env validation; `render.yaml`; `/api/health`; `.env.example`; README env table and deploy steps.
+- [x] Live payments: no test copy anywhere; `NEXT_PUBLIC_RAZORPAY_MODE=live` accepts live keys only; decline, cancel (new message) and retry handled.
+- [x] Error pages with support contact; optional Sentry; proxy 5xx logged with the request id.
+- [x] Optional Plausible analytics with three events.
+- [x] SEO: titles, descriptions, canonical, Open Graph, sitemap of published products, robots, Product JSON-LD, 404.
+- [x] Playwright suite (`npm run e2e`): public tests pass at 375 and 1280.
+- [x] Public QA sweep at 375, 768 and 1280 over 22 routes: no horizontal scroll, no broken images, one h1 per page, no page errors.
+
+### Needs Somnath
+- [ ] Add the four required variables to `.env.local` (none exist there today, so a local production build fails until you do).
+- [ ] Signed-in QA I could not do (no credentials; I did not create accounts): checkout with a Razorpay test payment, orders and order detail, account, every `/admin` screen (products with photo replace, orders, coupons, reports, site content, refunds, reviews, shipping, invoices). Provide test logins or run `npm run e2e` with `E2E_*` set.
+- [ ] Create the Sentry project and Plausible site, then set their variables.
+- [ ] Backend: R2 and CDN URLs are not in the backend branch yet; set `NEXT_PUBLIC_IMAGE_ORIGIN` when they are.
+- [ ] Live Razorpay keys on the backend, then `NEXT_PUBLIC_RAZORPAY_MODE=live` and a rebuild.
+- [ ] Set `SITE_URL` to the live domain; add the domain to the backend's `STOREFRONT_ORIGINS`.
+- [ ] Have the policy wording reviewed.
+- [ ] Flip the CSP from report-only to enforced after a clean checkout.
