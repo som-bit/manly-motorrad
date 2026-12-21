@@ -4,7 +4,7 @@ import { siteOrigin } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-const staticPaths = ["", "/catalog", "/terms", "/privacy", "/refund-policy", "/shipping-policy", "/contact"];
+const staticPaths = ["", "/catalog", "/about", "/terms", "/privacy", "/refund-policy", "/shipping-policy", "/contact"];
 
 /** Home, catalogue, policies and every published product (read page by page from the catalogue API). */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

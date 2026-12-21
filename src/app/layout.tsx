@@ -8,7 +8,7 @@ import "@/styles/components.css";
 import "@/styles/layout.css";
 import "@/styles/features.css";
 import "@/styles/utilities.css";
-import { SiteHeader, SiteFooter } from "@/components/site-chrome";
+import { AnnouncementBar, SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { AuthProvider } from "@/components/auth-session";
 import { CarbonSurface } from "@/components/carbon-surface";
 import { Spotlight } from "@/components/spotlight";
@@ -45,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Reveal />
         <AuthProvider>
           <a className="skip-link" href="#main-content">Skip to content</a>
+          <AnnouncementBar />
           <SiteHeader />
           <ViewTransition default="page-fade"><div className="site-content">{children}</div></ViewTransition>
           <SiteFooter />

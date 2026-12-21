@@ -176,6 +176,7 @@ export function WorkshopDashboard({ data: initialData }: { data: OwnerDashboard 
           <Link href="/admin/reviews">Reviews</Link>
           <Link href="/admin/coupons">Coupons</Link>
           <Link href="/admin/reports">Reports</Link>
+          <Link href="/admin/site-content">Site content</Link>
           <Link href="/admin/settings/shipping">Shipping settings</Link>
           <Link href="/account">My profile</Link>
           <LogoutButton />
