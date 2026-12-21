@@ -217,9 +217,12 @@
   border-color: var(--success-border); background: var(--success-surface); color: var(--success-text);
 }
 .badge[data-tone="warning"], .pill-warning, .work-status[data-tone="waiting"],
-.order-status:is([data-status="pending_payment"], [data-status="payment_processing"]) {
+.order-status:is([data-status="pending_payment"], [data-status="payment_processing"], [data-return="requested"], [data-return="received"]) {
   border-color: var(--warning-border); background: var(--warning-surface); color: var(--warning-text);
 }
+.order-status:is([data-return="approved"], [data-return="completed"]) { border-color: var(--success-border); background: var(--success-surface); color: var(--success-text); }
+.order-status[data-return="rejected"] { border-color: var(--error-border); background: var(--error-surface); color: var(--error-text); }
+.order-status[data-return="withdrawn"] { border-color: var(--hairline); color: var(--text-muted); }
 .badge[data-tone="danger"], .workshop .order-status[data-status="canceled"] { border-color: var(--error-border); background: var(--error-surface); color: var(--error-text); }
 .badge[data-tone="brass"], .work-status[data-tone="active"], .default-address { border-color: var(--brass); color: var(--text); }
 .badge[data-tone="muted"], .pill-muted, .work-status[data-tone="muted"], .order-status[data-status="canceled"] { border-color: var(--hairline); color: var(--text-muted); }
