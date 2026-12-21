@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 import { ActionConfirmation, ApiFeedback, useCustomerResource } from "@/components/customer-resource";
 import { useSession } from "@/components/auth-session";
 import { cartBlockMessage, cartPath, cartWriteError, guestCartPath, parseCart } from "@/lib/api/customer";
+import { FinalSaleNote } from "@/components/final-sale-note";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert } from "@/components/ui/alert";
@@ -26,6 +27,7 @@ export function ProductActions({ slug, name, next, canAddToCart }: {
     <WishlistControls next={next}>
       <WishlistToggle slug={slug} name={name} next={next} showDestination />
     </WishlistControls>
+    {canAddToCart && <FinalSaleNote />}
   </section>;
 }
 

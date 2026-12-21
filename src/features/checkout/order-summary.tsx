@@ -1,3 +1,4 @@
+import { business } from "@/data/business";
 import Link from "next/link";
 import { formatPaise, type OrderStatus, type OrderSummary } from "@/lib/api/customer";
 import { fulfillmentStatuses, type CustomerOrder } from "@/lib/api/orders";
@@ -50,5 +51,9 @@ export function DeliveryProgress({ order }: { order: CustomerOrder }) {
       {fulfillment?.carrier && <div><dt>Courier</dt><dd>{fulfillment.carrier}</dd></div>}
       {fulfillment?.trackingNumber && <div><dt>Tracking number</dt><dd>{fulfillment.trackingNumber}</dd></div>}
     </dl>}
+    {fulfillment?.status === "shipped" && <p className="field-help">
+      Parcel not received? <a className="order-link" href={business.whatsappUrl} target="_blank" rel="noopener noreferrer">Contact us on WhatsApp<span className="sr-only"> (opens in a new tab)</span></a>
+      {" "}or write to <a className="order-link" href={`mailto:${business.supportEmail}`}>{business.supportEmail}</a>.
+    </p>}
   </section>;
 }
