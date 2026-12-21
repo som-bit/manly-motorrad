@@ -6,7 +6,7 @@ import { LoadingRows } from "@/components/storefront-state";
 import { readServerSession } from "@/lib/api/session";
 
 // Workshop sections shown in the navigation of every screen that uses this shell.
-export const workshopSections = [
+const workshopSections = [
   { href: "/admin/orders", label: "Orders" },
   { href: "/admin/enquiries", label: "Enquiries" },
   { href: "/admin/custom-orders", label: "Production" },

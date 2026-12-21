@@ -2,7 +2,7 @@
 
 import { business } from "./business";
 
-export type PolicySection = { heading: string; body: string[] };
+type PolicySection = { heading: string; body: string[] };
 export type Policy = { slug: string; title: string; description: string; intro: string; sections: PolicySection[] };
 
 export const policies = {

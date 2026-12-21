@@ -25,7 +25,7 @@ export const couponRejectionMessages: Record<CouponRejection, string> = {
   coupon_min_subtotal: "Your parts subtotal is below the minimum for that code.",
   coupon_not_applicable: "That code doesn’t apply to the parts in this order.",
 };
-export function couponRejection(error: unknown): CouponRejection | undefined {
+function couponRejection(error: unknown): CouponRejection | undefined {
   if (!(error instanceof AuthError) || error.status !== 409) return undefined;
   return couponRejections.find((value) => error.code === value || error.fields.some(({ code }) => code === value));
 }

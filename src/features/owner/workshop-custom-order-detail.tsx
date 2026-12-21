@@ -22,7 +22,7 @@ import Link from "next/link";
 type Resource = ReturnType<typeof useCustomerResource<OwnerCustomOrder>>;
 
 /** Why the next production step is blocked, or null when it can be taken. */
-export function productionGate(order: OwnerCustomOrder): string | null {
+function productionGate(order: OwnerCustomOrder): string | null {
   const next = nextProductionStatus(order.status);
   if (order.status === "canceled") return "This order was canceled.";
   if (order.status === "awaiting_advance") return "Waiting for the customer to pay the advance. Production starts after that.";

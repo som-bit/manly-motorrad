@@ -3,7 +3,7 @@ import { list, record, text, whole } from "@/lib/api/owner-parse";
 // Owner reports (days are India time, IST, both ends inclusive; the range is at most 366 days):
 // GET /api/owner/reports/sales-summary, /top-products, /orders.csv, each with ?from=YYYY-MM-DD&to=YYYY-MM-DD.
 export const reportsBase = "/api/owner/reports";
-export const maxReportDays = 366;
+const maxReportDays = 366;
 
 const dayPattern = /^\d{4}-\d{2}-\d{2}$/;
 const ist = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
