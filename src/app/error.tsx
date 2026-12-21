@@ -4,6 +4,7 @@ import Link from "next/link";
 import { StatePanel } from "@/components/storefront-state";
 import { Button } from "@/components/ui/button";
 import { logBrowserEvent } from "@/lib/api/browser";
+import { business } from "@/data/business";
 
 export default function StorefrontError({ reset }: { reset: () => void }) {
   return <main id="main-content" className="store-page-error" tabIndex={-1}>
@@ -13,5 +14,6 @@ export default function StorefrontError({ reset }: { reset: () => void }) {
         <Button asChild variant="outline"><Link href="/catalog">See all parts</Link></Button>
       </>
     } />
+    <p className="field-help">Need help with an order? Write to <a href={`mailto:${business.supportEmail}`}>{business.supportEmail}</a> or call <a href={`tel:${business.phoneTel}`}>{business.phoneDisplay}</a>.</p>
   </main>;
 }
