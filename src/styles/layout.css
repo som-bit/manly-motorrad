@@ -7,11 +7,6 @@
   padding: clamp(var(--space-8), 5vw, var(--space-16)) max(var(--gutter), env(safe-area-inset-right)) var(--section-gap) max(var(--gutter), env(safe-area-inset-left));
 }
 .section { padding-block: var(--section-gap); }
-.stack-2 { display: grid; gap: var(--space-2); }
-.stack-3 { display: grid; gap: var(--space-3); }
-.stack-4 { display: grid; gap: var(--space-4); }
-.stack-6 { display: grid; gap: var(--space-6); }
-.stack-8 { display: grid; gap: var(--space-8); }
 
 /* ---------- Header ---------- */
 .site-header {
