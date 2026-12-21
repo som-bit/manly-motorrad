@@ -1,0 +1,30 @@
+# Render Blueprint for the Manly Motorrad storefront (Node web service).
+# Every value is sync: false, so Render asks for it in the dashboard and no value lives in git.
+# /api/health answers while the process runs and never calls the backend.
+services:
+  - type: web
+    name: manly-motorrad-storefront
+    runtime: node
+    region: singapore
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: API_UPSTREAM_ORIGIN
+        sync: false
+      - key: CATALOG_API_BASE_URL
+        sync: false
+      - key: SITE_URL
+        sync: false
+      - key: NEXT_PUBLIC_RAZORPAY_MODE
+        sync: false
+      - key: NEXT_PUBLIC_IMAGE_ORIGIN
+        sync: false
+      - key: NEXT_PUBLIC_SENTRY_DSN
+        sync: false
+      - key: NEXT_PUBLIC_ANALYTICS_DOMAIN
+        sync: false

@@ -4,6 +4,19 @@ const imageOrigin = (() => {
   try { return process.env.NEXT_PUBLIC_IMAGE_ORIGIN ? new URL(process.env.NEXT_PUBLIC_IMAGE_ORIGIN) : undefined } catch { return undefined }
 })()
 
+// Production refuses to build or start without its required settings, so a missing variable fails the
+// deploy instead of shipping a storefront that points at localhost or the wrong Razorpay mode.
+const { PHASE_DEVELOPMENT_SERVER } = require('next/constants')
+function assertProductionEnv() {
+  const problems = []
+  for (const name of ['API_UPSTREAM_ORIGIN', 'CATALOG_API_BASE_URL', 'SITE_URL']) {
+    if (!process.env[name]) problems.push(name + ' is missing')
+  }
+  if (process.env.SITE_URL && !/^https:\/\/[^/]+$/.test(process.env.SITE_URL.replace(/\/+$/, ''))) problems.push('SITE_URL must be the https:// origin of the live site')
+  if (!['test', 'live'].includes(process.env.NEXT_PUBLIC_RAZORPAY_MODE ?? '')) problems.push('NEXT_PUBLIC_RAZORPAY_MODE must be "test" or "live"')
+  if (problems.length) throw new Error('Manly storefront: invalid production environment.\n - ' + problems.join('\n - ') + '\nSee .env.example.')
+}
+
 const isDev = process.env.NODE_ENV === 'development'
 
 // Report-only for now: violations show in the browser console without blocking anything.
@@ -42,4 +55,7 @@ const nextConfig = {
   },
 }
 
-module.exports = nextConfig
+module.exports = (phase) => {
+  if (phase !== PHASE_DEVELOPMENT_SERVER) assertProductionEnv()
+  return nextConfig
+}
