@@ -22,10 +22,19 @@ export function ProductActions({ slug, name, next, canAddToCart }: {
       // Signed-out visitors use the guest cart; it merges into the account cart at sign-in.
       : session.user ? <AddToCart key={session.user.id + slug} slug={slug} next={next} base={cartPath} />
       : <AddToCart key={"guest" + slug} slug={slug} next={next} base={guestCartPath} />)}
+    {canAddToCart && (session.status === "authenticated" || session.status === "guest") && <BuyNow slug={slug} signedIn={Boolean(session.user)} />}
     <WishlistControls next={next}>
       <WishlistToggle slug={slug} name={name} next={next} showDestination />
     </WishlistControls>
   </section>;
+}
+
+/** Buy this one part now: a checkout that leaves the cart alone. Signed-out visitors sign in first. */
+function BuyNow({ slug, signedIn }: { slug: string; signedIn: boolean }) {
+  const checkout = "/checkout?buyNow=" + encodeURIComponent(slug) + "&qty=1";
+  return <Button asChild variant="outline" size="lg" className="product-buy-now">
+    <Link href={signedIn ? checkout : "/login?next=" + encodeURIComponent(checkout)}>Buy now</Link>
+  </Button>;
 }
 
 function CartActionLoading({ label }: { label: string }) {

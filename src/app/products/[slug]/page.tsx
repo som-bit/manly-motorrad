@@ -11,14 +11,25 @@ import { MobileBuyBar } from "@/features/product/mobile-buy-bar";
 import { ImagePlaceholder } from "@/components/content-placeholder";
 import { ProductSpecs } from "@/features/product/product-specs";
 import { TextPlaceholder } from "@/components/text-placeholder";
+import { JsonLd } from "@/components/json-ld";
+import { noIndex, siteName, siteOrigin } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<PageQuery> };
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const result = await getProduct((await params).slug);
-  return { title: result.status === "ok" ? `${result.data.name} | Manly Motorrad` : result.status === "not-found" ? "Part not found | Manly Motorrad" : "Part temporarily unavailable | Manly Motorrad" };
+  const { slug } = await params;
+  const result = await getProduct(slug);
+  if (result.status !== "ok") return { title: result.status === "not-found" ? "Part not found" : "Part temporarily unavailable", robots: noIndex };
+  const { name, description, photos } = result.data;
+  const summary = description?.trim().slice(0, 200) || `${name}: carbon fibre part for classic motorcycles. Check fitment before you order.`;
+  const image = photos[0]?.src;
+  return {
+    title: name, description: summary, alternates: { canonical: `/products/${slug}` },
+    openGraph: { type: "website", title: name, description: summary, url: `/products/${slug}`, ...(image ? { images: [{ url: image, alt: photos[0]?.alt ?? name }] } : {}) },
+    twitter: { card: image ? "summary_large_image" : "summary", title: name, description: summary, ...(image ? { images: [image] } : {}) },
+  };
 }
 
 export default async function ProductPage({ params, searchParams }: Props) {
@@ -55,8 +66,25 @@ export default async function ProductPage({ params, searchParams }: Props) {
       </p>}
     </section>
   );
+  const availabilityUrl: Record<string, string> = {
+    in_stock: "https://schema.org/InStock", made_to_order: "https://schema.org/PreOrder", out_of_stock: "https://schema.org/OutOfStock",
+  };
+  const absolute = (url: string) => (url.startsWith("/") ? siteOrigin + url : url);
+  const structuredData = {
+    "@context": "https://schema.org", "@type": "Product", name: product.name, sku: product.slug,
+    url: `${siteOrigin}/products/${product.slug}`, category: product.category,
+    brand: { "@type": "Brand", name: siteName },
+    ...(product.description ? { description: product.description } : {}),
+    ...(product.photos.length ? { image: product.photos.map((photo) => absolute(photo.src)) } : {}),
+    ...(product.price ? { offers: {
+      "@type": "Offer", url: `${siteOrigin}/products/${product.slug}`, priceCurrency: product.price.currency,
+      price: product.price.amount.toFixed(2),
+      ...(product.availability && availabilityUrl[product.availability] ? { availability: availabilityUrl[product.availability] } : {}),
+    } } : {}),
+  };
   return (
     <main id="main-content" className="product-detail-page" tabIndex={-1}>
+      <JsonLd data={structuredData} />
       <nav className="product-breadcrumb" aria-label="Breadcrumb"><Link href={backHref}>← All parts</Link><span aria-hidden="true">/</span><span>{product.category}</span></nav>
       <div className="product-detail-grid">
         <header className="product-detail-heading">

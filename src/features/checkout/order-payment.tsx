@@ -11,6 +11,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { AuthError } from "@/lib/api/client";
 import { logBrowserEvent } from "@/lib/api/browser";
+import { InvoiceLink } from "@/components/invoice-link";
 import { DeliveryProgress, OrderAmounts, orderStatusLabel } from "@/features/checkout/order-summary";
 import {
   cancelOrder, getOrder, isActiveOrder, isTemporaryOrderError, orderConflict, orderStatusHref, resumeOrder,
@@ -285,6 +286,7 @@ export function OrderPayment({ id, next, seed, checkPayment = false, onReviewChe
   const summary = order ? <>
     <OrderAmounts order={order} />
     {order.status === "paid" && next !== "/checkout" && <DeliveryProgress order={order} />}
+    {order.status === "paid" && next !== "/checkout" && <InvoiceLink kind="orders" id={order.id} />}
   </> : readError
     ? <p className="field-help">Order amounts aren’t available.</p>
     : <LoadingRows label="Loading order summary" variant="cart" count={1} />;

@@ -33,3 +33,45 @@ Resume here after a reset: read this file, then `docs/decisions.md`, then `git l
 
 ## Backend endpoints seen (openapi.json, 2026-12-07)
 cart, catalog, reviews, owner custom-orders/enquiries/quotes/orders/products/dashboard, store-settings, users/* (custom-orders, enquiries, quotes accept/decline, payments).
+
+## Go-live run (feat/go-live, 2026-12-09)
+
+### Done
+1. WhatsApp opt-in on sign-up, account profile, checkout and the enquiry form.
+2. Policy pages `/terms`, `/privacy`, `/refund-policy`, `/shipping-policy`, `/contact`, linked in the footer.
+3. SEO: metadata and Open Graph on every route, `sitemap.xml` (home, catalogue, policies, every published product), `robots.txt`, Product JSON-LD, favicon.
+4. `.env.example` with every variable the app reads.
+5. Coupon box and Buy Now.
+6. Owner workshop under `/admin`: enquiry inbox and detail with private notes and close; quote builder (send, revise, status); production board and custom-order detail (allowed steps only, advance and balance gates, carrier and tracking on dispatch, notes, cancel); invoices list with invoice PDF and packing slip; customer invoice download on paid orders and settled custom orders; after-sales requests (approve, reject, receive, complete) and refunds; review moderation.
+7. Fulfillment parameter bug: already `fulfillmentStatus` on `master`; nothing to fix.
+
+### Checks run
+`npm run lint`, `npx tsc --noEmit`, `npm run arch` and `CATALOG_MODE=api npm run build` pass after each step. Browser checks at 390px and 1440px covered the sign-up form, the policy pages, the footer links and the product page Buy Now link (no horizontal overflow). Verified over HTTP: `robots.txt`, `sitemap.xml`, product Open Graph tags and JSON-LD, noindex on `/account`, owner and users proxy allowlists (401 for allowed paths, 404 for others).
+
+### Not verified (needs a signed-in session)
+No customer or owner credentials were available, and I created no accounts. These compile and type-check but were not clicked through: WhatsApp box on profile, checkout and enquiry; coupon apply and rejection; Buy Now through payment; every `/admin` workshop screen at both widths; invoice download. Do this by hand before launch (see below).
+
+### Placeholders to fill (search the repo for the bracketed text)
+Filled from `src/data/business.ts`: support email, phone/WhatsApp, address, return window (7 days). GSTIN shows "GST registration in progress" until a number is issued.
+
+| Token | Where | What to put |
+|---|---|---|
+| `[LEGAL BUSINESS NAME]` | `src/data/policies.ts` (terms) | Registered business name |
+| `[EFFECTIVE DATE]` | `src/data/policies.ts` (all four policies) | Date the policies take effect |
+| `[JURISDICTION CITY]` | `src/data/policies.ts` (terms) | City whose courts apply |
+| `[GRIEVANCE OFFICER NAME]` | `src/data/policies.ts` (privacy) | Named grievance officer |
+| `[READY-STOCK DISPATCH DAYS]` | `src/data/policies.ts` (shipping) | Dispatch time for in-stock parts |
+
+### What you must do by hand
+1. Fill the placeholders above; have the policy wording reviewed (it is drafted, not legal advice).
+2. Set `SITE_URL` to the live domain in production; copy `.env.example` to `.env.local` for local work.
+3. Sign in as a customer and as the owner and click through the items under "Not verified", at 390px and 1440px. Start with a paid order, a coupon from `/api/owner/coupons`, a custom order from enquiry to dispatch, and a refund.
+4. Confirm `NEXT_PUBLIC_RAZORPAY_MODE=live` only when going live with live keys.
+5. Add coupons in the backend (the workshop has no coupon screen; customers only get the checkout box).
+6. Open the PR for `feat/go-live` into `master`. I did not push, as asked.
+
+### Known gaps
+- `checkout-review.tsx` is about 470 lines (it was 430); splitting its quote and payment state machine is a refactor I did not take on unattended.
+- The customer side of after-sales (raising a return from My orders) is not built; the owner screens read requests the API already holds.
+- The WhatsApp webhook endpoints in the OpenAPI are backend-only.
+

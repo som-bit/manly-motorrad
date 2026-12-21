@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AccountNavigation } from "@/components/auth-session";
+import { business } from "@/data/business";
 import { siteContent } from "@/data/site-content";
 import { readStoreContact } from "@/lib/api/store-settings";
 
@@ -26,6 +27,7 @@ export function SiteHeader() {
 export async function SiteFooter() {
   const { footer } = siteContent;
   const contact = await readStoreContact();
+  const email = contact?.supportEmail ?? business.supportEmail;
   return (
     <footer className="site-footer">
       <Link className="footer-brand" href="/" aria-label="Manly Motorrad home">
@@ -35,12 +37,17 @@ export async function SiteFooter() {
       <div className="footer-meta">
         <p className="footer-tagline">{footer.tagline}</p>
         <address className="footer-details">
-          <span>{footer.gstin ? `GSTIN ${footer.gstin}` : "GSTIN coming soon"}</span>
+          <span>{footer.gstin ? `GSTIN ${footer.gstin}` : business.gstNote}</span>
           <span>{footer.location}</span>
-          {contact?.supportEmail ? <a href={`mailto:${contact.supportEmail}`}>{contact.supportEmail}</a> : <span>Contact coming soon</span>}
+          <a href={`mailto:${email}`}>{email}</a>
         </address>
         <nav className="footer-links" aria-label="Footer navigation">
           <Link href="/catalog">Parts catalog</Link>
+          <Link href="/terms">Terms</Link>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/refund-policy">Refunds</Link>
+          <Link href="/shipping-policy">Shipping</Link>
+          <Link href="/contact">Contact</Link>
         </nav>
       </div>
     </footer>

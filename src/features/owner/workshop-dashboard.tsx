@@ -168,6 +168,14 @@ export function WorkshopDashboard({ data: initialData }: { data: OwnerDashboard 
           <Link href="/admin/products">Products and photos</Link>
           <Link href="/catalog">Public catalogue</Link>
           <Link href="/admin/orders">Orders and fulfillment</Link>
+          <Link href="/admin/enquiries">Enquiries and quotes</Link>
+          <Link href="/admin/custom-orders">Production board</Link>
+          <Link href="/admin/invoices">Invoices</Link>
+          <Link href="/admin/after-sales">After-sales</Link>
+          <Link href="/admin/refunds">Refunds</Link>
+          <Link href="/admin/reviews">Reviews</Link>
+          <Link href="/admin/coupons">Coupons</Link>
+          <Link href="/admin/settings/shipping">Shipping settings</Link>
           <Link href="/account">My profile</Link>
           <LogoutButton />
         </nav>

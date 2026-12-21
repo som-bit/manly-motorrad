@@ -26,6 +26,7 @@ export function OrderAmounts({ order }: { order: OrderSummary }) {
     </ul>
     <dl className="cart-summary-details checkout-totals">
       <div><dt>Parts subtotal</dt><dd>{formatPaise(order.subtotalPaise)}</dd></div>
+      {order.discountPaise > 0 && <div><dt>Discount{order.couponCode ? ` (${order.couponCode})` : ""}</dt><dd>−{formatPaise(order.discountPaise)}</dd></div>}
       <div><dt>Shipping</dt><dd>{formatPaise(order.shippingPaise)}</dd></div>
       <div className="cart-subtotal"><dt>Total</dt><dd><strong>{formatPaise(order.totalPaise)}</strong></dd></div>
     </dl>

@@ -12,7 +12,7 @@ import { WishlistControls } from "@/features/cart/wishlist-control";
 import { catalogSearch, readCatalogQuery, type CatalogQuery, type PageQuery } from "@/lib/catalog";
 import { getCatalog, type CatalogListing } from "@/lib/api/catalog";
 
-export const metadata: Metadata = { title: "Parts catalog | Manly Motorrad" };
+export const metadata: Metadata = { title: "Parts catalog", description: "Carbon fibre parts for classic motorcycles, filtered by your bike.", alternates: { canonical: "/catalog" } };
 export const dynamic = "force-dynamic";
 
 export default async function CatalogPage({ searchParams }: { searchParams: Promise<PageQuery> }) {

@@ -1,5 +1,6 @@
 import { AuthError, requestApi, type ApiMethod } from "@/lib/api/client";
 import { parseOrder, type OrderStatus, type OrderSummary } from "@/lib/api/customer";
+import { couponRejections } from "@/lib/api/checkout";
 import { isAcceptedRazorpayKey } from "@/lib/razorpay-mode";
 import { isOrderId } from "@/lib/storefront-validation";
 
@@ -54,7 +55,7 @@ function parseCheckoutPayment(data: unknown): { order: CustomerOrder; razorpay: 
 const conflicts = [
   "quote_changed", "active_order_conflict", "empty_cart", "cart_unavailable", "insufficient_stock",
   "destination_not_serviceable", "shipping_not_configured", "pricing_not_configured",
-  "payment_amount_unsupported", "order_not_cancelable",
+  "payment_amount_unsupported", "order_not_cancelable", ...couponRejections,
 ] as const;
 export type OrderConflict = typeof conflicts[number];
 
@@ -95,7 +96,10 @@ async function readResult<T>(
 }
 
 export function startCheckoutPayment(
-  body: { addressId: string; expectedTotalPaise: number; attemptKey: string }, signal: AbortSignal,
+  body: {
+    addressId: string; expectedTotalPaise: number; attemptKey: string; whatsappOptIn?: boolean;
+    couponCode?: string; buyNow?: { slug: string; quantity: number };
+  }, signal: AbortSignal,
 ) {
   return readResult("checkout.payment", "/api/users/me/checkout/payment", "POST", parseCheckoutPayment, signal, body);
 }

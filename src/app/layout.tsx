@@ -14,6 +14,7 @@ import { CarbonSurface } from "@/components/carbon-surface";
 import { Spotlight } from "@/components/spotlight";
 import { Reveal } from "@/components/reveal";
 import { BRAND_HEX } from "@/lib/theme";
+import { brandImage, siteDescription, siteName, siteOrigin } from "@/lib/site";
 
 // The only two fonts (CLAUDE.md "Design rules"). Archivo carries a width axis: condensed headings,
 // expanded wordmark, normal body. Plex Mono sets prices, part numbers, specs and small labels.
@@ -23,8 +24,16 @@ const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600
 export const viewport: Viewport = { viewportFit: "cover", themeColor: BRAND_HEX.carbon, colorScheme: "dark" };
 
 export const metadata: Metadata = {
-  title: "Manly Motorrad | Carbon parts catalog",
-  description: "Carbon fibre parts for the Royal Enfield Interceptor 650, Continental GT 650 and other classics. Made in India. Check fitment before you order.",
+  metadataBase: new URL(siteOrigin),
+  title: { default: "Manly Motorrad | Carbon parts catalog", template: `%s | ${siteName}` },
+  description: siteDescription,
+  applicationName: siteName,
+  icons: { icon: brandImage.url, apple: brandImage.url },
+  openGraph: {
+    type: "website", siteName, locale: "en_IN", title: "Manly Motorrad | Carbon parts catalog", description: siteDescription,
+    images: [{ url: brandImage.url, alt: brandImage.alt }],
+  },
+  twitter: { card: "summary", title: "Manly Motorrad | Carbon parts catalog", description: siteDescription, images: [brandImage.url] },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -4,8 +4,9 @@ import { AuthShell } from "@/features/account/auth-shell";
 import { AccessDenied, SessionBoundary, SessionServiceError } from "@/components/auth-session";
 import { OwnerProductCreate } from "@/features/owner/owner-product-create";
 import { readServerSession } from "@/lib/api/session";
+import { noIndex } from "@/lib/site";
 
-export const metadata = { title: "Add product | Manly Motorrad" };
+export const metadata = { title: "Add product", robots: noIndex };
 export const dynamic = "force-dynamic";
 
 export default async function AddProductPage() {

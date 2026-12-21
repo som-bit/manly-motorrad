@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { forwardedApiHeaders, forwardedApiResponse } from "@/lib/api/proxy";
+import { forwardedApiHeaders, forwardedApiResponse, isSameOrigin } from "@/lib/api/proxy";
 import { readServerSession } from "@/lib/api/session";
 import { REQUEST_ID_HEADER } from "@/lib/request-id";
 import { startRequestTrace } from "@/lib/request-trace";
@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
     return trace.reply(response, status === 502 ? "unavailable" : undefined);
   }
   // Keep the same browser-mutation checks as the backend before reading any photo.
-  if (request.headers.get("origin") !== request.nextUrl.origin) return failure(403, "Request origin is not allowed");
+  if (!isSameOrigin(request)) return failure(403, "Request origin is not allowed");
   if (request.headers.get("x-requested-with") !== "manly-storefront") return failure(403, "Required request header is missing");
   const session = await readServerSession(trace.requestId);
   if (session.status === "error") return failure(502, "Authentication service unavailable");

@@ -356,6 +356,9 @@ a.card-credit { text-decoration: underline; text-underline-offset: var(--space-1
 .work-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .work-section-head h3 { font-size: var(--text-h3); }
 .work-intro { max-width: 60rem; margin-bottom: var(--space-6); }
+.policy-body { display: grid; gap: var(--space-4); max-width: var(--measure); }
+.policy-body section { display: grid; gap: var(--space-2); margin-top: var(--space-4); }
+.policy-body h2 { font-size: var(--text-h3); }
 .work-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .work-row-value { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .work-row > .field-help { flex-basis: 100%; }
@@ -368,6 +371,7 @@ a.card-credit { text-decoration: underline; text-underline-offset: var(--space-1
 .quote-accept, .quote-decline { display: grid; gap: var(--space-4); }
 .enquiry-form fieldset fieldset { display: grid; gap: var(--space-3); }
 .enquiry-form legend { margin-bottom: var(--space-3); }
+.return-timeline { display: grid; gap: var(--space-1); margin: 0; padding-left: var(--space-4); color: var(--text-muted); font-size: var(--text-small); }
 .enquiry-photo-picker { display: grid; gap: var(--space-2); }
 .enquiry-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 144px), 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .enquiry-photo-grid li { display: grid; gap: var(--space-2); min-width: 0; }
@@ -391,3 +395,14 @@ a.card-credit { text-decoration: underline; text-underline-offset: var(--space-1
 /* ---------- Not found / errors ---------- */
 .not-found-page { display: grid; gap: var(--space-6); justify-items: start; }
 .not-found-page > p:not(.eyebrow) { color: var(--text-muted); }
+
+.coupon-box { display: grid; gap: var(--space-2); }
+.coupon-row { display: flex; gap: var(--space-3); align-items: stretch; }
+.coupon-row input { flex: 1; min-width: 0; text-transform: uppercase; }
+
+.production-board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 1fr); gap: var(--space-4); overflow-x: auto; padding-bottom: var(--space-4); margin-bottom: var(--space-6); }
+.production-column { display: grid; gap: var(--space-3); align-content: start; }
+.production-column h2 { font-size: var(--text-body); }
+.production-column ul { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.production-card { display: grid; gap: var(--space-1); padding: var(--space-4); border: 1px solid var(--hairline); border-radius: var(--radius); }
+@media (max-width: 720px) { .production-board { grid-auto-flow: row; grid-auto-columns: auto; overflow-x: visible; } }

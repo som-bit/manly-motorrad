@@ -3,8 +3,9 @@ import { WorkshopOrderDetail } from "@/features/owner/workshop-order-detail";
 import { StatePanel } from "@/components/storefront-state";
 import { ownerOrderHref } from "@/lib/api/owner";
 import { isOrderId } from "@/lib/storefront-validation";
+import { noIndex } from "@/lib/site";
 
-export const metadata = { title: "Workshop order | Manly Motorrad" };
+export const metadata = { title: "Workshop order", robots: noIndex };
 export const dynamic = "force-dynamic";
 
 export default async function WorkshopOrderPage({ params }: { params: Promise<{ orderId: string }> }) {

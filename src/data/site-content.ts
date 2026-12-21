@@ -55,5 +55,5 @@ export const siteContent: SiteContent = {
     cta: { label: "Start a custom enquiry", href: "/enquiries/new" },
   },
   builds: { title: "Recent builds" },
-  footer: { tagline: "Carbon fibre parts for classic motorcycles.", location: "Kolkata, India", gstin: null },
+  footer: { tagline: "Carbon fibre parts for classic motorcycles.", location: "Basirhat, West Bengal, India", gstin: null },
 };
