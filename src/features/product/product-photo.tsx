@@ -2,10 +2,24 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { ImagePlaceholder } from "@/components/content-placeholder";
 import type { ProductPhoto as Photo } from "@/lib/catalog";
+import { cn } from "@/lib/utils";
 
-export function ProductPhoto({ photo, width, height, className, priority = false }: { photo: Photo; width: number; height: number; className?: string; priority?: boolean }) {
+/**
+ * A product photo. `thumb` (grids, cards, small tiles) asks for the 600 px version; the product page
+ * uses the full photo. Only an above-the-fold photo sets `priority`; every other one loads lazily.
+ * While it loads the frame shows a pulsing skeleton; if it fails, the "Image here" tile takes its place.
+ */
+export function ProductPhoto({ photo, width, height, className, priority = false, thumb = false, sizes }: {
+  photo: Photo; width: number; height: number; className?: string; priority?: boolean; thumb?: boolean; sizes?: string;
+}) {
+  const src = thumb ? photo.thumb ?? photo.src : photo.src;
   const [failedSource, setFailedSource] = useState<string>();
-  if (failedSource === photo.src) return <div className={`photo-unavailable ${className ?? ""}`} role="img" aria-label={`${photo.alt} — photo unavailable`}>Photo unavailable</div>;
-  return <Image src={photo.src} alt={photo.alt} width={width} height={height} className={className} preload={priority} unoptimized onError={() => setFailedSource(photo.src)} />;
+  const [loadedSource, setLoadedSource] = useState<string>();
+  if (failedSource === src) return <ImagePlaceholder className={cn("photo-fallback", className)} />;
+  return <Image src={src} alt={photo.alt} width={width} height={height} sizes={sizes}
+    className={cn(className, loadedSource !== src && "photo-loading")}
+    loading={priority ? "eager" : "lazy"} preload={priority} fetchPriority={priority ? "high" : "auto"} decoding="async" unoptimized
+    onLoad={() => setLoadedSource(src)} onError={() => setFailedSource(src)} />;
 }

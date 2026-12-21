@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import type { CatalogProduct, CatalogQuery, ProductPhoto, ProductSpecs } from "@/lib/catalog";
+import { productPhotoUrlPattern, type CatalogProduct, type CatalogQuery, type ProductPhoto, type ProductSpecs } from "@/lib/catalog";
 import { REQUEST_ID_HEADER } from "@/lib/request-id";
 import { startRequestTrace } from "@/lib/request-trace";
 
@@ -42,7 +42,7 @@ function integer(value: unknown): number {
 }
 function mediaUrl(value: unknown): string {
   const result = string(value);
-  if (/^\/api\/catalog\/products\/[a-z0-9]+(?:-[a-z0-9]+)*\/(?:image|images\/[0-9a-fA-F]{24})$/.test(result)) return result;
+  if (productPhotoUrlPattern.test(result)) return result;
   const url = new URL(result);
   if (!["http:", "https:"].includes(url.protocol)) throw new Error("Invalid media URL");
   return result;
@@ -54,7 +54,7 @@ function parseProduct(value: unknown, detail = false): CatalogProduct {
   const photos: ProductPhoto[] = array(item.media).map((value) => {
     const media = object(value);
     const credit = object(media.credit);
-    return { src: mediaUrl(media.url), alt: string(media.alt), credit: { name: string(credit.name), url: credit.url == null ? undefined : mediaUrl(credit.url) } };
+    return { src: mediaUrl(media.url), ...(media.thumbnailUrl == null ? {} : { thumb: mediaUrl(media.thumbnailUrl) }), alt: string(media.alt), credit: { name: string(credit.name), url: credit.url == null ? undefined : mediaUrl(credit.url) } };
   });
   const price = item.price === null ? null : object(item.price);
   const currency = price ? string(price.currency) : null;

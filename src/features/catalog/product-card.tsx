@@ -24,7 +24,7 @@ export function ProductCard({ product, index, query = {}, next, prioritizePhoto 
       <Link className="product-card-link" href={`/products/${product.slug}${search}`} aria-labelledby={titleId}>
         <div className="product-visual">
           {photo ? (
-            <ProductPhoto photo={photo} width={780} height={665} priority={prioritizePhoto && index < firstRowCards} className="product-photo" />
+            <ProductPhoto photo={photo} thumb sizes="(min-width: 1200px) 400px, (min-width: 640px) 33vw, 100vw" width={780} height={665} priority={prioritizePhoto && index < firstRowCards} className="product-photo" />
           ) : (
             <ImagePlaceholder />
           )}
