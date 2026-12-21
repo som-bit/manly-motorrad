@@ -15,7 +15,6 @@ function invoice(value: unknown) {
     },
   };
 }
-type OwnerInvoice = ReturnType<typeof invoice>;
 export const parseOwnerInvoices = (value: unknown) => page(value, "invoices", invoice);
 
 type Source = { sourceType: "order" | "custom_order"; sourceId: string };

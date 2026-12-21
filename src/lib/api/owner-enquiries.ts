@@ -32,7 +32,6 @@ function enquirySummary(value: unknown) {
     latestQuoteStatus: row.latestQuoteStatus == null ? null : oneOf(quoteStatuses, row.latestQuoteStatus),
   };
 }
-type OwnerEnquirySummary = ReturnType<typeof enquirySummary>;
 export const parseOwnerEnquiries = (value: unknown) => page(value, "enquiries", enquirySummary);
 
 function ownerQuote(value: unknown) {
@@ -46,7 +45,6 @@ function ownerQuote(value: unknown) {
     decidedAt: optionalMoment(row.decidedAt), declineReason: optionalText(row.declineReason),
   };
 }
-type OwnerQuote = ReturnType<typeof ownerQuote>;
 
 export function parseOwnerEnquiry(value: unknown) {
   const row = record(record(value).enquiry);

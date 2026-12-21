@@ -23,12 +23,13 @@ const workshopSections = [
 export async function WorkshopOrdersShell({ title, next, children }: { title: string; next: string; children: ReactNode }) {
   const session = await readServerSession();
   if (session.status === "guest") redirect("/login?next=" + encodeURIComponent(next));
+  const owner = session.status === "authenticated" && session.user.role === "owner";
   return <main id="main-content" className="shopping-page workshop workshop-orders" tabIndex={-1}>
-    <nav className="storefront-actions" aria-label="Workshop navigation">
+    {owner && <nav className="storefront-actions" aria-label="Workshop navigation">
       <Link className="shopping-back" href="/admin">Workshop dashboard</Link>
       {workshopSections.map(({ href, label }) => <Link key={href} className="shopping-back" href={href}
         aria-current={next === href || next.startsWith(href + "/") ? "page" : undefined}>{label}</Link>)}
-    </nav>
+    </nav>}
     <header className="shopping-heading"><p className="eyebrow">Workshop</p><h1>{title}</h1></header>
     {session.status !== "authenticated" ? <SessionServiceError /> : session.user.role !== "owner" ? <AccessDenied />
       : <SessionBoundary owner next={next} fallback={<LoadingRows label="Checking workshop access" />}>{children}</SessionBoundary>}

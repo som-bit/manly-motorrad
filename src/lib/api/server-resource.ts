@@ -8,14 +8,15 @@ export type ServerResult<T> = { status: "ready"; data: T } | { status: "guest" |
 /**
  * Reads a signed-in API resource on the server with the visitor's session cookie: the same
  * upstream path and envelope the browser gets through the /api proxy, parsed by the same parser.
- * Never throws; every failure is a status the page can render or hand to the client to retry.
+ * Never throws on a failed read: every failure is a status the page can render or hand to the client to retry.
+ * Next.js's own signal from cookies() (how it marks a page as dynamic) is not a failure and passes through.
  */
 export async function readServerResource<T>(operation: string, path: string, parse: (value: unknown) => T): Promise<ServerResult<T>> {
+  const session = (await cookies()).get("manly_session");
   const trace = startRequestTrace(operation);
   try {
     const origin = process.env.API_UPSTREAM_ORIGIN;
     if (!origin) throw new Error("Missing API origin");
-    const session = (await cookies()).get("manly_session");
     if (!session) return { status: "guest" };
     const response = await fetch(new URL(path, origin), {
       headers: { [REQUEST_ID_HEADER]: trace.requestId, Cookie: `manly_session=${session.value}` },
