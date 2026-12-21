@@ -1,5 +1,7 @@
-// Policy copy. Square-bracket tokens such as [BUSINESS ADDRESS] are placeholders the owner fills in
+// Policy copy. Square-bracket tokens such as [EFFECTIVE DATE] are placeholders the owner fills in
 // (listed in docs/launch-progress.md). Have the final wording reviewed before launch.
+
+import { business } from "./business";
 
 export type PolicySection = { heading: string; body: string[] };
 export type Policy = { slug: string; title: string; description: string; intro: string; sections: PolicySection[] };
@@ -10,7 +12,7 @@ export const policies = {
     description: "The terms for ordering carbon fibre parts from Manly Motorrad.",
     intro: "These terms apply when you browse, order or send an enquiry through this site. Effective [EFFECTIVE DATE].",
     sections: [
-      { heading: "Who we are", body: ["Manly Motorrad is run by [LEGAL BUSINESS NAME], [BUSINESS ADDRESS], India. GSTIN [GSTIN]."] },
+      { heading: "Who we are", body: [`Manly Motorrad is run by [LEGAL BUSINESS NAME], ${business.address}. ${business.gstNote}.`] },
       { heading: "Orders and prices", body: [
         "All prices are in Indian rupees (INR) and include applicable tax unless the order summary says otherwise. The total you pay is the total shown at checkout.",
         "An order is confirmed when payment succeeds. We may cancel and refund an order if a part cannot be supplied.",
@@ -38,7 +40,7 @@ export const policies = {
       { heading: "Cookies", body: ["We use one sign-in cookie to keep you signed in and one to keep a cart before you sign in. We do not use advertising cookies."] },
       { heading: "Sharing", body: ["We share what is needed with our couriers (name, address, phone), our payment provider and our messaging provider. We do not sell your data."] },
       { heading: "Keeping and deleting", body: ["We keep order and invoice records as long as tax law requires. Write to us to correct or delete your account data."] },
-      { heading: "Grievances", body: ["Grievance officer: [GRIEVANCE OFFICER NAME], [SUPPORT EMAIL]."] },
+      { heading: "Grievances", body: [`Grievance officer: [GRIEVANCE OFFICER NAME], ${business.supportEmail}.`] },
     ],
   },
   refund: {
@@ -47,17 +49,20 @@ export const policies = {
     intro: "Effective [EFFECTIVE DATE].",
     sections: [
       { heading: "Refund timing", body: ["Approved refunds go back to your original payment method within 5 to 7 working days of approval."] },
-      { heading: "Catalogue parts", body: [
-        "If a part arrives damaged, defective or not as described, raise a request from My orders within [RETURN WINDOW DAYS] days of delivery with photos. We will repair, replace or refund.",
-        "Parts must be unused and in their packaging to be returned for change of mind. Return shipping for change of mind is paid by the customer.",
+      { heading: "Returns", body: [
+        `You can return a part within ${business.returnWindowDays} days of delivery if it was damaged in transit, is the wrong item, is defective or has a fitment issue.`,
+        "Raise the return from My orders. Photos are required, and the part must go back in its proper original packaging.",
+        "Return shipping is paid by Manly Motorrad. You do not pay to send a part back.",
       ] },
+      { heading: "What we do after a return", body: ["Once we receive and check the part, we repair, replace or refund it. Refunds follow the timing above."] },
+      { heading: "Parts that cannot be returned", body: ["Custom and made-to-order parts are not returnable."] },
       { heading: "Made-to-order parts", body: [
-        "Custom parts are made to order for your bike, so they cannot be returned or refunded for change of mind once production starts.",
-        "If a custom part has a defect or does not match the accepted quote, we will remake it or refund it.",
+        "Custom parts are made to order for your bike and are not returnable.",
+        "If a custom part has a defect or does not match the accepted quote, contact us and we will remake it or refund it.",
         "Before production starts you can cancel; the advance is refunded in line with the stage the order has reached.",
       ] },
       { heading: "Cancelling an unpaid order", body: ["An order awaiting payment can be cancelled from My orders at no cost."] },
-      { heading: "How to ask", body: ["Open the order in My orders and start a request, or write to [SUPPORT EMAIL]."] },
+      { heading: "How to ask", body: [`Open the order in My orders and start a request, or write to ${business.supportEmail}.`] },
     ],
   },
   shipping: {
@@ -72,7 +77,7 @@ export const policies = {
         "The balance is paid before dispatch. We send the tracking number when the part ships.",
       ] },
       { heading: "Shipping charges", body: ["Shipping is calculated from your delivery PIN code and shown in the checkout total before you pay."] },
-      { heading: "Damaged in transit", body: ["Record a video when you open the parcel and raise a request from My orders within [RETURN WINDOW DAYS] days."] },
+      { heading: "Damaged in transit", body: [`Record a video when you open the parcel and raise a request from My orders within ${business.returnWindowDays} days.`] },
     ],
   },
 } satisfies Record<string, Policy>;

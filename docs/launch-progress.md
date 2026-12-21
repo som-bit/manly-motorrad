@@ -52,18 +52,14 @@ cart, catalog, reviews, owner custom-orders/enquiries/quotes/orders/products/das
 No customer or owner credentials were available, and I created no accounts. These compile and type-check but were not clicked through: WhatsApp box on profile, checkout and enquiry; coupon apply and rejection; Buy Now through payment; every `/admin` workshop screen at both widths; invoice download. Do this by hand before launch (see below).
 
 ### Placeholders to fill (search the repo for the bracketed text)
+Filled from `src/data/business.ts`: support email, phone/WhatsApp, address, return window (7 days). GSTIN shows "GST registration in progress" until a number is issued.
+
 | Token | Where | What to put |
 |---|---|---|
 | `[LEGAL BUSINESS NAME]` | `src/data/policies.ts` (terms) | Registered business name |
-| `[BUSINESS ADDRESS]` | `src/data/policies.ts` (terms), `src/app/contact/page.tsx` | Registered or workshop address |
-| `[GSTIN]` | `src/data/policies.ts` (terms), `src/app/contact/page.tsx` | GST number (also set `footer.gstin` in `src/data/site-content.ts`) |
 | `[EFFECTIVE DATE]` | `src/data/policies.ts` (all four policies) | Date the policies take effect |
 | `[JURISDICTION CITY]` | `src/data/policies.ts` (terms) | City whose courts apply |
 | `[GRIEVANCE OFFICER NAME]` | `src/data/policies.ts` (privacy) | Named grievance officer |
-| `[SUPPORT EMAIL]` | `src/data/policies.ts` (privacy, refund), `src/app/contact/page.tsx` | Shown from the owner setting when it exists; otherwise fill in |
-| `[SUPPORT PHONE]` | `src/app/contact/page.tsx` | Shown from the owner WhatsApp number setting when it exists |
-| `[SUPPORT REPLY TIME]` | `src/app/contact/page.tsx` | For example "one working day" |
-| `[RETURN WINDOW DAYS]` | `src/data/policies.ts` (refund, shipping) | Days after delivery to raise a request |
 | `[READY-STOCK DISPATCH DAYS]` | `src/data/policies.ts` (shipping) | Dispatch time for in-stock parts |
 
 ### What you must do by hand
