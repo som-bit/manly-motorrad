@@ -77,7 +77,6 @@ a.card-credit { text-decoration: underline; text-underline-offset: var(--space-1
 .product-detail-heading .eyebrow { margin-bottom: 0; }
 .product-detail-media { grid-area: media; min-width: 0; }
 .product-detail-copy { grid-area: actions; min-width: 0; overflow-wrap: anywhere; }
-.detail-category { color: var(--text-muted); font-size: var(--text-small); }
 .detail-photo-stage { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; aspect-ratio: 5 / 4; overflow: hidden; border: var(--card-border); border-radius: var(--radius); background: var(--panel); }
 .detail-photo { display: block; width: 100%; height: 100%; min-height: 0; padding: clamp(var(--space-3), 2vw, var(--space-6)); object-fit: contain; }
 .photo-thumbnails { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
@@ -240,7 +239,6 @@ a.card-credit { text-decoration: underline; text-underline-offset: var(--space-1
 .owner-publish, .owner-archive { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
 .owner-archive { padding-top: var(--space-4); border-top: var(--rule) solid var(--hairline); }
 .owner-archive p { flex-basis: 100%; color: var(--text-muted); font-size: var(--text-small); }
-.publish-success .primary-link { margin-top: var(--space-4); }
 /* Owner add-product: intro beside the form. */
 .auth-page.workshop-auth { grid-template-columns: minmax(0, 1fr) minmax(320px, 560px); align-items: start; gap: var(--space-12) 6%; }
 .workshop-auth .auth-intro { position: sticky; top: calc(var(--site-header-height, var(--header-clearance)) + var(--space-6)); padding: var(--space-6) 0 0; border: 0; background: transparent; }

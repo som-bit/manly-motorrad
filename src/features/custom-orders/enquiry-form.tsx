@@ -6,7 +6,6 @@ import { useSession } from "@/components/auth-session";
 import { SignInLink } from "@/components/customer-resource";
 import { EnquiryPhotoPicker } from "@/features/custom-orders/enquiry-photo-picker";
 import { Button } from "@/components/ui/button";
-import { WhatsAppOptIn } from "@/components/whatsapp-opt-in";
 import { AuthError } from "@/lib/api/client";
 import { logBrowserEvent } from "@/lib/api/browser";
 import { enquiryHref, finishes, finishLabel, submitEnquiry, type Finish } from "@/lib/api/enquiries";
@@ -26,14 +25,12 @@ const finishHelp: Record<Finish, string> = {
 export function EnquiryForm() {
   const router = useRouter();
   const { session, reload } = useSession();
-  const [whatsapp, setWhatsapp] = useState<boolean>();
   const [photos, setPhotos] = useState<File[]>([]);
   const [finish, setFinish] = useState<Finish>();
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<FormFailure>();
   const submitting = useRef(false);
   const banner = useRef<HTMLDivElement>(null);
-  const whatsappValue = whatsapp ?? session.user?.whatsappOptIn ?? false;
   const maxYear = new Date().getUTCFullYear() + 1;
   useEffect(() => { if (failure) banner.current?.focus(); }, [failure]);
   const fieldMessage = (field: string) => failure?.fields.find((entry) => entry.field === field)?.message;
@@ -49,7 +46,6 @@ export function EnquiryForm() {
       const value = String(data.get(name) ?? "").trim();
       if (!value || (name === "finishNote" && data.get("finish") !== "other")) data.delete(name); else data.set(name, value);
     }
-    data.set("whatsappOptIn", String(whatsappValue));
     data.delete("photos");
     photos.forEach((photo) => data.append("photos", photo, photo.name));
     submitting.current = true;
@@ -105,7 +101,6 @@ export function EnquiryForm() {
         <textarea id="notes" name="notes" rows={5} maxLength={2000} aria-describedby="notes-help" aria-invalid={invalid("notes")} />
         <span className="field-help" id="notes-help">Fitment details, aftermarket parts already fitted, or a deadline. Up to 2000 characters.</span></label>
       <EnquiryPhotoPicker photos={photos} onChange={setPhotos} error={fieldMessage("photos")} disabled={pending} />
-      <WhatsAppOptIn id="enquiry-whatsapp" checked={whatsappValue} onChange={setWhatsapp} phone={session.user?.phone ?? null} linkToAccount />
       <div className="storefront-actions">
         <Button type="submit" size="lg" disabled={pending}>{pending ? "Sending enquiry…" : "Send enquiry"}</Button>
       </div>

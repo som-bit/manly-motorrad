@@ -4,7 +4,7 @@ const dayTime = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyl
 export const workshopDate = (iso: string) => day.format(new Date(iso));
 export const workshopDateTime = (iso: string) => dayTime.format(new Date(iso));
 /** "Aug_2026-27" style ids and snake_case codes read badly; this turns `ready_for_dispatch` into "Ready for dispatch". */
-export function sentence(code: string) {
+function sentence(code: string) {
   const words = code.replace(/_/g, " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }

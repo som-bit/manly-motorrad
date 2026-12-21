@@ -6,7 +6,7 @@ export const ownerEnquiryHref = (id: string) => "/admin/enquiries/" + id;
 
 export const enquiryStatuses = ["submitted", "quoted", "accepted", "declined", "expired", "withdrawn", "closed"] as const;
 export type EnquiryStatus = typeof enquiryStatuses[number];
-export const quoteStatuses = ["sent", "superseded", "accepted", "declined", "expired", "canceled"] as const;
+const quoteStatuses = ["sent", "superseded", "accepted", "declined", "expired", "canceled"] as const;
 export type QuoteStatus = typeof quoteStatuses[number];
 export const enquiryStatusLabel: Record<EnquiryStatus, string> = {
   submitted: "New", quoted: "Quoted", accepted: "Accepted", declined: "Declined", expired: "Expired", withdrawn: "Withdrawn", closed: "Closed",
@@ -32,7 +32,7 @@ function enquirySummary(value: unknown) {
     latestQuoteStatus: row.latestQuoteStatus == null ? null : oneOf(quoteStatuses, row.latestQuoteStatus),
   };
 }
-export type OwnerEnquirySummary = ReturnType<typeof enquirySummary>;
+type OwnerEnquirySummary = ReturnType<typeof enquirySummary>;
 export const parseOwnerEnquiries = (value: unknown) => page(value, "enquiries", enquirySummary);
 
 function ownerQuote(value: unknown) {
@@ -46,7 +46,7 @@ function ownerQuote(value: unknown) {
     decidedAt: optionalMoment(row.decidedAt), declineReason: optionalText(row.declineReason),
   };
 }
-export type OwnerQuote = ReturnType<typeof ownerQuote>;
+type OwnerQuote = ReturnType<typeof ownerQuote>;
 
 export function parseOwnerEnquiry(value: unknown) {
   const row = record(record(value).enquiry);

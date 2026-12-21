@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ActionConfirmation, ApiFeedback, useCustomerResource } from "@/components/customer-resource";
 import { useSession } from "@/components/auth-session";
+import { trackEvent } from "@/lib/analytics";
 import { cartBlockMessage, cartPath, cartWriteError, guestCartPath, parseCart } from "@/lib/api/customer";
 import { FinalSaleNote } from "@/components/final-sale-note";
 import { Button } from "@/components/ui/button";
@@ -54,7 +55,10 @@ function AddToCart({ slug, next, base }: { slug: string; next: string; base: str
 
   async function add() {
     setAdded(false);
-    if (await resource.write(guest ? "guest_cart.update" : "cart.update", base + "/" + slug, "PUT", { quantity: 1 })) setAdded(true);
+    if (await resource.write(guest ? "guest_cart.update" : "cart.update", base + "/" + slug, "PUT", { quantity: 1 })) {
+      setAdded(true);
+      trackEvent("add_to_cart", { product: slug });
+    }
   }
 
   return <div className="product-cart-action">

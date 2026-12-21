@@ -21,7 +21,7 @@ export const reasonLabel: Record<typeof requestReasons[number], string> = {
 export const refundMethods = ["razorpay", "bank_transfer", "other"] as const;
 export const refundStatuses = ["pending", "processed", "failed"] as const;
 export const refundMethodLabel: Record<typeof refundMethods[number], string> = { razorpay: "Razorpay", bank_transfer: "Bank transfer", other: "Other" };
-export type RefundStatus = typeof refundStatuses[number];
+type RefundStatus = typeof refundStatuses[number];
 
 function refund(value: unknown) {
   const row = record(value);
@@ -47,7 +47,7 @@ function request(value: unknown) {
     createdAt: moment(row.createdAt), updatedAt: moment(row.updatedAt),
   };
 }
-export type OwnerAfterSalesSummary = ReturnType<typeof request>;
+type OwnerAfterSalesSummary = ReturnType<typeof request>;
 export const parseOwnerAfterSalesList = (value: unknown) => page(value, "requests", request);
 export function parseOwnerAfterSales(value: unknown) {
   const row = record(record(value).request);

@@ -17,3 +17,12 @@ npm-debug.log*
 .playwright-mcp/
 .serena/
 *.bak
+
+# Claude Code local settings and generated Next typings
+.claude/settings.local.json
+.claude/*.bak
+next-env.d.ts
+.playwright-mcp/
+.env*.local
+test-results/
+playwright-report/

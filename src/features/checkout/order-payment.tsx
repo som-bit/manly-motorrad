@@ -10,6 +10,7 @@ import { LoadingRows, StatePanel } from "@/components/storefront-state";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { AuthError } from "@/lib/api/client";
+import { trackEvent } from "@/lib/analytics";
 import { logBrowserEvent } from "@/lib/api/browser";
 import { InvoiceLink } from "@/components/invoice-link";
 import { DeliveryProgress, OrderAmounts, orderStatusLabel } from "@/features/checkout/order-summary";
@@ -214,6 +215,7 @@ export function OrderPayment({ id, next, seed, checkPayment = false, onReviewChe
       if (controller.signal.aborted) return;
       setOrder(data);
       logBrowserEvent("ui.razorpay_payment_verified", requestId, { status: data.status });
+      if (data.status === "paid") trackEvent("purchase");
       follow = isActiveOrder(data.status);
       if (!follow) setWaitingForStatus(false);
     } catch (error) {
