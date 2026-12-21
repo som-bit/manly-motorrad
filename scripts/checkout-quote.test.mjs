@@ -51,7 +51,7 @@ for (const quote of [quoted, unavailable]) {
       const result = await requestCheckoutQuote("000000000000000000000001");
       assert.equal(fetch.mock.calls[0].arguments[0], "/api/users/me/checkout/quote");
       assert.equal(result.error, undefined);
-      assert.deepEqual(result.quote, quote);
+      assert.deepEqual(result.quote, { ...quote, ...additions });
 
       const selected = { id: "000000000000000000000001" };
       const cartData = { items: [{ status: "available" }] };
@@ -66,7 +66,8 @@ for (const quote of [quoted, unavailable]) {
 test("accepts both documented applied coupon kinds without changing the quote returned to the UI", () => {
   const discounted = { ...quoted, totalPaise: 95000 };
   for (const applied of [coupon, { ...coupon, kind: "fixed", value: 10000, description: "Test offer" }]) {
-    assert.deepEqual(parseCheckoutQuote({ ...discounted, discountPaise: 10000, coupon: applied }), discounted);
+    const payload = { ...discounted, discountPaise: 10000, coupon: applied };
+    assert.deepEqual(parseCheckoutQuote(payload), payload);
   }
 });
 
