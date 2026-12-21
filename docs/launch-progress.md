@@ -87,7 +87,7 @@ Filled from `src/data/business.ts`: support email, phone/WhatsApp, address. GSTI
 
 ### Needs Somnath
 - [ ] Add the four required variables to `.env.local` (none exist there today, so a local production build fails until you do).
-- [ ] Signed-in QA I could not do (no credentials; I did not create accounts): checkout with a Razorpay test payment, orders and order detail, account, every `/admin` screen (products with photo replace, orders, coupons, reports, site content, refunds, reviews, shipping, invoices). Provide test logins or run `npm run e2e` with `E2E_*` set.
+- [x] Signed-in QA done on 22 Dec 2026 (customer signup, cart, coupon, address, Razorpay test payment, order and invoice; owner login, every `/admin` screen, CSV export; access rules at 375 and 1280 px). Still not tested: saving site content, issuing a refund, and the "Parcel not received" link on a shipped order. Report: `manly-prompts/site-test-report.md`.
 - [ ] Create the Sentry project and Plausible site, then set their variables.
 - [ ] Backend: R2 and CDN URLs are not in the backend branch yet; set `NEXT_PUBLIC_IMAGE_ORIGIN` when they are.
 - [ ] Live Razorpay keys on the backend, then `NEXT_PUBLIC_RAZORPAY_MODE=live` and a rebuild.
