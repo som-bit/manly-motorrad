@@ -85,12 +85,21 @@ function operationFor(path: string, method: string) {
     if (method === "GET" && resource === "orders") return "owner.orders.list";
     if (method === "GET" && resource === "products") return "owner.products.list";
     if (method === "POST" && resource === "products") return "owner.products.create";
+    if (method === "GET" && resource === "coupons") return "owner.coupons.list";
+    if (method === "POST" && resource === "coupons") return "owner.coupons.create";
     if (method === "GET" && resource === "settings") return "owner.settings.read";
     if (method === "PATCH" && resource === "settings") return "owner.settings.update";
     return null;
   }
   if (!isOrderId(id)) return null;
   if (resource === "products") return productOperation(action, sub, method);
+  if (resource === "coupons") {
+    if (action !== undefined || sub !== undefined) return null;
+    if (method === "GET") return "owner.coupons.detail";
+    if (method === "PATCH") return "owner.coupons.update";
+    if (method === "DELETE") return "owner.coupons.delete";
+    return null;
+  }
   if (sub !== undefined) return null;
   if (resource === "orders" && action === undefined && method === "GET") return "owner.orders.detail";
   if (resource === "orders" && action === "fulfillment" && method === "PATCH") return "owner.fulfillment";
