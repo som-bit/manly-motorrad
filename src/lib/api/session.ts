@@ -8,11 +8,11 @@ type SessionResult = { status: "authenticated"; user: PublicUser } | { status: "
 
 // No cross-request cache. Call again at every protected data/action entry point.
 export async function readServerSession(incomingId?: string): Promise<SessionResult> {
+  const session = (await cookies()).get("manly_session");
   const trace = startRequestTrace("auth.session", incomingId);
   try {
     const origin = process.env.API_UPSTREAM_ORIGIN;
     if (!origin) throw new Error("Missing API origin");
-    const session = (await cookies()).get("manly_session");
     const headers = new Headers({ [REQUEST_ID_HEADER]: trace.requestId });
     if (session) headers.set("Cookie", `manly_session=${session.value}`);
     const response = await fetch(new URL("/api/users/me", origin), {
