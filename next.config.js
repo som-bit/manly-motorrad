@@ -1,3 +1,9 @@
+// Optional CDN origin for product photos (for example the Cloudflare R2 public domain). The API normally serves
+// photos same-origin; when it returns absolute CDN URLs, set NEXT_PUBLIC_IMAGE_ORIGIN to that origin.
+const imageOrigin = (() => {
+  try { return process.env.NEXT_PUBLIC_IMAGE_ORIGIN ? new URL(process.env.NEXT_PUBLIC_IMAGE_ORIGIN) : undefined } catch { return undefined }
+})()
+
 const isDev = process.env.NODE_ENV === 'development'
 
 // Report-only for now: violations show in the browser console without blocking anything.
@@ -7,7 +13,7 @@ const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' https://checkout.razorpay.com${isDev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data: https://*.razorpay.com",
+  `img-src 'self' blob: data: https://*.razorpay.com${imageOrigin ? ' ' + imageOrigin.origin : ''}`,
   "font-src 'self'",
   "connect-src 'self' https://*.razorpay.com",
   "frame-src https://api.razorpay.com https://checkout.razorpay.com",
@@ -30,6 +36,7 @@ const securityHeaders = [
 const nextConfig = {
   // Keep concurrent API and preview instances from overwriting build output.
   distDir: process.env.CATALOG_DIST_DIR || (process.env.CATALOG_MODE === 'api' ? '.next-api' : '.next'),
+  images: imageOrigin ? { remotePatterns: [{ protocol: imageOrigin.protocol.replace(':', ''), hostname: imageOrigin.hostname, ...(imageOrigin.port ? { port: imageOrigin.port } : {}) }] } : undefined,
   async headers() {
     return [{ source: '/(.*)', headers: securityHeaders }]
   },
