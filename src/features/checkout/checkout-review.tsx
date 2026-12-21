@@ -11,6 +11,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AuthError } from "@/lib/api/client";
+import { trackEvent } from "@/lib/analytics";
 import { logBrowserEvent } from "@/lib/api/browser";
 import { couponRejectionMessages, requestCheckoutQuote, type CheckoutQuoteResult, type CheckoutQuoteRetryReason } from "@/lib/api/checkout";
 import { CouponBox } from "@/features/checkout/coupon-box";
@@ -228,6 +229,7 @@ function CheckoutReview({ buyNow }: { buyNow?: BuyNow }) {
       }, controller.signal);
       if (controller.signal.aborted) return;
       logBrowserEvent("ui.checkout_payment_started", requestId, { status: data.order.status });
+      trackEvent("checkout_started");
       if (currentReview.current === paymentReview) {
         currentReview.current = undefined;
         setReserved({ id: data.order.id, seed: { ...data, requestId } });

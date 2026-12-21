@@ -17,6 +17,7 @@ function assertProductionEnv() {
   if (problems.length) throw new Error('Manly storefront: invalid production environment.\n - ' + problems.join('\n - ') + '\nSee .env.example.')
 }
 
+const analytics = Boolean(process.env.NEXT_PUBLIC_ANALYTICS_DOMAIN)
 const isDev = process.env.NODE_ENV === 'development'
 
 // Report-only for now: violations show in the browser console without blocking anything.
@@ -24,11 +25,11 @@ const isDev = process.env.NODE_ENV === 'development'
 // Razorpay Checkout loads its script from checkout.razorpay.com and opens frames on api.razorpay.com.
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' https://checkout.razorpay.com${isDev ? " 'unsafe-eval'" : ''}`,
+  `script-src 'self' 'unsafe-inline' https://checkout.razorpay.com${analytics ? ' https://plausible.io' : ''}${isDev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' blob: data: https://*.razorpay.com${imageOrigin ? ' ' + imageOrigin.origin : ''}`,
   "font-src 'self'",
-  "connect-src 'self' https://*.razorpay.com",
+  `connect-src 'self' https://*.razorpay.com${analytics ? ' https://plausible.io' : ''}`,
   "frame-src https://api.razorpay.com https://checkout.razorpay.com",
   "object-src 'none'",
   "base-uri 'self'",

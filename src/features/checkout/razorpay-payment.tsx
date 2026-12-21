@@ -134,6 +134,7 @@ export function RazorpayPayment({ checkout, totalPaise, requestId, disabled, onB
           ondismiss() {
             if (attempt.stage !== "opened" || !finish()) return;
             logBrowserEvent("ui.razorpay_modal_dismissed", requestId, { status: "dismissed" });
+            setMessage("Payment cancelled. Your order is saved; pay whenever you are ready.");
           },
         },
       });

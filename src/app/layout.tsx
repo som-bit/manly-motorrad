@@ -10,6 +10,7 @@ import "@/styles/features.css";
 import "@/styles/utilities.css";
 import { AnnouncementBar, SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { AuthProvider } from "@/components/auth-session";
+import { Analytics } from "@/components/analytics";
 import { CarbonSurface } from "@/components/carbon-surface";
 import { Spotlight } from "@/components/spotlight";
 import { Reveal } from "@/components/reveal";
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`dark ${archivo.variable} ${plexMono.variable}`} data-scroll-behavior="smooth">
       <body>
+        <Analytics />
         <CarbonSurface />
         <Spotlight />
         <Reveal />
