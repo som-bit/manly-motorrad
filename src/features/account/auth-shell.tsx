@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export function AuthShell({ eyebrow = "Customer account", title, intro, variant, children }: {
-  eyebrow?: string; title: string; intro: string; variant?: "workshop"; children: React.ReactNode;
+export function AuthShell({ eyebrow = "Customer account", title, intro, variant, guestLink = variant !== "workshop", children }: {
+  eyebrow?: string; title: string; intro: string; variant?: "workshop"; guestLink?: boolean; children: React.ReactNode;
 }) {
   return <main id="main-content" className={variant === "workshop" ? "auth-page workshop workshop-auth" : "auth-page"} tabIndex={-1}>
-    <div className="auth-intro"><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p>{intro}</p><Link className="auth-text-link" href="/catalog">← Carry on without an account</Link></div>
+    <div className="auth-intro"><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p>{intro}</p>{guestLink && <Link className="auth-text-link" href="/catalog">← Carry on without an account</Link>}</div>
     <div className="auth-panel">{children}</div>
   </main>;
 }

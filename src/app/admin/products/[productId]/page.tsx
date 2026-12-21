@@ -16,8 +16,8 @@ export default async function EditProductPage({ params }: { params: Promise<{ pr
   const loginUrl = `/login?next=${encodeURIComponent(`/admin/products/${productId}`)}`;
   const session = await readServerSession();
   if (session.status === "guest") redirect(loginUrl);
-  if (session.status !== "authenticated") return <AuthShell title="Edit product" intro="Sign in to edit the catalogue."><SessionServiceError /></AuthShell>;
-  if (session.user.role !== "owner") return <AuthShell title="Edit product" intro="Edit the catalogue."><AccessDenied /></AuthShell>;
+  if (session.status !== "authenticated") return <AuthShell guestLink={false} title="Edit product" intro="Sign in to edit the catalogue."><SessionServiceError /></AuthShell>;
+  if (session.user.role !== "owner") return <AuthShell guestLink={false} title="Edit product" intro="Edit the catalogue."><AccessDenied /></AuthShell>;
   const result = await readOwnerProduct(productId);
   if (result.status === "guest") redirect(loginUrl);
   if (result.status === "not-found") notFound();

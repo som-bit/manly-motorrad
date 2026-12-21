@@ -16,8 +16,8 @@ const loginUrl = "/login?next=%2Fadmin%2Fproducts";
 export default async function OwnerProductsPage() {
   const session = await readServerSession();
   if (session.status === "guest") redirect(loginUrl);
-  if (session.status !== "authenticated") return <AuthShell title="Products" intro="Sign in to manage the catalogue."><SessionServiceError /></AuthShell>;
-  if (session.user.role !== "owner") return <AuthShell title="Products" intro="Manage the catalogue."><AccessDenied /></AuthShell>;
+  if (session.status !== "authenticated") return <AuthShell guestLink={false} title="Products" intro="Sign in to manage the catalogue."><SessionServiceError /></AuthShell>;
+  if (session.user.role !== "owner") return <AuthShell guestLink={false} title="Products" intro="Manage the catalogue."><AccessDenied /></AuthShell>;
   const result = await readOwnerProducts(1);
   if (result.status === "guest") redirect(loginUrl);
   return <AuthShell variant="workshop" eyebrow="WORKSHOP" title="Products" intro="Photos, details and stock for every part, published or not.">
